@@ -84,6 +84,24 @@ class TestCompatibilityScorer:
         assert len(report.domain_scores) == 1
         assert report.domain_scores[0].score == 100.0
 
+    def test_single_item_self_comparison_returns_100(self):
+        """Test that a single-item profile compared with itself scores exactly 100 (default config).
+
+        This verifies the confidence adjustment never lowers the displayed overall score
+        for identical profiles, even with minimal data (n_union=1, confidence=0.25).
+        """
+        game = GameItem(name="Hades", affinity="obsessed")
+        profile = self.create_minimal_profile("self", {MediaType.GAME: [game]})
+
+        report = self.scorer.compute_compatibility(profile, profile)
+
+        assert report.overall_score == 100.0
+        assert len(report.domain_scores) == 1
+        assert report.domain_scores[0].score == 100.0
+        assert report.domain_scores[0].confidence == pytest.approx(0.25, rel=0.01)
+        assert report.domain_scores[0].shared_count == 1
+        assert report.domain_scores[0].n_union == 1
+
     def test_disjoint_profiles(self):
         """Test that profiles with no overlap give near-0 compatibility."""
         # Use enough items for high confidence so score isn't pulled toward prior
