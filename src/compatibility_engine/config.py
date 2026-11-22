@@ -31,36 +31,51 @@ DEFAULT_DOMAIN_WEIGHTS: dict[MediaType, float] = {
 class ScoringConfig:
     """Configuration for similarity scoring algorithms."""
 
-    # Exact match bonus (when IDs or normalized names match exactly)
-    exact_match_score: float = 100.0
-
+    # --- Entity Resolution ---
     # Fuzzy name match threshold (0-1) for considering names "similar enough"
-    fuzzy_name_threshold: float = 0.85
+    fuzzy_name_threshold: float = 0.90
 
-    # Fuzzy match score range
+    # Whether to block fuzzy matches that differ only by sequel numbers (e.g., "Fallout 3" vs "Fallout 4")
+    block_sequel_fuzzy_match: bool = True
+
+    # --- Domain Score Composition ---
+    # Weight for entity-level Jaccard vs tag cosine similarity
+    # S = alpha * J + (1 - alpha) * C
+    domain_alpha: float = 0.7
+
+    # --- Tag Similarity (IDF-weighted cosine) ---
+    # Smoothing parameter for IDF computation (add-k smoothing)
+    idf_smoothing: float = 1.0
+
+    # Minimum number of items to consider tag similarity reliable
+    min_items_for_tags: int = 2
+
+    # --- Small-Sample Confidence ---
+    # Confidence parameter: conf = n_union / (n_union + k)
+    # Default k=3 means 3 items gives 50% confidence
+    confidence_k: float = 3.0
+
+    # Prior score for small-sample adjustment (0-100)
+    confidence_prior: float = 50.0
+
+    # --- Affinity Weighting ---
+    # Default affinity weight when not specified (0-1)
+    default_affinity_weight: float = 0.5
+
+    # --- Legacy/Compatibility Fields (deprecated but kept for compatibility) ---
+    exact_match_score: float = 100.0
     fuzzy_match_min_score: float = 60.0
     fuzzy_match_max_score: float = 90.0
-
-    # Tag/genre overlap weights (Jaccard similarity contribution)
     tag_overlap_weight: float = 0.35
     genre_overlap_weight: float = 0.35
-
-    # Audio feature similarity weight (when available)
     audio_similarity_weight: float = 0.30
-
-    # Artist/album overlap bonuses
     shared_artist_bonus: float = 15.0
     shared_album_bonus: float = 10.0
-
-    # Affinity weighting
-    affinity_weight_factor: float = 0.4  # How much affinity weights influence score
-
-    # Minimum items for reliable scoring
+    affinity_weight_factor: float = 0.4
+    max_non_exact_score: float = 85.0
     min_items_for_scoring: int = 1
-
-    # Song-specific config
-    song_per_item_weight: float = 0.5  # Weight for per-song rating vs pairwise
-    song_audio_feature_threshold: float = 0.5  # Min audio similarity to count
+    song_per_item_weight: float = 0.5
+    song_audio_feature_threshold: float = 0.5
     song_genre_weight: float = 0.4
     song_artist_weight: float = 0.35
     song_album_weight: float = 0.15
@@ -116,14 +131,25 @@ class EngineConfig:
         return {
             "domain_weights": {k.value: v for k, v in self.domain_weights.items()},
             "scoring": {
-                "exact_match_score": self.scoring.exact_match_score,
+                # New principled algorithm parameters
                 "fuzzy_name_threshold": self.scoring.fuzzy_name_threshold,
+                "domain_alpha": self.scoring.domain_alpha,
+                "idf_smoothing": self.scoring.idf_smoothing,
+                "min_items_for_tags": self.scoring.min_items_for_tags,
+                "confidence_k": self.scoring.confidence_k,
+                "confidence_prior": self.scoring.confidence_prior,
+                "default_affinity_weight": self.scoring.default_affinity_weight,
+                # Legacy fields (deprecated)
+                "exact_match_score": self.scoring.exact_match_score,
+                "fuzzy_match_min_score": self.scoring.fuzzy_match_min_score,
+                "fuzzy_match_max_score": self.scoring.fuzzy_match_max_score,
                 "tag_overlap_weight": self.scoring.tag_overlap_weight,
                 "genre_overlap_weight": self.scoring.genre_overlap_weight,
                 "audio_similarity_weight": self.scoring.audio_similarity_weight,
                 "shared_artist_bonus": self.scoring.shared_artist_bonus,
                 "shared_album_bonus": self.scoring.shared_album_bonus,
                 "affinity_weight_factor": self.scoring.affinity_weight_factor,
+                "max_non_exact_score": self.scoring.max_non_exact_score,
             },
             "normalize_weights": self.normalize_weights,
             "ignore_empty_categories": self.ignore_empty_categories,

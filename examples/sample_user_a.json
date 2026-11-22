@@ -1,0 +1,590 @@
+{
+  "user_id": "sample_user_a",
+  "display_name": "Test User",
+  "created_at": "2026-11-22T06:00:21.713948",
+  "updated_at": "2026-11-22T06:00:21.713952",
+  "source": "fixture",
+  "games": [],
+  "movies": [],
+  "tv_series": [],
+  "ott_items": [],
+  "books": [],
+  "youtube_channels": [],
+  "artists": [
+    {
+      "id": "bcb1746e-d238-4b76-95dc-6020b6e55f67",
+      "name": "Radiohead",
+      "tags": [
+        "alternative rock",
+        "art rock",
+        "electronic"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "electronic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 500
+      },
+      "created_at": "2026-11-22T06:00:21.714014",
+      "updated_at": "2026-11-22T06:00:21.714015",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "3a8f5dd9-ddc4-42cd-8b7d-283e1cfcbebf",
+      "name": "Pink Floyd",
+      "tags": [
+        "progressive rock",
+        "psychedelic rock"
+      ],
+      "genres": [
+        "progressive rock",
+        "psychedelic rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 400
+      },
+      "created_at": "2026-11-22T06:00:21.714031",
+      "updated_at": "2026-11-22T06:00:21.714031",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "276ca0a8-2db0-47b0-98c9-2a2085b81e76",
+      "name": "Bj\u00f6rk",
+      "tags": [
+        "experimental",
+        "electronic",
+        "art pop"
+      ],
+      "genres": [
+        "experimental",
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 300
+      },
+      "created_at": "2026-11-22T06:00:21.714038",
+      "updated_at": "2026-11-22T06:00:21.714039",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "2badfdbb-981a-48dd-86c0-7ccd30f870c4",
+      "name": "Aphex Twin",
+      "tags": [
+        "ambient",
+        "idm",
+        "electronic"
+      ],
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 250
+      },
+      "created_at": "2026-11-22T06:00:21.714044",
+      "updated_at": "2026-11-22T06:00:21.714045",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "723c2889-14cf-42e0-8d33-d378d8c6b7b0",
+      "name": "Portishead",
+      "tags": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 200
+      },
+      "created_at": "2026-11-22T06:00:21.714050",
+      "updated_at": "2026-11-22T06:00:21.714050",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    }
+  ],
+  "albums": [
+    {
+      "id": "0f20dcb6-1e9d-4230-a8d9-fd50353c2024",
+      "name": "OK Computer",
+      "tags": [
+        "alternative rock"
+      ],
+      "genres": [
+        "alternative rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714062",
+      "updated_at": "2026-11-22T06:00:21.714062",
+      "artist": "Radiohead",
+      "artist_ids": [],
+      "release_year": 1997,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "5787f3b5-3062-4dfd-adce-976818dabfa0",
+      "name": "The Dark Side of the Moon",
+      "tags": [
+        "progressive rock"
+      ],
+      "genres": [
+        "progressive rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714071",
+      "updated_at": "2026-11-22T06:00:21.714071",
+      "artist": "Pink Floyd",
+      "artist_ids": [],
+      "release_year": 1973,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "fb7885d7-8f6f-4fd8-8d16-2ee1d6e0b43d",
+      "name": "Homogenic",
+      "tags": [
+        "electronic",
+        "art pop"
+      ],
+      "genres": [
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714077",
+      "updated_at": "2026-11-22T06:00:21.714077",
+      "artist": "Bj\u00f6rk",
+      "artist_ids": [],
+      "release_year": 1997,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "1dc2de19-1fd5-48b0-86c7-9ff4250498bf",
+      "name": "Selected Ambient Works 85-92",
+      "tags": [
+        "ambient",
+        "idm"
+      ],
+      "genres": [
+        "ambient",
+        "idm"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714084",
+      "updated_at": "2026-11-22T06:00:21.714084",
+      "artist": "Aphex Twin",
+      "artist_ids": [],
+      "release_year": 1992,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "efa42a85-3d0f-497b-a8e9-0d70a4c96fcd",
+      "name": "Dummy",
+      "tags": [
+        "trip hop"
+      ],
+      "genres": [
+        "trip hop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714089",
+      "updated_at": "2026-11-22T06:00:21.714089",
+      "artist": "Portishead",
+      "artist_ids": [],
+      "release_year": 1994,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    }
+  ],
+  "songs": [
+    {
+      "id": "52edcf52-4532-4c5b-bb24-f67eca250957",
+      "name": "Paranoid Android",
+      "tags": [
+        "alternative rock",
+        "Radiohead"
+      ],
+      "genres": [
+        "alternative rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714118",
+      "updated_at": "2026-11-22T06:00:21.714119",
+      "artists": [
+        "Radiohead"
+      ],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 84.0,
+        "energy": 0.7,
+        "valence": 0.3,
+        "danceability": 0.4,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    },
+    {
+      "id": "38bb74d6-dbae-4ce5-8dd1-dc3d9654dded",
+      "name": "Karma Police",
+      "tags": [
+        "alternative rock",
+        "Radiohead"
+      ],
+      "genres": [
+        "alternative rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714135",
+      "updated_at": "2026-11-22T06:00:21.714135",
+      "artists": [
+        "Radiohead"
+      ],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 76.0,
+        "energy": 0.5,
+        "valence": 0.4,
+        "danceability": 0.3,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    },
+    {
+      "id": "c507e405-2350-49f5-b28e-febc2f41b2a2",
+      "name": "Time",
+      "tags": [
+        "progressive rock",
+        "Pink Floyd"
+      ],
+      "genres": [
+        "progressive rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714147",
+      "updated_at": "2026-11-22T06:00:21.714147",
+      "artists": [
+        "Pink Floyd"
+      ],
+      "artist_ids": [],
+      "album": "The Dark Side of the Moon",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1973,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 68.0,
+        "energy": 0.6,
+        "valence": 0.4,
+        "danceability": 0.2,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    },
+    {
+      "id": "dde5d1a1-81ec-489b-a31a-6bcc512875e3",
+      "name": "J\u00f3ga",
+      "tags": [
+        "electronic",
+        "art pop",
+        "Bj\u00f6rk"
+      ],
+      "genres": [
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714156",
+      "updated_at": "2026-11-22T06:00:21.714156",
+      "artists": [
+        "Bj\u00f6rk"
+      ],
+      "artist_ids": [],
+      "album": "Homogenic",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 100.0,
+        "energy": 0.8,
+        "valence": 0.6,
+        "danceability": 0.5,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    },
+    {
+      "id": "9bad07b7-308d-498c-ad4d-3913ae9288de",
+      "name": "Xtal",
+      "tags": [
+        "ambient",
+        "Aphex Twin"
+      ],
+      "genres": [
+        "ambient"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714164",
+      "updated_at": "2026-11-22T06:00:21.714164",
+      "artists": [
+        "Aphex Twin"
+      ],
+      "artist_ids": [],
+      "album": "Selected Ambient Works 85-92",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1992,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 120.0,
+        "energy": 0.3,
+        "valence": 0.7,
+        "danceability": 0.4,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    },
+    {
+      "id": "e3b4cd6f-b7ea-41d2-bd6c-2b8d9efd6f36",
+      "name": "Sour Times",
+      "tags": [
+        "trip hop",
+        "Portishead"
+      ],
+      "genres": [
+        "trip hop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.9,
+      "metadata": {
+        "source": "fixture"
+      },
+      "created_at": "2026-11-22T06:00:21.714173",
+      "updated_at": "2026-11-22T06:00:21.714173",
+      "artists": [
+        "Portishead"
+      ],
+      "artist_ids": [],
+      "album": "Dummy",
+      "album_id": null,
+      "isrc": null,
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": 1994,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 88.0,
+        "energy": 0.4,
+        "valence": 0.3,
+        "danceability": 0.5,
+        "acousticness": null,
+        "instrumentalness": null,
+        "liveness": null,
+        "speechiness": null,
+        "loudness": null,
+        "key": null,
+        "mode": null,
+        "time_signature": null
+      }
+    }
+  ],
+  "interests": [],
+  "hobbies": [],
+  "metadata": {}
+}

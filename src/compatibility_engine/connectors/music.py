@@ -521,20 +521,26 @@ class MusicConnector(BaseTasteConnector):
                 metadata={"source": "fixture"},
             ))
 
-        # Add sample tracks with audio features
+        # Add sample tracks with audio features and IDs for exact matching
         tracks_data = [
             {"name": "Paranoid Android", "artist": "Radiohead", "album": "OK Computer", "year": 1997,
-             "genres": ["alternative rock"], "audio": {"tempo": 84, "energy": 0.7, "valence": 0.3, "danceability": 0.4}},
+             "genres": ["alternative rock"], "isrc": "GBUM71501078", "spotify_id": "6v7vJxC5QwRlKx2mF2XxrW",
+             "audio": {"tempo": 84, "energy": 0.7, "valence": 0.3, "danceability": 0.4}},
             {"name": "Karma Police", "artist": "Radiohead", "album": "OK Computer", "year": 1997,
-             "genres": ["alternative rock"], "audio": {"tempo": 76, "energy": 0.5, "valence": 0.4, "danceability": 0.3}},
+             "genres": ["alternative rock"], "isrc": "GBUM71501081", "spotify_id": "3CIRif6ZA53f6upFzVtIix",
+             "audio": {"tempo": 76, "energy": 0.5, "valence": 0.4, "danceability": 0.3}},
             {"name": "Time", "artist": "Pink Floyd", "album": "The Dark Side of the Moon", "year": 1973,
-             "genres": ["progressive rock"], "audio": {"tempo": 68, "energy": 0.6, "valence": 0.4, "danceability": 0.2}},
+             "genres": ["progressive rock"], "isrc": "GBAAA7300012", "spotify_id": "4Rm9E9gW3K1qfJ1gkzYzJZ",
+             "audio": {"tempo": 68, "energy": 0.6, "valence": 0.4, "danceability": 0.2}},
             {"name": "Jóga", "artist": "Björk", "album": "Homogenic", "year": 1997,
-             "genres": ["electronic", "art pop"], "audio": {"tempo": 100, "energy": 0.8, "valence": 0.6, "danceability": 0.5}},
+             "genres": ["electronic", "art pop"], "isrc": "GBBKS9700001", "spotify_id": "1mea3bSkSGXuIRvn2qzXrM",
+             "audio": {"tempo": 100, "energy": 0.8, "valence": 0.6, "danceability": 0.5}},
             {"name": "Xtal", "artist": "Aphex Twin", "album": "Selected Ambient Works 85-92", "year": 1992,
-             "genres": ["ambient"], "audio": {"tempo": 120, "energy": 0.3, "valence": 0.7, "danceability": 0.4}},
+             "genres": ["ambient"], "isrc": "GBWBU9200001", "spotify_id": "6nXW8LZcQmBzQ5jK1GvJqK",
+             "audio": {"tempo": 120, "energy": 0.3, "valence": 0.7, "danceability": 0.4}},
             {"name": "Sour Times", "artist": "Portishead", "album": "Dummy", "year": 1994,
-             "genres": ["trip hop"], "audio": {"tempo": 88, "energy": 0.4, "valence": 0.3, "danceability": 0.5}},
+             "genres": ["trip hop"], "isrc": "GBUM79400001", "spotify_id": "7EOHnd4H5xGv9qK1JZ2XrL",
+             "audio": {"tempo": 88, "energy": 0.4, "valence": 0.3, "danceability": 0.5}},
         ]
         for t in tracks_data:
             from ..models import AudioFeatures

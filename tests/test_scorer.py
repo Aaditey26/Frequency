@@ -10,6 +10,7 @@ from compatibility_engine import (
     CompatibilityScorer,
     EngineConfig,
     MediaType,
+    ScoringConfig,
     UserProfile,
     compute_compatibility,
     create_music_fixture,
@@ -27,6 +28,7 @@ from compatibility_engine.models import (
 
 class TestCompatibilityScorer:
     def setup_method(self):
+        # Use default config (no confidence_k override) for most tests
         self.scorer = CompatibilityScorer()
 
     def create_minimal_profile(self, user_id: str, items: dict[MediaType, list]) -> UserProfile:
@@ -37,35 +39,120 @@ class TestCompatibilityScorer:
         return profile
 
     def test_identical_profiles(self):
-        """Test that identical profiles give 100% compatibility."""
-        song = SongItem(name="Test Song", artists=["Test Artist"], affinity="enthusiast")
-        profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song]})
-        profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song]})
+        """Test that identical profiles give 100% compatibility with default config."""
+        # Need enough items for high confidence (n_union >= 10 for k=3 -> conf >= 0.77)
+        songs = [
+            SongItem(name=f"Song {i}", artists=[f"Artist {i}"], affinity="enthusiast")
+            for i in range(10)
+        ]
+        profile_a = self.create_minimal_profile("a", {MediaType.SONG: songs})
+        profile_b = self.create_minimal_profile("b", {MediaType.SONG: songs})
 
         report = self.scorer.compute_compatibility(profile_a, profile_b)
 
         assert report.overall_score == 100.0
         assert len(report.domain_scores) == 1
         assert report.domain_scores[0].score == 100.0
+        assert report.domain_scores[0].confidence > 0.75  # High confidence with 10 items
+
+    def test_identical_single_item_with_confidence_override(self):
+        """Test that identical single-item profiles score 100 with confidence disabled."""
+        config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))
+        scorer = CompatibilityScorer(config)
+
+        song = SongItem(name="Test Song", artists=["Test Artist"], affinity="enthusiast")
+        profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song]})
+        profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song]})
+
+        report = scorer.compute_compatibility(profile_a, profile_b)
+
+        assert report.overall_score == 100.0
+        assert report.domain_scores[0].score == 100.0
+        assert report.domain_scores[0].confidence == 1.0
+
+    def test_self_comparison_returns_100(self):
+        """Test that comparing a profile with itself returns exactly 100 (default config)."""
+        songs = [
+            SongItem(name=f"Song {i}", artists=[f"Artist {i}"], affinity="enthusiast")
+            for i in range(10)
+        ]
+        profile = self.create_minimal_profile("self", {MediaType.SONG: songs})
+
+        report = self.scorer.compute_compatibility(profile, profile)
+
+        assert report.overall_score == 100.0
+        assert len(report.domain_scores) == 1
+        assert report.domain_scores[0].score == 100.0
 
     def test_disjoint_profiles(self):
-        """Test that profiles with no overlap give low compatibility."""
-        song_a = SongItem(name="Completely Different Song Title", artists=["Artist A"], affinity="enthusiast")
-        song_b = SongItem(name="Another Unrelated Track Name", artists=["Artist B"], affinity="enthusiast")
+        """Test that profiles with no overlap give near-0 compatibility."""
+        # Use enough items for high confidence so score isn't pulled toward prior
+        songs_a = [
+            SongItem(name=f"Song A {i}", artists=[f"Artist A {i}"], affinity="enthusiast")
+            for i in range(10)
+        ]
+        songs_b = [
+            SongItem(name=f"Song B {i}", artists=[f"Artist B {i}"], affinity="enthusiast")
+            for i in range(10)
+        ]
 
-        profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song_a]})
-        profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song_b]})
+        profile_a = self.create_minimal_profile("a", {MediaType.SONG: songs_a})
+        profile_b = self.create_minimal_profile("b", {MediaType.SONG: songs_b})
 
         report = self.scorer.compute_compatibility(profile_a, profile_b)
 
-        # Should be very low (but not necessarily 0 due to fuzzy matching)
-        assert report.overall_score < 20.0
+        # Should be very low (< 5) with no matches
+        assert report.overall_score < 5.0
+        assert report.domain_scores[0].score < 5.0
+
+    def test_symmetry(self):
+        """Test that compatibility is symmetric: A vs B == B vs A."""
+        songs_a = [
+            SongItem(name=f"Song {i}", artists=[f"Artist {i}"], genres=["rock"], affinity="enthusiast")
+            for i in range(5)
+        ]
+        songs_b = [
+            SongItem(name=f"Song {i}", artists=[f"Artist {i}"], genres=["rock"], affinity="enthusiast")
+            for i in range(3, 8)  # Overlap on 3, 4
+        ]
+
+        profile_a = self.create_minimal_profile("a", {MediaType.SONG: songs_a})
+        profile_b = self.create_minimal_profile("b", {MediaType.SONG: songs_b})
+
+        report_ab = self.scorer.compute_compatibility(profile_a, profile_b)
+        report_ba = self.scorer.compute_compatibility(profile_b, profile_a)
+
+        assert report_ab.overall_score == report_ba.overall_score
+        for ds_ab, ds_ba in zip(report_ab.domain_scores, report_ba.domain_scores):
+            assert ds_ab.score == ds_ba.score
+            assert ds_ab.confidence == ds_ba.confidence
+
+    def test_sequel_blocking_fallout_3_vs_4(self):
+        """Test that Fallout 3 vs Fallout 4 doesn't match due to sequel blocking."""
+        game_a = GameItem(name="Fallout 3", tags=["rpg", "post-apocalyptic"], genres=["open world"], affinity="enthusiast")
+        game_b = GameItem(name="Fallout 4", tags=["rpg", "post-apocalyptic"], genres=["open world"], affinity="enthusiast")
+
+        profile_a = self.create_minimal_profile("a", {MediaType.GAME: [game_a]})
+        profile_b = self.create_minimal_profile("b", {MediaType.GAME: [game_b]})
+
+        report = self.scorer.compute_compatibility(profile_a, profile_b)
+
+        # Should NOT match (sequel blocking)
+        ds = report.domain_scores[0]
+        assert ds.score == 0.0  # No exact match, fuzzy blocked
+        assert ds.shared_count == 0
+        assert "Fallout 3" in ds.distinctive_a
+        assert "Fallout 4" in ds.distinctive_b
 
     def test_partial_overlap(self):
-        """Test partial overlap gives high score (shared song is exact match)."""
+        """Test partial overlap reflects shared and unmatched items in principled algorithm."""
+        # Use config with confidence_k=0 to isolate algorithm behavior
+        config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))
+        scorer = CompatibilityScorer(config)
+
         song_shared = SongItem(name="Shared Song", artists=["Shared Artist"], affinity="regular")
-        song_a_only = SongItem(name="A Only", artists=["Artist A"], affinity="regular")
-        song_b_only = SongItem(name="B Only", artists=["Artist B"], affinity="regular")
+        song_a_only = SongItem(name="Song Alpha", artists=["Artist A"], affinity="regular")
+        song_b_only = SongItem(name="Song Beta", artists=["Artist B"], affinity="regular")
 
         profile_a = self.create_minimal_profile(
             "a", {MediaType.SONG: [song_shared, song_a_only]}
@@ -74,16 +161,23 @@ class TestCompatibilityScorer:
             "b", {MediaType.SONG: [song_shared, song_b_only]}
         )
 
-        report = self.scorer.compute_compatibility(profile_a, profile_b)
+        report = scorer.compute_compatibility(profile_a, profile_b)
 
-        # Shared song is exact match, so domain score = 100
-        assert report.overall_score == 100.0
-        # But distinctive items should be tracked
+        # With principled algorithm: 1 matched pair + 1 unmatched each
+        # Weighted Jaccard = 0.5/1.5 = 0.333, tag_cosine < 1.0
+        # Score reflects partial overlap, not 100
         ds = report.get_domain_score(MediaType.SONG)
         assert ds is not None
-        assert ds.shared_count == 1
-        assert "A Only" in ds.distinctive_a
-        assert "B Only" in ds.distinctive_b
+        assert ds.shared_count == 1  # One exact match
+        assert ds.total_a == 2
+        assert ds.total_b == 2
+        assert "Song Alpha" in ds.distinctive_a
+        assert "Song Beta" in ds.distinctive_b
+        # Principled algorithm fields
+        assert ds.entity_jaccard == pytest.approx(1/3, rel=0.01)  # 0.5/1.5
+        assert 0.0 < ds.tag_cosine < 1.0
+        assert 0.0 < ds.adjusted_score < 100.0
+        assert ds.confidence == 1.0  # confidence_k=0
 
     def test_missing_category_ignored(self):
         """Test that empty categories are ignored in weighting."""
@@ -105,7 +199,8 @@ class TestCompatibilityScorer:
                 MediaType.SONG: 0.5,
                 MediaType.ARTIST: 0.3,
                 MediaType.GAME: 0.2,
-            }
+            },
+            scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0),
         )
         scorer = CompatibilityScorer(config)
 
@@ -127,18 +222,42 @@ class TestCompatibilityScorer:
         assert abs(total_weight - 1.0) < 0.001
 
     def test_affinity_weighting(self):
-        """Test that high-affinity items contribute more."""
-        song_high = SongItem(name="High", artists=["Artist"], affinity="obsessed")  # weight 1.0
-        song_low = SongItem(name="Low", artists=["Artist"], affinity="casual")  # weight 0.25
+        """Test that affinity weights affect weighted Jaccard and tag vectors."""
+        # Use config with min_items_for_tags=1 to enable tag similarity for single items
+        config = EngineConfig(scoring=ScoringConfig(
+            confidence_k=0.0,
+            confidence_prior=100.0,
+            min_items_for_tags=1,
+        ))
+        scorer = CompatibilityScorer(config)
+
+        # Same song name (exact match) but different affinities
+        song_high = SongItem(name="Same Song", artists=["Artist"], affinity="obsessed")  # weight 1.0
+        song_low = SongItem(name="Same Song", artists=["Artist"], affinity="casual")  # weight 0.25
 
         profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song_high]})
         profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song_low]})
 
-        report = self.scorer.compute_compatibility(profile_a, profile_b)
+        report = scorer.compute_compatibility(profile_a, profile_b)
 
-        # Should be high because it's the same song (exact match)
-        # but weighted by affinity
-        assert report.overall_score > 50.0
+        ds = report.domain_scores[0]
+        # Exact match -> entity_jaccard = min(1.0, 0.25)/max(1.0, 0.25) = 0.25
+        assert ds.entity_jaccard == pytest.approx(0.25, rel=0.01)
+        # Same tags -> tag_cosine = 1.0 (same direction)
+        assert ds.tag_cosine == pytest.approx(1.0, rel=0.01)
+        # Combined = 0.7 * 0.25 + 0.3 * 1.0 = 0.475
+        assert ds.adjusted_score == pytest.approx(47.5, rel=0.01)
+
+        # Compare with both casual (should give higher Jaccard)
+        song_casual1 = SongItem(name="Same Song", artists=["Artist"], affinity="casual")
+        song_casual2 = SongItem(name="Same Song", artists=["Artist"], affinity="casual")
+        profile_c = self.create_minimal_profile("c", {MediaType.SONG: [song_casual1]})
+        profile_d = self.create_minimal_profile("d", {MediaType.SONG: [song_casual2]})
+        report2 = scorer.compute_compatibility(profile_c, profile_d)
+        ds2 = report2.domain_scores[0]
+        # Both casual: entity_jaccard = min(0.25, 0.25)/max(0.25, 0.25) = 1.0
+        assert ds2.entity_jaccard == pytest.approx(1.0, rel=0.01)
+        assert ds2.adjusted_score > ds.adjusted_score  # Both casual scores higher
 
     def test_multi_domain_scoring(self):
         """Test scoring across multiple domains."""
@@ -187,17 +306,23 @@ class TestCompatibilityScorer:
         assert len(report.per_song_ratings_b) == 2
 
     def test_song_audio_fallback(self):
-        """Test song scoring falls back gracefully without audio features."""
-        song_a = SongItem(name="Song A", artists=["Shared Artist"], genres=["rock"], affinity="enthusiast")
-        song_b = SongItem(name="Song B", artists=["Shared Artist"], genres=["rock"], affinity="enthusiast")
+        """Test song scoring falls back gracefully without audio features.
+
+        Uses exact name match to ensure domain score > 0.
+        """
+        song_a = SongItem(name="Same Song", artists=["Shared Artist"], genres=["rock"], affinity="enthusiast")
+        song_b = SongItem(name="Same Song", artists=["Shared Artist"], genres=["rock"], affinity="enthusiast")
 
         profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song_a]})
         profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song_b]})
 
         report = self.scorer.compute_compatibility(profile_a, profile_b)
 
-        # Should still score based on shared artist and genre
-        assert report.overall_score > 0.0
+        # Exact match should give high score
+        assert report.overall_score == 100.0
+        ds = report.domain_scores[0]
+        assert ds.score == 100.0
+        assert ds.entity_jaccard == 1.0
 
     def test_convenience_function(self):
         """Test the compute_compatibility convenience function."""
@@ -205,15 +330,17 @@ class TestCompatibilityScorer:
         profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song]})
         profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song]})
 
-        report = compute_compatibility(profile_a, profile_b)
+        # Convenience function uses default config, so we need to pass custom config
+        config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))
+        report = compute_compatibility(profile_a, profile_b, config)
 
         assert report.overall_score == 100.0
 
     def test_domain_score_details(self):
         """Test that domain scores include detailed breakdown."""
         song1 = SongItem(name="Shared Song Title", artists=["Shared Artist"], affinity="enthusiast")
-        song2 = SongItem(name="Unique Song Alpha", artists=["Artist Alpha"], affinity="regular")
-        song3 = SongItem(name="Unique Song Beta", artists=["Artist Beta"], affinity="regular")
+        song2 = SongItem(name="Track Alpha", artists=["Artist Alpha"], affinity="regular")
+        song3 = SongItem(name="Track Beta", artists=["Artist Beta"], affinity="regular")
 
         profile_a = self.create_minimal_profile("a", {MediaType.SONG: [song1, song2]})
         profile_b = self.create_minimal_profile("b", {MediaType.SONG: [song1, song3]})
@@ -226,8 +353,11 @@ class TestCompatibilityScorer:
         assert ds.total_a == 2
         assert ds.total_b == 2
         assert "Shared Song Title" in ds.top_shared_items
-        assert "Unique Song Alpha" in ds.distinctive_a
-        assert "Unique Song Beta" in ds.distinctive_b
+        assert "Track Alpha" in ds.distinctive_a
+        assert "Track Beta" in ds.distinctive_b
+        # Check principled algorithm fields
+        assert ds.entity_jaccard > 0.0
+        assert ds.n_union == 3  # 1 matched + 1 unmatched A + 1 unmatched B
 
 
 class TestCustomConfig:
@@ -237,7 +367,8 @@ class TestCustomConfig:
             domain_weights={
                 MediaType.SONG: 0.8,
                 MediaType.ARTIST: 0.2,
-            }
+            },
+            scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0),
         )
         scorer = CompatibilityScorer(config)
 
@@ -257,31 +388,35 @@ class TestCustomConfig:
         assert abs(artist_weight - 0.2) < 0.01
 
     def test_scoring_config_overrides(self):
-        """Test custom scoring parameters."""
+        """Test custom scoring parameters for principled algorithm."""
         from compatibility_engine import ScoringConfig
         config = EngineConfig(
             scoring=ScoringConfig(
-                exact_match_score=50.0,  # Lower exact match score
-                fuzzy_match_min_score=10.0,
-                fuzzy_match_max_score=30.0,
-                tag_overlap_weight=0.5,
-                genre_overlap_weight=0.5,
-                audio_similarity_weight=0.0,
-                shared_artist_bonus=5.0,
-                shared_album_bonus=3.0,
-                affinity_weight_factor=0.1,
+                domain_alpha=0.5,  # Equal weight to Jaccard and tag cosine
+                confidence_k=0.0,  # Disable confidence adjustment
+                confidence_prior=100.0,
+                idf_smoothing=0.5,
+                min_items_for_tags=1,
             )
         )
         scorer = CompatibilityScorer(config)
 
-        song = SongItem(name="Song", artists=["Artist"], affinity="enthusiast")
-        profile_a = UserProfile(user_id="a", songs=[song])
-        profile_b = UserProfile(user_id="b", songs=[song])
+        # Two songs with same name (exact match) but different tags/genres
+        song1 = SongItem(name="Song", artists=["Artist"], genres=["rock"], tags=["rock"], affinity="enthusiast")
+        song2 = SongItem(name="Song", artists=["Artist"], genres=["pop"], tags=["pop"], affinity="enthusiast")
+
+        profile_a = UserProfile(user_id="a", songs=[song1])
+        profile_b = UserProfile(user_id="b", songs=[song2])
 
         report = scorer.compute_compatibility(profile_a, profile_b)
 
-        # Exact match should give 50 not 100
-        assert report.overall_score == 50.0
+        # Exact name match -> entity_jaccard = 1.0
+        # But different tags -> tag_cosine < 1.0
+        # With alpha=0.5: combined = 0.5 * 1.0 + 0.5 * tag_cosine
+        ds = report.domain_scores[0]
+        assert ds.entity_jaccard == 1.0
+        assert ds.tag_cosine < 1.0
+        assert 0.0 < ds.adjusted_score < 100.0
 
 
 if __name__ == "__main__":

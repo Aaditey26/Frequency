@@ -405,6 +405,12 @@ class DomainScore(BaseModel):
     top_shared_items: list[str] = Field(default_factory=list)
     distinctive_a: list[str] = Field(default_factory=list)  # Unique to user A
     distinctive_b: list[str] = Field(default_factory=list)  # Unique to user B
+    # New fields for principled algorithm
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)  # Small-sample confidence
+    adjusted_score: float = Field(default=0.0, ge=0.0, le=100.0)  # Confidence-adjusted score
+    entity_jaccard: float = Field(default=0.0, ge=0.0, le=1.0)  # Weighted Jaccard on entities
+    tag_cosine: float = Field(default=0.0, ge=0.0, le=1.0)  # IDF-weighted tag cosine similarity
+    n_union: int = Field(default=0, ge=0)  # Union size for confidence computation
 
 
 class CompatibilityReport(BaseModel):
@@ -457,9 +463,14 @@ class CompatibilityReport(BaseModel):
             "domains": {
                 ds.domain.value: {
                     "score": round(ds.score, 1),
+                    "adjusted_score": round(ds.adjusted_score, 1),
+                    "confidence": round(ds.confidence, 2),
                     "weight": round(ds.weight, 3),
                     "weighted_score": round(ds.weighted_score, 1),
                     "shared": ds.shared_count,
+                    "entity_jaccard": round(ds.entity_jaccard, 3),
+                    "tag_cosine": round(ds.tag_cosine, 3),
+                    "n_union": ds.n_union,
                 }
                 for ds in self.domain_scores
             },

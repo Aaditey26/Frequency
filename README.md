@@ -108,6 +108,63 @@ Weights auto-normalize based on shared categories between users.
 - **HTTP adapter**: Extensible base for future API integration (with auth, retry, timeout handling)
 - **Fixtures**: Realistic test data for all Shelf categories
 
+## Exporting Your Data
+
+### From Spotify
+1. **Official export**: Go to `Settings > Privacy > Download your data` on Spotify, request the "Extended streaming history" and "Your library" exports (JSON format)
+2. **Third-party tools**:
+   - [Exportify](https://exportify.netlify.app/) — web app to export playlists/liked songs to JSON/CSV
+   - [Spotify Web API](https://developer.spotify.com/) — for programmatic access (requires app registration)
+3. **Save as**: `my_spotify_export.json` or `my_spotify_tracks.csv`
+
+### From Shelf.im
+1. Go to your Shelf profile → Settings → Export Data
+2. Choose **JSON** format (all three export formats are supported: structured, flat, alternative)
+3. Save as: `my_shelf_export.json`
+
+### Using Exports with the CLI
+```bash
+# Test importing your exports
+compatibility-engine test-connectors --music my_spotify_export.json --shelf my_shelf_export.json
+
+# Compare your Spotify profile with a friend's Shelf profile
+compatibility-engine compare my_spotify_export.json my_shelf_export.json
+
+# Or use the convenience alias
+compatibility-engine compare-me --me my_spotify_export.json --other my_shelf_export.json
+```
+
+## New CLI Commands
+
+### Profile Wizard
+Interactive profile creation across all 11 categories:
+```bash
+compatibility-engine profile-wizard --name "Your Name" --out me.json
+# Optionally import from CSV/text file:
+compatibility-engine profile-wizard --name "Your Name" --out me.json --import my_list.txt
+```
+
+Input formats per category:
+- **Songs**: `Song Name | Artist:10, Another Song | Artist2:8`
+- **Albums**: `Album Name | Artist:10`
+- **Artists**: `Artist Name:10`
+- **Others (games, movies, etc.)**: `Item Name:10`
+
+### Add Item
+Append a single item to an existing profile:
+```bash
+compatibility-engine add me.json --category song "New Song | Artist:9"
+compatibility-engine add me.json --category artist "Radiohead:10"
+compatibility-engine add me.json --category game "Elden Ring:10"
+compatibility-engine add me.json --category album "OK Computer | Radiohead:9" --out updated.json
+```
+
+### Compare Me
+Convenience alias for comparing your profile against a friend:
+```bash
+compatibility-engine compare-me --me me.json --other friend.json
+```
+
 ## Testing
 
 ```bash

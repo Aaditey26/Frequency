@@ -10,6 +10,7 @@ from compatibility_engine import (
     CompatibilityScorer,
     EngineConfig,
     MediaType,
+    ScoringConfig,
     UserProfile,
     compute_compatibility,
     create_music_fixture,
@@ -190,6 +191,7 @@ class TestEdgeCases:
 
     def test_single_item_profiles(self):
         """Test profiles with single items."""
+        config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))
         profile_a = UserProfile(user_id="a", songs=[
             SongItem(name="Song", artists=["Artist"], affinity="enthusiast")
         ])
@@ -197,12 +199,13 @@ class TestEdgeCases:
             SongItem(name="Song", artists=["Artist"], affinity="enthusiast")
         ])
 
-        report = compute_compatibility(profile_a, profile_b)
+        report = compute_compatibility(profile_a, profile_b, config)
 
         assert report.overall_score == 100.0
 
     def test_unicode_names(self):
         """Test handling of unicode in names."""
+        config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))
         profile_a = UserProfile(user_id="a", songs=[
             SongItem(name="歌曲", artists=["艺术家"], affinity="enthusiast")
         ])
@@ -210,7 +213,7 @@ class TestEdgeCases:
             SongItem(name="歌曲", artists=["艺术家"], affinity="enthusiast")
         ])
 
-        report = compute_compatibility(profile_a, profile_b)
+        report = compute_compatibility(profile_a, profile_b, config)
 
         assert report.overall_score == 100.0
 

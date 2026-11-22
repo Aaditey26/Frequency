@@ -17,6 +17,7 @@ Features:
 
 from .config import DEFAULT_CONFIG, EngineConfig, ScoringConfig, create_config
 from .models import (
+    AffinityLevel,
     AlbumItem,
     ArtistItem,
     AudioFeatures,
@@ -57,6 +58,7 @@ from .connectors import (
     music_connector,
     fetch_lastfm_user,
     parse_music_json,
+    parse_music_json_data,
     parse_music_csv,
     create_music_fixture,
     # Shelf
@@ -77,6 +79,7 @@ __all__ = [
     "ScoringConfig",
     "create_config",
     # Models
+    "AffinityLevel",
     "AlbumItem",
     "ArtistItem",
     "AudioFeatures",

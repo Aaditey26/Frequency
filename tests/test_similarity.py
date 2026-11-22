@@ -118,13 +118,47 @@ class TestComputeItemSimilarity:
         assert sim["tag_overlap"] == 1.0
         assert sim["genre_overlap"] == 1.0
 
-    def test_fuzzy_match(self):
+    def test_fuzzy_match_below_new_threshold(self):
+        """Test that names matching at old threshold (0.75) but below new (0.90) don't fuzzy match."""
         item_a = GameItem(name="Witcher 3", tags=["rpg"], genres=["action"])
         item_b = GameItem(name="The Witcher 3", tags=["rpg"], genres=["action"])
 
         sim = compute_item_similarity(item_a, item_b)
+        # At 0.90 threshold, "Witcher 3" vs "The Witcher 3" (~83%) no longer matches
+        assert sim["exact_match"] is False
+        assert sim["fuzzy_match"] is False  # Below new 0.90 threshold
+        assert sim["tag_overlap"] == 1.0
+
+    def test_fuzzy_match_at_new_threshold(self):
+        """Test names that match at new 0.90 threshold."""
+        item_a = GameItem(name="Mass Effect", tags=["rpg"], genres=["action"])
+        item_b = GameItem(name="Mass Effect  ", tags=["rpg"], genres=["action"])  # double space
+
+        sim = compute_item_similarity(item_a, item_b)
+        # Normalized names are identical -> exact match
+        assert sim["exact_match"] is True
+        assert sim["tag_overlap"] == 1.0
+
+    def test_fuzzy_match_above_90(self):
+        """Test names with >90% similarity fuzzy match."""
+        item_a = GameItem(name="Mass Effect", tags=["rpg"], genres=["action"])
+        item_b = GameItem(name="Mass Efect", tags=["rpg"], genres=["action"])  # typo
+
+        sim = compute_item_similarity(item_a, item_b)
+        # 95.65% > 90% threshold -> fuzzy match
+        assert sim["exact_match"] is False
         assert sim["fuzzy_match"] is True
         assert sim["tag_overlap"] == 1.0
+
+    def test_sequel_blocking(self):
+        """Test that sequel numbers block fuzzy matching."""
+        item_a = GameItem(name="Fallout 3", tags=["rpg"], genres=["action"])
+        item_b = GameItem(name="Fallout 4", tags=["rpg"], genres=["action"])
+
+        sim = compute_item_similarity(item_a, item_b)
+        # High fuzzy ratio but blocked by sequel detection
+        assert sim["exact_match"] is False
+        assert sim["fuzzy_match"] is False
 
     def test_no_match(self):
         item_a = GameItem(name="Completely Different Game", tags=["rpg"], genres=["action"])

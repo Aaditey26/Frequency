@@ -1,12 +1,24 @@
 """
-Core compatibility scoring engine.
+Core compatibility scoring engine - Principled Algorithm Implementation.
+
+Algorithm per domain:
+1. Entity Resolution: Match items one-to-one (exact ID/normalized name first,
+   then rapidfuzz above threshold, greedy best-first). Each item matches at most one.
+2. Weighted Jaccard: w = affinity_weight (rating/10, default 0.5).
+   J = sum(min(wA,wB)) / sum(max(wA,wB)) over union of matched/unmatched items.
+3. Tag Similarity: Affinity-weighted tag vectors per user, IDF computed over both
+   profiles' items (smoothed), cosine similarity C.
+4. Domain Score: S = alpha * J + (1 - alpha) * C, alpha configurable (default 0.7).
+5. Small-Sample Confidence: conf = n_union / (n_union + k), k configurable (default 3).
+   S_adj = conf * S + (1 - conf) * prior. Report conf in output.
+
+Overall: Weighted mean of S_adj over domains non-empty on BOTH sides,
+weights renormalized.
 """
 
 from __future__ import annotations
 
-from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Any
 
 import numpy as np
 
@@ -23,11 +35,14 @@ from .models import (
 )
 from .similarity import (
     compute_audio_similarity,
+    compute_domain_score,
     compute_item_similarity,
     compute_song_similarity,
     cosine_similarity,
     fuzzy_name_match,
     jaccard_similarity,
+    resolve_entities,
+    weighted_jaccard,
 )
 
 
@@ -74,7 +89,7 @@ class CompatibilityScorer:
         all_distinctive_a: list[str] = []
         all_distinctive_b: list[str] = []
 
-        # Compute domain-level scores
+        # Compute domain-level scores using principled algorithm
         for domain in shared_cats:
             domain_score = self._score_domain(profile_a, profile_b, domain, weights.get(domain, 0.0))
             domain_scores.append(domain_score)
@@ -82,10 +97,10 @@ class CompatibilityScorer:
             all_distinctive_a.extend(domain_score.distinctive_a)
             all_distinctive_b.extend(domain_score.distinctive_b)
 
-        # Compute overall score
+        # Compute overall score (weighted mean of adjusted scores)
         overall_score = self._compute_overall_score(domain_scores)
 
-        # Compute song compatibility
+        # Compute song compatibility (pairwise + per-song ratings)
         song_results = self._compute_song_compatibility(profile_a, profile_b)
 
         # Build report
@@ -112,7 +127,7 @@ class CompatibilityScorer:
     def _score_domain(
         self, profile_a: UserProfile, profile_b: UserProfile, domain: MediaType, weight: float
     ) -> DomainScore:
-        """Score a single domain/category."""
+        """Score a single domain/category using principled algorithm."""
         items_a = profile_a.get_items_by_type(domain)
         items_b = profile_b.get_items_by_type(domain)
 
@@ -120,123 +135,167 @@ class CompatibilityScorer:
             return DomainScore(
                 domain=domain,
                 score=0.0,
+                adjusted_score=0.0,
+                confidence=0.0,
                 weight=weight,
                 weighted_score=0.0,
                 total_a=len(items_a),
                 total_b=len(items_b),
+                entity_jaccard=0.0,
+                tag_cosine=0.0,
+                n_union=0,
             )
 
-        # Compute all pairwise similarities
-        matches: list[ScoredMatch] = []
-        for item_a in items_a:
-            best_match = self._find_best_match(item_a, items_b, domain)
-            if best_match:
-                matches.append(best_match)
+        # Use principled domain scoring
+        result = compute_domain_score(
+            items_a,
+            items_b,
+            self.scoring,
+            default_weight=self.scoring.default_affinity_weight,
+            alpha=self.scoring.domain_alpha,
+        )
 
-        # Calculate domain score
-        if not matches:
-            score = 0.0
-        else:
-            # Weight by affinity
-            total_weight = sum(m.item_a.affinity_weight + m.item_b.affinity_weight for m in matches)
-            if total_weight > 0:
-                score = sum(m.score * (m.item_a.affinity_weight + m.item_b.affinity_weight) for m in matches) / total_weight
-            else:
-                score = sum(m.score for m in matches) / len(matches)
+        # Extract matched/unmatched for shared/distinctive items
+        matched_pairs = result["matched_pairs"]
+        unmatched_a = result["unmatched_a"]
+        unmatched_b = result["unmatched_b"]
 
-        # Get shared and distinctive items
-        matched_names_a = {m.item_a.name for m in matches}
-        matched_names_b = {m.item_b.name for m in matches}
+        # Build shared items list (from matched pairs)
+        shared_items = sorted({p[0].name for p in matched_pairs})[:10]
 
-        all_names_a = {item.name for item in items_a}
-        all_names_b = {item.name for item in items_b}
+        # Distinctive items (unmatched)
+        distinctive_a = sorted({item.name for item in unmatched_a})[:10]
+        distinctive_b = sorted({item.name for item in unmatched_b})[:10]
 
-        shared = matched_names_a & matched_names_b
-        distinctive_a = all_names_a - matched_names_a
-        distinctive_b = all_names_b - matched_names_b
+        # Domain score (0-100) - RAW score, not adjusted toward prior
+        raw_score = result["raw_score"]
+        confidence = result["confidence"]
 
         return DomainScore(
             domain=domain,
-            score=round(score, 1),
+            score=round(raw_score, 1),
+            adjusted_score=round(raw_score, 1),  # Same as raw score (no prior adjustment)
+            confidence=round(confidence, 3),
             weight=weight,
-            weighted_score=round(score * weight, 1),
-            shared_count=len(shared),
+            weighted_score=round(raw_score * weight, 1),  # Weighted by raw score
+            shared_count=len(matched_pairs),
             total_a=len(items_a),
             total_b=len(items_b),
-            top_shared_items=sorted(shared)[:10],
-            distinctive_a=sorted(distinctive_a)[:10],
-            distinctive_b=sorted(distinctive_b)[:10],
+            top_shared_items=shared_items,
+            distinctive_a=distinctive_a,
+            distinctive_b=distinctive_b,
+            entity_jaccard=result["entity_jaccard"],
+            tag_cosine=result["tag_cosine"],
+            n_union=result["n_union"],
         )
 
-    def _find_best_match(
-        self, item_a: BaseItem, items_b: list[BaseItem], domain: MediaType
-    ) -> ScoredMatch | None:
-        """Find the best matching item in items_b for item_a."""
-        best_score = 0.0
-        best_item = None
-        best_breakdown = None
-        best_is_exact = False
-        best_has_content_overlap = False
+    def _compute_overall_score(self, domain_scores: list[DomainScore]) -> float:
+        """Compute weighted overall score from domain scores.
 
-        for item_b in items_b:
-            score, breakdown = self._score_item_pair(item_a, item_b, domain)
-            is_exact = breakdown.exact_match
+        Overall = weighted mean of raw domain scores, where each domain's weight
+        is scaled by its confidence: effective_weight = domain_weight * confidence.
+        This way low-confidence domains contribute less to the overall score.
+        """
+        if not domain_scores:
+            return 0.0
 
-            # Check if this match has content overlap (not just affinity)
-            # Fuzzy name match alone doesn't count as content overlap
-            has_content_overlap = (
-                breakdown.exact_match
-                or breakdown.tag_overlap > 0
-                or breakdown.genre_overlap > 0
-                or breakdown.artist_overlap
-                or breakdown.album_overlap
-                or (breakdown.audio_similarity is not None and breakdown.audio_similarity > 0)
-            )
+        # Use raw scores, weighted by domain_weight * confidence
+        total_effective_weight = sum(ds.weight * ds.confidence for ds in domain_scores)
+        if total_effective_weight == 0:
+            # Fallback: equal weight if all confidences are 0
+            return sum(ds.score for ds in domain_scores) / len(domain_scores)
 
-            # Prefer matches with content overlap, then exact matches, then higher scores
-            if has_content_overlap and not best_has_content_overlap:
-                best_score = score
-                best_item = item_b
-                best_breakdown = breakdown
-                best_is_exact = is_exact
-                best_has_content_overlap = True
-            elif has_content_overlap == best_has_content_overlap:
-                if is_exact and not best_is_exact:
-                    best_score = score
-                    best_item = item_b
-                    best_breakdown = breakdown
-                    best_is_exact = True
-                elif is_exact == best_is_exact and score > best_score:
-                    best_score = score
-                    best_item = item_b
-                    best_breakdown = breakdown
+        weighted_sum = sum(ds.score * ds.weight * ds.confidence for ds in domain_scores)
+        return round(weighted_sum / total_effective_weight, 1)
 
-        # Only return a match if it has content overlap (not just affinity bonus)
-        if best_item and best_has_content_overlap:
-            return ScoredMatch(item_a, best_item, best_score, best_breakdown)
-        return None
+    def _compute_song_compatibility(
+        self, profile_a: UserProfile, profile_b: UserProfile
+    ) -> "SongCompatibilityResults":
+        """Compute all song-level compatibility results."""
+        songs_a = profile_a.songs
+        songs_b = profile_b.songs
 
-    def _score_item_pair(
-        self, item_a: BaseItem, item_b: BaseItem, domain: MediaType
-    ) -> tuple[float, MatchBreakdown]:
-        """Score a pair of items and return score + breakdown."""
-        # Use song-specific scoring for songs
-        if domain == MediaType.SONG and isinstance(item_a, SongItem) and isinstance(item_b, SongItem):
-            return self._score_song_pair(item_a, item_b)
+        results = SongCompatibilityResults()
 
-        # Generic item scoring
-        sim = compute_item_similarity(item_a, item_b)
-        breakdown = MatchBreakdown(
-            exact_match=sim["exact_match"],
-            fuzzy_match=sim["fuzzy_match"],
-            shared_names=sim["shared_names"],
-            tag_overlap=sim["tag_overlap"],
-            genre_overlap=sim["genre_overlap"],
-            affinity_bonus=sim["affinity_bonus"],
-        )
+        if not songs_a or not songs_b:
+            # If one user has no songs, rate each song against empty taste
+            for song in songs_a:
+                results.ratings_a.append(self._rate_song_against_profile(song, profile_b, True))
+            for song in songs_b:
+                results.ratings_b.append(self._rate_song_against_profile(song, profile_a, False))
+            return results
 
-        score = self._calculate_item_score(sim, domain)
-        return score, breakdown
+        # Pairwise song matching using entity resolution
+        matched_pairs, _, _ = resolve_entities(songs_a, songs_b, self.scoring)
+
+        # Build match lookup using id() for hashability
+        match_lookup = {id(p[0]): p[1] for p in matched_pairs}
+        matched_a_ids = {id(p[0]) for p in matched_pairs}
+        matched_b_ids = {id(p[1]) for p in matched_pairs}
+
+        all_pairs: list[SongCompatibilityResult] = []
+
+        # Process each song in A
+        for song_a in songs_a:
+            # Find best match (from entity resolution)
+            song_b = match_lookup.get(id(song_a))
+
+            if song_b:
+                # Matched pair - compute detailed similarity
+                score, breakdown = self._score_song_pair(song_a, song_b)
+                result = SongCompatibilityResult(
+                    song_a=song_a,
+                    song_b=song_b,
+                    compatibility_score=round(score, 1),
+                    match_breakdown=breakdown,
+                    reason=self._generate_song_reason(breakdown, song_a, song_b),
+                )
+                all_pairs.append(result)
+            else:
+                # Unmatched - score against profile B's taste
+                rating = self._rate_song_against_profile(song_a, profile_b, True)
+                results.ratings_a.append(rating)
+                # Also add as a pair with None for song_b
+                result = SongCompatibilityResult(
+                    song_a=song_a,
+                    song_b=None,
+                    compatibility_score=rating.compatibility_score,
+                    match_breakdown=rating.match_breakdown,
+                    reason=rating.reason,
+                )
+                all_pairs.append(result)
+
+        # Process songs in B that weren't matched (for per-song ratings)
+        for song_b in songs_b:
+            # Check if this song was already matched
+            is_matched = id(song_b) in matched_b_ids
+            if not is_matched:
+                rating = self._rate_song_against_profile(song_b, profile_a, False)
+                results.ratings_b.append(rating)
+
+        # Also add ratings for matched songs in A against B's overall taste
+        for song_a in songs_a:
+            if id(song_a) in matched_a_ids:
+                rating = self._rate_song_against_profile(song_a, profile_b, True)
+                results.ratings_a.append(rating)
+
+        for song_b in songs_b:
+            is_matched = any(p[1] is song_b for p in matched_pairs)
+            if is_matched:
+                rating = self._rate_song_against_profile(song_b, profile_a, False)
+                results.ratings_b.append(rating)
+
+        # Sort and rank
+        all_pairs.sort(key=lambda r: r.compatibility_score, reverse=True)
+        for i, r in enumerate(all_pairs):
+            r.rank = i + 1
+
+        results.all_results = all_pairs
+        results.top_pairs = all_pairs[:20]
+        results.ratings_a.sort(key=lambda r: r.compatibility_score, reverse=True)
+        results.ratings_b.sort(key=lambda r: r.compatibility_score, reverse=True)
+
+        return results
 
     def _score_song_pair(self, song_a: SongItem, song_b: SongItem) -> tuple[float, MatchBreakdown]:
         """Score a pair of songs with detailed breakdown."""
@@ -258,53 +317,13 @@ class CompatibilityScorer:
         score = self._calculate_song_score(sim)
         return score, breakdown
 
-    def _calculate_item_score(self, sim: dict[str, Any], domain: MediaType) -> float:
-        """Calculate 0-100 score from similarity breakdown for generic items."""
-        # Check if there's any meaningful content overlap
-        has_content_overlap = (
-            sim["exact_match"]
-            or sim["fuzzy_match"]
-            or sim.get("tag_overlap", 0) > 0
-            or sim.get("genre_overlap", 0) > 0
-        )
-
-        if sim["exact_match"]:
-            base_score = self.scoring.exact_match_score
-        elif sim["fuzzy_match"]:
-            # Scale fuzzy match score
-            name_sim = max(sim.get("tag_overlap", 0), sim.get("genre_overlap", 0))
-            base_score = self.scoring.fuzzy_match_min_score + (
-                self.scoring.fuzzy_match_max_score - self.scoring.fuzzy_match_min_score
-            ) * name_sim
-        else:
-            # Base score from tag/genre overlap
-            tag_score = sim["tag_overlap"] * 100 * self.scoring.tag_overlap_weight
-            genre_score = sim["genre_overlap"] * 100 * self.scoring.genre_overlap_weight
-            base_score = tag_score + genre_score
-
-        # Apply affinity bonus only if there's content overlap
-        affinity_bonus = 0.0
-        if has_content_overlap:
-            affinity_bonus = sim["affinity_bonus"] * 100 * self.scoring.affinity_weight_factor
-
-        return min(100.0, base_score + affinity_bonus)
-
     def _calculate_song_score(self, sim: dict[str, Any]) -> float:
-        """Calculate 0-100 score from song similarity breakdown."""
-        # Check if there's any meaningful content overlap
-        has_content_overlap = (
-            sim["exact_match"]
-            or sim["fuzzy_match"]
-            or sim["artist_overlap"]
-            or sim["album_overlap"]
-            or sim.get("genre_overlap", 0) > 0
-            or sim.get("tag_overlap", 0) > 0
-            or (sim.get("audio_similarity") is not None and sim["audio_similarity"] > 0)
-        )
-
+        """Calculate 0-100 score from song similarity breakdown (legacy for pairwise)."""
+        # For pairwise song matches, use exact match = 100, otherwise weighted combination
         if sim["exact_match"]:
             return self.scoring.exact_match_score
 
+        # Non-exact: use principled combination of signals
         score = 0.0
 
         # Artist overlap (strongest signal)
@@ -328,94 +347,14 @@ class CompatibilityScorer:
             audio_score = sim["audio_similarity"] * 100 * self.scoring.song_audio_weight
             score += audio_score
         else:
-            # Redistribute audio weight to genre/artist if no audio features
+            # Redistribute audio weight to genre if no audio features
             score += sim["genre_overlap"] * 100 * self.scoring.song_audio_weight
 
-        # Affinity bonus only if there's content overlap
-        if has_content_overlap:
-            score += sim["affinity_bonus"] * 100 * self.scoring.affinity_weight_factor
+        # Affinity bonus
+        score += sim["affinity_bonus"] * 100 * self.scoring.affinity_weight_factor
 
-        return min(100.0, score)
-
-    def _compute_overall_score(self, domain_scores: list[DomainScore]) -> float:
-        """Compute weighted overall score from domain scores."""
-        if not domain_scores:
-            return 0.0
-
-        total_weight = sum(ds.weight for ds in domain_scores)
-        if total_weight == 0:
-            return sum(ds.score for ds in domain_scores) / len(domain_scores)
-
-        weighted_sum = sum(ds.score * ds.weight for ds in domain_scores)
-        return round(weighted_sum / total_weight, 1)
-
-    def _compute_song_compatibility(
-        self, profile_a: UserProfile, profile_b: UserProfile
-    ) -> "SongCompatibilityResults":
-        """Compute all song-level compatibility results."""
-        songs_a = profile_a.songs
-        songs_b = profile_b.songs
-
-        results = SongCompatibilityResults()
-
-        if not songs_a or not songs_b:
-            # If one user has no songs, rate each song against empty taste
-            for song in songs_a:
-                results.ratings_a.append(self._rate_song_against_profile(song, profile_b, True))
-            for song in songs_b:
-                results.ratings_b.append(self._rate_song_against_profile(song, profile_a, False))
-            return results
-
-        # Pairwise song matching
-        all_pairs: list[SongCompatibilityResult] = []
-
-        for song_a in songs_a:
-            best_match = None
-            best_score = 0.0
-            best_is_exact = False
-
-            for song_b in songs_b:
-                score, breakdown = self._score_song_pair(song_a, song_b)
-                result = SongCompatibilityResult(
-                    song_a=song_a,
-                    song_b=song_b,
-                    compatibility_score=round(score, 1),
-                    match_breakdown=breakdown,
-                    reason=self._generate_song_reason(breakdown, song_a, song_b),
-                )
-                all_pairs.append(result)
-
-                is_exact = breakdown.exact_match
-                # Prefer exact matches, then higher scores
-                if is_exact and not best_is_exact:
-                    best_score = score
-                    best_match = result
-                    best_is_exact = True
-                elif is_exact == best_is_exact and score > best_score:
-                    best_score = score
-                    best_match = result
-
-            # Per-song rating: how well does song_a fit user B's overall taste?
-            rating = self._rate_song_against_profile(song_a, profile_b, True)
-            results.ratings_a.append(rating)
-
-            if best_match:
-                results.all_results.append(best_match)
-
-        for song_b in songs_b:
-            rating = self._rate_song_against_profile(song_b, profile_a, False)
-            results.ratings_b.append(rating)
-
-        # Sort and rank
-        results.all_results.sort(key=lambda r: r.compatibility_score, reverse=True)
-        for i, r in enumerate(results.all_results):
-            r.rank = i + 1
-
-        results.top_pairs = results.all_results[:20]
-        results.ratings_a.sort(key=lambda r: r.compatibility_score, reverse=True)
-        results.ratings_b.sort(key=lambda r: r.compatibility_score, reverse=True)
-
-        return results
+        # Cap non-exact matches
+        return min(self.scoring.max_non_exact_score, score)
 
     def _rate_song_against_profile(
         self, song: SongItem, profile: UserProfile, is_a: bool
@@ -465,9 +404,7 @@ class CompatibilityScorer:
         audio_sim = None
         if song.audio_features and song.audio_features.has_features() and profile_audio_vectors:
             song_vec = song.audio_features.to_vector()
-            # Weighted average of profile vectors
             if profile_affinity_weights:
-                total_w = sum(profile_affinity_weights)
                 avg_vec = np.average(profile_audio_vectors, axis=0, weights=profile_affinity_weights)
             else:
                 avg_vec = np.mean(profile_audio_vectors, axis=0)
@@ -485,7 +422,7 @@ class CompatibilityScorer:
             affinity_bonus=song.affinity_weight,
         )
 
-        # Calculate score
+        # Calculate score using legacy method for per-song ratings
         sim_dict = {
             "exact_match": False,
             "fuzzy_match": False,

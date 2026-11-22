@@ -1,0 +1,690 @@
+{
+  "user_id": "sample_user_b",
+  "display_name": "Shelf User",
+  "created_at": "2026-11-22T06:00:21.714187",
+  "updated_at": "2026-11-22T06:00:21.714187",
+  "source": "shelf",
+  "games": [
+    {
+      "id": "37df67bb-af1a-4229-a73b-bde5edeb9d77",
+      "name": "Deus Ex",
+      "tags": [],
+      "genres": [
+        "cyberpunk",
+        "rpg",
+        "immersive sim"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714561",
+      "updated_at": "2026-11-22T06:00:21.714561",
+      "platforms": [],
+      "playtime_hours": 50.0,
+      "release_year": 2000,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "02fb9726-2a09-4dc2-a1e1-5cb24ed6d1ec",
+      "name": "Disco Elysium",
+      "tags": [],
+      "genres": [
+        "rpg",
+        "detective",
+        "philosophical"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714577",
+      "updated_at": "2026-11-22T06:00:21.714577",
+      "platforms": [],
+      "playtime_hours": 40.0,
+      "release_year": 2019,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "16955898-86bd-45c5-9fa1-328f0331e190",
+      "name": "Cyberpunk 2077",
+      "tags": [],
+      "genres": [
+        "cyberpunk",
+        "rpg",
+        "open world"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714587",
+      "updated_at": "2026-11-22T06:00:21.714588",
+      "platforms": [],
+      "playtime_hours": 80.0,
+      "release_year": 2020,
+      "developer": null,
+      "publisher": null
+    }
+  ],
+  "movies": [
+    {
+      "id": "34af46c7-1c06-489e-974f-9f233fbf396a",
+      "name": "Blade Runner",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "noir",
+        "cyberpunk"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714443",
+      "updated_at": "2026-11-22T06:00:21.714454",
+      "directors": [
+        "Ridley Scott"
+      ],
+      "actors": [],
+      "release_year": 1982,
+      "runtime_minutes": null,
+      "rating": 5.0,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "40b1e5d0-ad68-4b84-9d24-95d122cd7d98",
+      "name": "The Matrix",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "action",
+        "cyberpunk"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714478",
+      "updated_at": "2026-11-22T06:00:21.714478",
+      "directors": [
+        "Lana Wachowski",
+        "Lilly Wachowski"
+      ],
+      "actors": [],
+      "release_year": 1999,
+      "runtime_minutes": null,
+      "rating": 5.0,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "5514dcbd-74fc-470e-bcb9-206733b96c9c",
+      "name": "Her",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "romance",
+        "drama"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714492",
+      "updated_at": "2026-11-22T06:00:21.714492",
+      "directors": [
+        "Spike Jonze"
+      ],
+      "actors": [],
+      "release_year": 2013,
+      "runtime_minutes": null,
+      "rating": 5.0,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "2f2789f6-1ef7-43a4-a9b8-8418508e057e",
+      "name": "Ex Machina",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "thriller",
+        "ai"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714502",
+      "updated_at": "2026-11-22T06:00:21.714503",
+      "directors": [
+        "Alex Garland"
+      ],
+      "actors": [],
+      "release_year": 2014,
+      "runtime_minutes": null,
+      "rating": 4.0,
+      "imdb_id": null,
+      "tmdb_id": null
+    }
+  ],
+  "tv_series": [
+    {
+      "id": "760a67f2-64dd-4c24-8d86-796753151285",
+      "name": "Black Mirror",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "anthology",
+        "dystopian"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714521",
+      "updated_at": "2026-11-22T06:00:21.714521",
+      "creators": [
+        "Charlie Brooker"
+      ],
+      "actors": [],
+      "first_air_year": 2011,
+      "last_air_year": null,
+      "seasons": 6,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "fc8eee5e-8685-4924-b092-935356196119",
+      "name": "Westworld",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "western",
+        "ai"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714538",
+      "updated_at": "2026-11-22T06:00:21.714538",
+      "creators": [
+        "Jonathan Nolan",
+        "Lisa Joy"
+      ],
+      "actors": [],
+      "first_air_year": 2016,
+      "last_air_year": null,
+      "seasons": 4,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "9069b7f8-f68f-4a68-acb9-9e96e910d946",
+      "name": "Severance",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "thriller",
+        "mystery"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714547",
+      "updated_at": "2026-11-22T06:00:21.714547",
+      "creators": [
+        "Dan Erickson"
+      ],
+      "actors": [],
+      "first_air_year": 2022,
+      "last_air_year": null,
+      "seasons": 2,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    }
+  ],
+  "ott_items": [],
+  "books": [
+    {
+      "id": "78d6197f-51b2-4bb9-95b9-90ee588b8db5",
+      "name": "Neuromancer",
+      "tags": [],
+      "genres": [
+        "cyberpunk",
+        "sci-fi"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714393",
+      "updated_at": "2026-11-22T06:00:21.714393",
+      "authors": [
+        "William Gibson"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": 1984,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "9c2f3578-fd74-46d7-a69e-1090baeb69f0",
+      "name": "Snow Crash",
+      "tags": [],
+      "genres": [
+        "cyberpunk",
+        "postmodern"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714410",
+      "updated_at": "2026-11-22T06:00:21.714411",
+      "authors": [
+        "Neal Stephenson"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": 1992,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "fa5a709c-217e-4fb1-97db-88d9c60ac198",
+      "name": "The Left Hand of Darkness",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "feminist"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714419",
+      "updated_at": "2026-11-22T06:00:21.714419",
+      "authors": [
+        "Ursula K. Le Guin"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": 1969,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "a1d90ab1-0996-4563-9043-a33c23b2a8db",
+      "name": "Dune",
+      "tags": [],
+      "genres": [
+        "sci-fi",
+        "epic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714428",
+      "updated_at": "2026-11-22T06:00:21.714428",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": 1965,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    }
+  ],
+  "youtube_channels": [],
+  "artists": [
+    {
+      "id": "d2d07676-48c2-4341-bb08-3321f78214e4",
+      "name": "Radiohead",
+      "tags": [],
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "electronic"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714285",
+      "updated_at": "2026-11-22T06:00:21.714285",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "7b0b31b0-c011-4e4d-a9b9-3fc57c5ac7e8",
+      "name": "Bj\u00f6rk",
+      "tags": [],
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental",
+        "avant-garde"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714305",
+      "updated_at": "2026-11-22T06:00:21.714306",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "5beeafd5-6cad-4c85-9507-ecbdb8fd56d5",
+      "name": "Aphex Twin",
+      "tags": [],
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic",
+        "experimental"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714317",
+      "updated_at": "2026-11-22T06:00:21.714317",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "43655514-5077-4191-9ed5-289752a4872b",
+      "name": "Portishead",
+      "tags": [],
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714324",
+      "updated_at": "2026-11-22T06:00:21.714325",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    }
+  ],
+  "albums": [
+    {
+      "id": "684060af-4966-418e-8f72-c31733cf93f6",
+      "name": "OK Computer",
+      "tags": [],
+      "genres": [
+        "alternative rock"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714337",
+      "updated_at": "2026-11-22T06:00:21.714337",
+      "artist": "Radiohead",
+      "artist_ids": [],
+      "release_year": 1997,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "0f9764eb-bbc4-4ddb-8c3a-96f7b5850ab5",
+      "name": "Kid A",
+      "tags": [],
+      "genres": [
+        "electronic",
+        "experimental"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714354",
+      "updated_at": "2026-11-22T06:00:21.714355",
+      "artist": "Radiohead",
+      "artist_ids": [],
+      "release_year": 2000,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "c31c8e30-0216-43b9-890a-d9ea40fe0c73",
+      "name": "Homogenic",
+      "tags": [],
+      "genres": [
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714364",
+      "updated_at": "2026-11-22T06:00:21.714364",
+      "artist": "Bj\u00f6rk",
+      "artist_ids": [],
+      "release_year": 1997,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "ff14aa36-b505-42a7-b2ce-7ee7bc309a69",
+      "name": "Dummy",
+      "tags": [],
+      "genres": [
+        "trip hop"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714376",
+      "updated_at": "2026-11-22T06:00:21.714377",
+      "artist": "Portishead",
+      "artist_ids": [],
+      "release_year": 1994,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    }
+  ],
+  "songs": [
+    {
+      "id": "4ae3e4b9-4140-496d-9e51-3e9026b6465b",
+      "name": "Paranoid Android",
+      "tags": [
+        "90s",
+        "masterpiece"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714212",
+      "updated_at": "2026-11-22T06:00:21.714212",
+      "artists": [],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": "GBUM71501078",
+      "spotify_id": "6v7vJxC5QwRlKx2mF2XxrW",
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "e8bc8ce5-f3b9-4467-acf6-bcc6d59337ca",
+      "name": "Karma Police",
+      "tags": [
+        "classic",
+        "melancholic"
+      ],
+      "genres": [
+        "alternative rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714252",
+      "updated_at": "2026-11-22T06:00:21.714252",
+      "artists": [],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": "GBUM71501081",
+      "spotify_id": "3CIRif6ZA53f6upFzVtIix",
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "9aea1f4e-19be-4359-8b8a-7e49c9c77190",
+      "name": "J\u00f3ga",
+      "tags": [
+        "icelandic",
+        "strings",
+        "beats"
+      ],
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf"
+      },
+      "created_at": "2026-11-22T06:00:21.714268",
+      "updated_at": "2026-11-22T06:00:21.714268",
+      "artists": [],
+      "artist_ids": [],
+      "album": "Homogenic",
+      "album_id": null,
+      "isrc": "GBBKS9700001",
+      "spotify_id": "1mea3bSkSGXuIRvn2qzXrM",
+      "musicbrainz_id": null,
+      "release_year": 1997,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    }
+  ],
+  "interests": [],
+  "hobbies": [],
+  "metadata": {
+    "connected_platforms": [
+      "spotify",
+      "goodreads",
+      "steam"
+    ]
+  }
+}

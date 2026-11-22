@@ -37,6 +37,7 @@ __all__ = [
     "music_connector",
     "fetch_lastfm_user",
     "parse_music_json",
+    "parse_music_json_data",
     "parse_music_csv",
     "create_music_fixture",
     # Shelf
