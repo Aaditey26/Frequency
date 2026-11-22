@@ -1,0 +1,801 @@
+{
+  "user_id": "shelf_cyberpunk_fan",
+  "display_name": "Jordan",
+  "source": "shelf_fixture",
+  "created_at": "2024-01-15T10:30:00",
+  "metadata": {
+    "connected_platforms": [
+      "spotify",
+      "goodreads",
+      "steam",
+      "letterboxd",
+      "trakt"
+    ]
+  },
+  "songs": [
+    {
+      "id": "shelf_song_1",
+      "name": "OK Computer",
+      "artists": [
+        "Radiohead"
+      ],
+      "album": "OK Computer",
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "tags": [
+        "90s",
+        "masterpiece",
+        "dystopian",
+        "technology"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "isrc": "GBARL9700012",
+      "release_year": 1997,
+      "play_count": 200
+    },
+    {
+      "id": "shelf_song_2",
+      "name": "In Rainbows",
+      "artists": [
+        "Radiohead"
+      ],
+      "album": "In Rainbows",
+      "genres": [
+        "alternative rock",
+        "electronic",
+        "art rock"
+      ],
+      "tags": [
+        "pay what you want",
+        "experimental",
+        "2007",
+        "beautiful"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "isrc": "GBXWZ0700001",
+      "release_year": 2007,
+      "play_count": 150
+    },
+    {
+      "id": "shelf_song_3",
+      "name": "Homogenic",
+      "artists": [
+        "Bj\u00f6rk"
+      ],
+      "album": "Homogenic",
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental"
+      ],
+      "tags": [
+        "icelandic",
+        "strings",
+        "beats",
+        "1997",
+        "nature"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "isrc": "GBUM79700001",
+      "release_year": 1997,
+      "play_count": 120
+    }
+  ],
+  "artists": [
+    {
+      "id": "shelf_artist_1",
+      "name": "Radiohead",
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "electronic",
+        "experimental"
+      ],
+      "tags": [
+        "alternative rock",
+        "art rock",
+        "electronic",
+        "experimental",
+        "thom yorke"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      }
+    },
+    {
+      "id": "shelf_artist_2",
+      "name": "Bj\u00f6rk",
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental",
+        "avant-garde"
+      ],
+      "tags": [
+        "electronic",
+        "art pop",
+        "experimental",
+        "vocals",
+        "icelandic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      }
+    },
+    {
+      "id": "shelf_artist_3",
+      "name": "Aphex Twin",
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic",
+        "experimental"
+      ],
+      "tags": [
+        "ambient",
+        "idm",
+        "richard d james",
+        "experimental"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      }
+    },
+    {
+      "id": "shelf_artist_4",
+      "name": "Portishead",
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "tags": [
+        "trip hop",
+        "bristol",
+        "dark",
+        "atmospheric"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      }
+    }
+  ],
+  "albums": [
+    {
+      "id": "shelf_album_1",
+      "name": "OK Computer",
+      "artist": "Radiohead",
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "tags": [
+        "1997",
+        "masterpiece",
+        "dystopian",
+        "technology"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "release_year": 1997,
+      "album_type": "album"
+    },
+    {
+      "id": "shelf_album_2",
+      "name": "Kid A",
+      "artist": "Radiohead",
+      "genres": [
+        "electronic",
+        "experimental",
+        "art rock"
+      ],
+      "tags": [
+        "2000",
+        "experimental",
+        "electronic",
+        "warp records"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "release_year": 2000,
+      "album_type": "album"
+    },
+    {
+      "id": "shelf_album_3",
+      "name": "Homogenic",
+      "artist": "Bj\u00f6rk",
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental"
+      ],
+      "tags": [
+        "1997",
+        "strings",
+        "beats",
+        "icelandic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "release_year": 1997,
+      "album_type": "album"
+    },
+    {
+      "id": "shelf_album_4",
+      "name": "Dummy",
+      "artist": "Portishead",
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "tags": [
+        "1994",
+        "bristol",
+        "dark",
+        "classic"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf",
+        "platform": "spotify"
+      },
+      "release_year": 1994,
+      "album_type": "album"
+    }
+  ],
+  "books": [
+    {
+      "id": "book_1",
+      "name": "Neuromancer",
+      "authors": [
+        "William Gibson"
+      ],
+      "genres": [
+        "cyberpunk",
+        "sci-fi",
+        "noir"
+      ],
+      "tags": [
+        "cyberpunk",
+        "ai",
+        "hackers",
+        "1984",
+        "classic",
+        "sprawl trilogy"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "goodreads"
+      },
+      "isbn": "0441569595",
+      "isbn13": "9780441569595",
+      "publication_year": 1984,
+      "publisher": "Ace Books",
+      "pages": 271,
+      "language": "en"
+    },
+    {
+      "id": "book_2",
+      "name": "Snow Crash",
+      "authors": [
+        "Neal Stephenson"
+      ],
+      "genres": [
+        "cyberpunk",
+        "postmodern",
+        "satire",
+        "sci-fi"
+      ],
+      "tags": [
+        "cyberpunk",
+        "metaverse",
+        "hiro protagonist",
+        "1992",
+        "satire",
+        "linguistics"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "goodreads"
+      },
+      "isbn": "0553380958",
+      "isbn13": "9780553380958",
+      "publication_year": 1992,
+      "publisher": "Bantam Spectra",
+      "pages": 470,
+      "language": "en"
+    },
+    {
+      "id": "book_3",
+      "name": "The Left Hand of Darkness",
+      "authors": [
+        "Ursula K. Le Guin"
+      ],
+      "genres": [
+        "sci-fi",
+        "feminist",
+        "anthropological"
+      ],
+      "tags": [
+        "gender",
+        "ambisexual",
+        "gens",
+        "1969",
+        "hainish cycle",
+        "classic"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf",
+        "platform": "goodreads"
+      },
+      "isbn": "0441478123",
+      "isbn13": "9780441478125",
+      "publication_year": 1969,
+      "publisher": "Ace Books",
+      "pages": 304,
+      "language": "en"
+    },
+    {
+      "id": "book_4",
+      "name": "Dune",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "genres": [
+        "sci-fi",
+        "epic",
+        "space opera",
+        "politics"
+      ],
+      "tags": [
+        "spice",
+        "arrakis",
+        "fremen",
+        "bene gesserit",
+        "1965",
+        "classic",
+        "epic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "goodreads"
+      },
+      "isbn": "0441172717",
+      "isbn13": "9780441172719",
+      "publication_year": 1965,
+      "publisher": "Chilton Books",
+      "pages": 688,
+      "language": "en"
+    }
+  ],
+  "movies": [
+    {
+      "id": "movie_1",
+      "name": "Blade Runner",
+      "directors": [
+        "Ridley Scott"
+      ],
+      "actors": [
+        "Harrison Ford",
+        "Rutger Hauer",
+        "Sean Young"
+      ],
+      "genres": [
+        "sci-fi",
+        "noir",
+        "cyberpunk",
+        "neo-noir"
+      ],
+      "tags": [
+        "cyberpunk",
+        "replicants",
+        "philip k dick",
+        "1982",
+        "final cut",
+        "classic"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "letterboxd"
+      },
+      "release_year": 1982,
+      "runtime_minutes": 117,
+      "rating": 5.0,
+      "imdb_id": "tt0083658",
+      "tmdb_id": "78"
+    },
+    {
+      "id": "movie_2",
+      "name": "The Matrix",
+      "directors": [
+        "Lana Wachowski",
+        "Lilly Wachowski"
+      ],
+      "actors": [
+        "Keanu Reeves",
+        "Laurence Fishburne",
+        "Carrie-Anne Moss"
+      ],
+      "genres": [
+        "sci-fi",
+        "action",
+        "cyberpunk",
+        "philosophy"
+      ],
+      "tags": [
+        "simulation",
+        "red pill",
+        "bullet time",
+        "1999",
+        "philosophy",
+        "action"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "letterboxd"
+      },
+      "release_year": 1999,
+      "runtime_minutes": 136,
+      "rating": 5.0,
+      "imdb_id": "tt0133093",
+      "tmdb_id": "603"
+    },
+    {
+      "id": "movie_3",
+      "name": "Her",
+      "directors": [
+        "Spike Jonze"
+      ],
+      "actors": [
+        "Joaquin Phoenix",
+        "Scarlett Johansson",
+        "Amy Adams"
+      ],
+      "genres": [
+        "sci-fi",
+        "romance",
+        "drama",
+        "ai"
+      ],
+      "tags": [
+        "ai",
+        "relationships",
+        "loneliness",
+        "2013",
+        "near future",
+        "beautiful"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "letterboxd"
+      },
+      "release_year": 2013,
+      "runtime_minutes": 126,
+      "rating": 5.0,
+      "imdb_id": "tt1798709",
+      "tmdb_id": "152601"
+    },
+    {
+      "id": "movie_4",
+      "name": "Ex Machina",
+      "directors": [
+        "Alex Garland"
+      ],
+      "actors": [
+        "Domhnall Gleeson",
+        "Alicia Vikander",
+        "Oscar Isaac"
+      ],
+      "genres": [
+        "sci-fi",
+        "thriller",
+        "ai",
+        "psychological"
+      ],
+      "tags": [
+        "ai",
+        "turing test",
+        "manipulation",
+        "2014",
+        "minimalist",
+        "thought provoking"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf",
+        "platform": "letterboxd"
+      },
+      "release_year": 2014,
+      "runtime_minutes": 108,
+      "rating": 4.0,
+      "imdb_id": "tt0470752",
+      "tmdb_id": "264660"
+    }
+  ],
+  "tv_series": [
+    {
+      "id": "show_1",
+      "name": "Black Mirror",
+      "creators": [
+        "Charlie Brooker"
+      ],
+      "actors": [],
+      "genres": [
+        "sci-fi",
+        "anthology",
+        "dystopian",
+        "technology",
+        "satire"
+      ],
+      "tags": [
+        "technology",
+        "dystopia",
+        "anthology",
+        "dark",
+        "thought provoking",
+        "2011"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "trakt"
+      },
+      "first_air_year": 2011,
+      "last_air_year": 2023,
+      "seasons": 6,
+      "episodes": 27,
+      "status": "ended",
+      "imdb_id": "tt2085059",
+      "tmdb_id": "48859"
+    },
+    {
+      "id": "show_2",
+      "name": "Westworld",
+      "creators": [
+        "Jonathan Nolan",
+        "Lisa Joy"
+      ],
+      "actors": [
+        "Evan Rachel Wood",
+        "Anthony Hopkins",
+        "Jeffrey Wright"
+      ],
+      "genres": [
+        "sci-fi",
+        "western",
+        "ai",
+        "philosophy",
+        "thriller"
+      ],
+      "tags": [
+        "ai",
+        "consciousness",
+        "hosts",
+        "park",
+        "2016",
+        "philosophy",
+        "hbo"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "trakt"
+      },
+      "first_air_year": 2016,
+      "last_air_year": 2022,
+      "seasons": 4,
+      "episodes": 36,
+      "status": "ended",
+      "imdb_id": "tt0475784",
+      "tmdb_id": "63247"
+    },
+    {
+      "id": "show_3",
+      "name": "Severance",
+      "creators": [
+        "Dan Erickson"
+      ],
+      "actors": [
+        "Adam Scott",
+        "Patricia Arquette",
+        "Britt Lower"
+      ],
+      "genres": [
+        "sci-fi",
+        "thriller",
+        "mystery",
+        "workplace",
+        "dystopian"
+      ],
+      "tags": [
+        "severance",
+        "lumon",
+        "work-life balance",
+        "2022",
+        "mystery",
+        "apple tv+"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "trakt"
+      },
+      "first_air_year": 2022,
+      "last_air_year": 2024,
+      "seasons": 2,
+      "episodes": 19,
+      "status": "continuing",
+      "imdb_id": "tt11280740",
+      "tmdb_id": "153405"
+    }
+  ],
+  "games": [
+    {
+      "id": "game_1",
+      "name": "Deus Ex",
+      "platforms": [
+        "PC",
+        "PlayStation 2",
+        "Mac"
+      ],
+      "genres": [
+        "cyberpunk",
+        "rpg",
+        "immersive sim",
+        "stealth",
+        "fps"
+      ],
+      "tags": [
+        "cyberpunk",
+        "augmentations",
+        "conspiracy",
+        "2000",
+        "warren spector",
+        "classic",
+        "player choice"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "shelf",
+        "platform": "steam"
+      },
+      "release_year": 2000,
+      "playtime_hours": 50,
+      "developer": "Ion Storm",
+      "publisher": "Eidos Interactive"
+    },
+    {
+      "id": "game_2",
+      "name": "Disco Elysium",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "genres": [
+        "rpg",
+        "detective",
+        "philosophical",
+        "isometric",
+        "narrative"
+      ],
+      "tags": [
+        "detective",
+        "philosophy",
+        "skills",
+        "2019",
+        "za/um",
+        "writing",
+        "inner voice"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "shelf",
+        "platform": "steam"
+      },
+      "release_year": 2019,
+      "playtime_hours": 40,
+      "developer": "ZA/UM",
+      "publisher": "ZA/UM"
+    },
+    {
+      "id": "game_3",
+      "name": "Cyberpunk 2077",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "genres": [
+        "cyberpunk",
+        "rpg",
+        "open world",
+        "action",
+        "fps"
+      ],
+      "tags": [
+        "night city",
+        "cd projekt red",
+        "2020",
+        "keanu reeves",
+        "bugs",
+        "updates",
+        "phantom liberty"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "shelf",
+        "platform": "steam"
+      },
+      "release_year": 2020,
+      "playtime_hours": 80,
+      "developer": "CD Projekt RED",
+      "publisher": "CD Projekt"
+    }
+  ]
+}

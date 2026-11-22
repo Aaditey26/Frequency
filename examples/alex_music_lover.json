@@ -1,0 +1,542 @@
+{
+  "user_id": "alex_music_lover",
+  "display_name": "Alex",
+  "source": "music_fixture",
+  "created_at": "2024-01-15T10:30:00",
+  "artists": [
+    {
+      "id": "artist_1",
+      "name": "Radiohead",
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "electronic",
+        "experimental"
+      ],
+      "tags": [
+        "alternative rock",
+        "art rock",
+        "electronic",
+        "experimental",
+        "90s",
+        "00s"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 500
+      },
+      "musicbrainz_id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "spotify_id": "4Z8W4fKeB5YxbusRsdQVPb"
+    },
+    {
+      "id": "artist_2",
+      "name": "Pink Floyd",
+      "genres": [
+        "progressive rock",
+        "psychedelic rock",
+        "art rock"
+      ],
+      "tags": [
+        "progressive rock",
+        "psychedelic rock",
+        "classic rock",
+        "concept albums"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 400
+      }
+    },
+    {
+      "id": "artist_3",
+      "name": "Bj\u00f6rk",
+      "genres": [
+        "experimental",
+        "electronic",
+        "art pop",
+        "avant-garde",
+        "icelandic"
+      ],
+      "tags": [
+        "experimental",
+        "electronic",
+        "art pop",
+        "avant-garde",
+        "vocals",
+        "icelandic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 300
+      }
+    },
+    {
+      "id": "artist_4",
+      "name": "Aphex Twin",
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic",
+        "experimental"
+      ],
+      "tags": [
+        "ambient",
+        "idm",
+        "electronic",
+        "experimental",
+        "richard d james"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 250
+      }
+    },
+    {
+      "id": "artist_5",
+      "name": "Portishead",
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo",
+        "bristol sound"
+      ],
+      "tags": [
+        "trip hop",
+        "electronic",
+        "downtempo",
+        "bristol",
+        "90s"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "fixture",
+        "playcount": 200
+      }
+    }
+  ],
+  "albums": [
+    {
+      "id": "album_1",
+      "name": "OK Computer",
+      "artist": "Radiohead",
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "tags": [
+        "alternative rock",
+        "art rock",
+        "1997",
+        "masterpiece",
+        "dystopian"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "fixture"
+      },
+      "release_year": 1997,
+      "release_date": "1997-05-21",
+      "total_tracks": 12,
+      "label": "Parlophone",
+      "musicbrainz_id": "f5b6b6b6-1b1b-1b1b-1b1b-1b1b1b1b1b1b",
+      "spotify_id": "4LH4d3cOWNNsVw41Gqt2kv",
+      "album_type": "album"
+    },
+    {
+      "id": "album_2",
+      "name": "The Dark Side of the Moon",
+      "artist": "Pink Floyd",
+      "genres": [
+        "progressive rock",
+        "psychedelic rock"
+      ],
+      "tags": [
+        "progressive rock",
+        "concept album",
+        "1973",
+        "classic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "release_year": 1973,
+      "release_date": "1973-03-01",
+      "total_tracks": 10,
+      "label": "Harvest",
+      "musicbrainz_id": "f5b6b6b6-2b2b-2b2b-2b2b-2b2b2b2b2b2b",
+      "spotify_id": "5m5H0QjC5s5s5s5s5s5s5s",
+      "album_type": "album"
+    },
+    {
+      "id": "album_3",
+      "name": "Homogenic",
+      "artist": "Bj\u00f6rk",
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental"
+      ],
+      "tags": [
+        "electronic",
+        "art pop",
+        "strings",
+        "beats",
+        "icelandic",
+        "1997"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "release_year": 1997,
+      "release_date": "1997-09-22",
+      "total_tracks": 10,
+      "label": "One Little Indian",
+      "musicbrainz_id": "f5b6b6b6-3b3b-3b3b-3b3b-3b3b3b3b3b3b",
+      "spotify_id": "6s6s6s6s6s6s6s6s6s6s6s",
+      "album_type": "album"
+    },
+    {
+      "id": "album_4",
+      "name": "Selected Ambient Works 85-92",
+      "artist": "Aphex Twin",
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic"
+      ],
+      "tags": [
+        "ambient",
+        "idm",
+        "classic",
+        "1992",
+        "richard d james"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "fixture"
+      },
+      "release_year": 1992,
+      "release_date": "1992-11-09",
+      "total_tracks": 14,
+      "label": "R&S Records",
+      "musicbrainz_id": "f5b6b6b6-4b4b-4b4b-4b4b-4b4b4b4b4b4b",
+      "spotify_id": "7s7s7s7s7s7s7s7s7s7s7s",
+      "album_type": "album"
+    },
+    {
+      "id": "album_5",
+      "name": "Dummy",
+      "artist": "Portishead",
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "tags": [
+        "trip hop",
+        "bristol",
+        "1994",
+        "classic",
+        "dark"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "fixture"
+      },
+      "release_year": 1994,
+      "release_date": "1994-08-22",
+      "total_tracks": 11,
+      "label": "Go! Beat",
+      "musicbrainz_id": "f5b6b6b6-5b5b-5b5b-5b5b-5b5b5b5b5b5b",
+      "spotify_id": "8s8s8s8s8s8s8s8s8s8s8s",
+      "album_type": "album"
+    }
+  ],
+  "songs": [
+    {
+      "id": "song_1",
+      "name": "Paranoid Android",
+      "artists": [
+        "Radiohead"
+      ],
+      "album": "OK Computer",
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "progressive"
+      ],
+      "tags": [
+        "alternative rock",
+        "art rock",
+        "multi-part",
+        "epic",
+        "1997"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBARL9700012",
+      "spotify_id": "0bYg4T2QbRqo5K5K5K5K5K",
+      "release_year": 1997,
+      "duration_ms": 384693,
+      "track_number": 2,
+      "play_count": 150,
+      "audio_features": {
+        "tempo": 84.0,
+        "energy": 0.72,
+        "valence": 0.34,
+        "danceability": 0.38,
+        "acousticness": 0.15,
+        "instrumentalness": 0.08,
+        "liveness": 0.12,
+        "speechiness": 0.06,
+        "loudness": -6.2,
+        "key": 2,
+        "mode": 1,
+        "time_signature": 4
+      }
+    },
+    {
+      "id": "song_2",
+      "name": "Karma Police",
+      "artists": [
+        "Radiohead"
+      ],
+      "album": "OK Computer",
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "tags": [
+        "alternative rock",
+        "melancholic",
+        "piano",
+        "1997"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBARL9700013",
+      "spotify_id": "1cZg5T3QcRr6L6L6L6L6L",
+      "release_year": 1997,
+      "duration_ms": 261120,
+      "track_number": 7,
+      "play_count": 120,
+      "audio_features": {
+        "tempo": 76.0,
+        "energy": 0.48,
+        "valence": 0.41,
+        "danceability": 0.32,
+        "acousticness": 0.35,
+        "instrumentalness": 0.02,
+        "liveness": 0.09,
+        "speechiness": 0.04,
+        "loudness": -8.1,
+        "key": 9,
+        "mode": 0,
+        "time_signature": 4
+      }
+    },
+    {
+      "id": "song_3",
+      "name": "Time",
+      "artists": [
+        "Pink Floyd"
+      ],
+      "album": "The Dark Side of the Moon",
+      "genres": [
+        "progressive rock",
+        "psychedelic rock"
+      ],
+      "tags": [
+        "progressive rock",
+        "clocks",
+        "philosophical",
+        "1973",
+        "classic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.85,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBUM77300001",
+      "spotify_id": "2dAh6U4RdSs7M7M7M7M7M",
+      "release_year": 1973,
+      "duration_ms": 413000,
+      "track_number": 4,
+      "play_count": 100,
+      "audio_features": {
+        "tempo": 68.0,
+        "energy": 0.58,
+        "valence": 0.42,
+        "danceability": 0.28,
+        "acousticness": 0.18,
+        "instrumentalness": 0.22,
+        "liveness": 0.15,
+        "speechiness": 0.03,
+        "loudness": -7.5,
+        "key": 5,
+        "mode": 1,
+        "time_signature": 4
+      }
+    },
+    {
+      "id": "song_4",
+      "name": "J\u00f3ga",
+      "artists": [
+        "Bj\u00f6rk"
+      ],
+      "album": "Homogenic",
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental",
+        "icelandic"
+      ],
+      "tags": [
+        "electronic",
+        "strings",
+        "beats",
+        "icelandic",
+        "nature",
+        "1997"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.8,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBUM79700001",
+      "spotify_id": "3eBi7V5SeTt8N8N8N8N8N",
+      "release_year": 1997,
+      "duration_ms": 302000,
+      "track_number": 1,
+      "play_count": 80,
+      "audio_features": {
+        "tempo": 100.0,
+        "energy": 0.78,
+        "valence": 0.58,
+        "danceability": 0.52,
+        "acousticness": 0.22,
+        "instrumentalness": 0.15,
+        "liveness": 0.18,
+        "speechiness": 0.08,
+        "loudness": -5.8,
+        "key": 1,
+        "mode": 1,
+        "time_signature": 4
+      }
+    },
+    {
+      "id": "song_5",
+      "name": "Xtal",
+      "artists": [
+        "Aphex Twin"
+      ],
+      "album": "Selected Ambient Works 85-92",
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic"
+      ],
+      "tags": [
+        "ambient",
+        "peaceful",
+        "minimal",
+        "1992",
+        "classic"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBRTR9200001",
+      "spotify_id": "4fCj8W6TfUu9O9O9O9O9O",
+      "release_year": 1992,
+      "duration_ms": 344000,
+      "track_number": 1,
+      "play_count": 60,
+      "audio_features": {
+        "tempo": 120.0,
+        "energy": 0.32,
+        "valence": 0.68,
+        "danceability": 0.42,
+        "acousticness": 0.78,
+        "instrumentalness": 0.85,
+        "liveness": 0.08,
+        "speechiness": 0.02,
+        "loudness": -12.4,
+        "key": 7,
+        "mode": 1,
+        "time_signature": 4
+      }
+    },
+    {
+      "id": "song_6",
+      "name": "Sour Times",
+      "artists": [
+        "Portishead"
+      ],
+      "album": "Dummy",
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "tags": [
+        "trip hop",
+        "dark",
+        "atmospheric",
+        "1994",
+        "bristol"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {
+        "source": "fixture"
+      },
+      "isrc": "GBGOL9400001",
+      "spotify_id": "5gDk9X7UgVv0P0P0P0P0P",
+      "release_year": 1994,
+      "duration_ms": 248000,
+      "track_number": 5,
+      "play_count": 70,
+      "audio_features": {
+        "tempo": 88.0,
+        "energy": 0.42,
+        "valence": 0.31,
+        "danceability": 0.51,
+        "acousticness": 0.28,
+        "instrumentalness": 0.12,
+        "liveness": 0.14,
+        "speechiness": 0.05,
+        "loudness": -8.9,
+        "key": 4,
+        "mode": 0,
+        "time_signature": 4
+      }
+    }
+  ]
+}
