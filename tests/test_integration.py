@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from compatibility_engine import (
+from frequency import (
     CompatibilityScorer,
     EngineConfig,
     MediaType,
@@ -16,7 +16,7 @@ from compatibility_engine import (
     create_music_fixture,
     create_shelf_fixture,
 )
-from compatibility_engine.models import (
+from frequency.models import (
     AlbumItem,
     ArtistItem,
     AudioFeatures,

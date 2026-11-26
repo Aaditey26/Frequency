@@ -1,16 +1,17 @@
-# Compatibility Engine - Swipe Matcher Web Prototype
+# Frequency - Emotional & Taste Compatibility Engine
 
-A taste compatibility-based swipe matcher built on top of the Compatibility Engine. Features a FastAPI backend with SQLite, and a plain HTML/JS frontend (no framework).
+A multi-dimensional compatibility engine combining taste profiles (games, movies, TV, books, music, interests, hobbies) with emotional profiles (personality, attachment style, conflict style, social energy, easy/hard situations, what helps) to simulate first dates and 90-day relationships.
 
 ## Features
 
-- **User profiles** with 11 taste categories (games, movies, TV series, OTT, books, YouTube channels, artists, albums, songs, interests, hobbies)
-- **Compatibility scoring** using the principled scoring algorithm from the compatibility engine
-- **Swipe feed** ranked by compatibility score (highest first)
-- **Mutual matching** - match created when both users swipe right
-- **Compatibility caching** for fast feed performance
-- **Seed command** to create ~30 realistic demo users
-- **Full compatibility reports** with domain breakdowns, song pairs, shared/complementary items
+- **Taste Profiles** — 11 categories with principled scoring (entity Jaccard + tag cosine, confidence adjustment, fuzzy threshold 0.90)
+- **Emotional Profiles** — Big Five, attachment style, conflict style, social energy, easy/hard situations, what helps
+- **Virtual Human Simulation** — Mood dynamics (mean-reverting), liking/comfort tracking
+- **First Date Simulation** — Venue choice, conversation, awkward moments, ending
+- **90-Day Relationship Simulation** — Calendar with dates, weekends, birthdays, busy weeks, disagreements
+- **Batch Simulation** — 200+ seeded runs with Wilson confidence intervals, sensitivity analysis
+- **Privacy-Preserving Reports** — Never reveals one person's hard/easy situations or traits to the other
+- **Web Prototype** — FastAPI + SQLite swipe matcher (compatibility-engine web module)
 
 ## Quick Start
 
@@ -20,20 +21,38 @@ A taste compatibility-based swipe matcher built on top of the Compatibility Engi
 pip install -e .
 ```
 
-### Run the Server
+### CLI Usage
 
 ```bash
-uvicorn compatibility_engine.web.api:app --reload --host 0.0.0.0 --port 8000
+# Compare two taste profiles
+frequency compare profile_a.json profile_b.json
+
+# Create a profile interactively
+frequency profile-wizard --name "Your Name" --out me.json
+
+# Run emotional wizard
+frequency emotional-wizard --profile me.json
+
+# Simulate first date + 90-day relationship
+frequency simulate --me a.json --other b.json --runs 200 --seed 42 --out report.json
+
+# Run demo simulation
+frequency simulate-demo
 ```
 
-### Open in Browser
+### Run the Web Server (Swipe Matcher)
 
+```bash
+uvicorn frequency.web.api:app --reload --host 0.0.0.0 --port 8000
+```
+
+Open in browser:
 - **Landing page**: http://localhost:8000/
 - **Profile form**: http://localhost:8000/profile
 - **Swipe feed**: http://localhost:8000/swipe
 - **Matches**: http://localhost:8000/matches
 
-### Seed Demo Users
+### Seed Demo Users (Web)
 
 ```bash
 curl -X POST http://localhost:8000/api/seed -H "Content-Type: application/json" -d '{"count": 30}'
@@ -41,60 +60,35 @@ curl -X POST http://localhost:8000/api/seed -H "Content-Type: application/json" 
 
 Or via the UI - the landing page has a "Seed Demo Users" button.
 
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/users` | Create user |
-| GET | `/api/users` | List all users |
-| GET | `/api/users/{user_id}` | Get user |
-| DELETE | `/api/users/{user_id}` | Delete user |
-| POST | `/api/profiles/{user_id}` | Create/update profile |
-| GET | `/api/profiles/{user_id}` | Get profile |
-| GET | `/api/feed/{user_id}` | Get swipe feed (ranked by compatibility) |
-| POST | `/api/swipe` | Record swipe, check for match |
-| GET | `/api/matches/{user_id}` | Get user's matches |
-| GET | `/api/compatibility/{user_a_id}/{user_b_id}` | Full compatibility report |
-| POST | `/api/seed` | Create demo users |
-| POST | `/api/precompute` | Precompute all compatibilities |
-
-## Profile Format
-
-Profile fields accept comma-separated items with optional ratings (1-10):
-
-```
-Hades:10, Elden Ring:8, Celeste:7
-Radiohead:10, Pink Floyd:9
-Paranoid Android | Radiohead:10, Time | Pink Floyd:9
-OK Computer | Radiohead:10
-```
-
-**Rating to affinity mapping:**
-- 9-10: obsessed
-- 7-8: enthusiast
-- 5-6: regular
-- 1-4: casual
-
 ## Project Structure
 
 ```
-src/compatibility_engine/
-├── __init__.py              # Exports including web module
-├── models.py                # Core data models (UserProfile, etc.)
-├── scoring.py               # Principled scoring algorithm
-├── engine.py                # compute_compatibility()
-└── web/
-    ├── __init__.py          # Web module exports
-    ├── models.py            # Database schema & operations
-    ├── service.py           # Business logic (SwipeService)
-    ├── api.py               # FastAPI application
-    ├── seed.py              # 30 demo users with varied tastes
+src/frequency/
+├── __init__.py              # Main exports
+├── models.py                # Core data models (UserProfile, EmotionalProfile, etc.)
+├── config.py                # Configuration classes
+├── scoring.py               # Principled taste scoring algorithm
+├── similarity.py            # Similarity functions
+├── cli.py                   # CLI commands (frequency, compatibility-engine alias)
+├── connectors/              # Music & Shelf connectors
+├── emotional/               # Emotional profile & wizard
+│   ├── __init__.py
+│   ├── models.py            # EmotionalProfile, VirtualPerson
+│   └── wizard.py            # Interactive emotional wizard
+├── simulation/              # Date & relationship simulation
+│   ├── __init__.py
+│   ├── mood.py              # Mood dynamics
+│   ├── date.py              # First date simulation
+│   ├── relationship.py      # 90-day relationship simulation
+│   ├── batch.py             # Batch runner with stats
+│   └── config.py            # Simulation parameters
+└── web/                     # Swipe Matcher web prototype
+    ├── __init__.py
+    ├── models.py
+    ├── service.py
+    ├── api.py
+    ├── seed.py
     └── templates/
-        ├── index.html       # Landing page
-        ├── profile.html     # Profile form (11 categories)
-        ├── swipe.html       # Swipe cards with keyboard support
-        ├── matches.html     # Matches list
-        └── compatibility.html  # Full report page
 ```
 
 ## Running Tests
@@ -109,10 +103,12 @@ python -m pytest tests/web/ -v
 
 ## Architecture
 
-- **Database**: Plain `sqlite3` (no ORM) with tables for users, profiles, swipes, matches, compatibility_cache
-- **Backend**: FastAPI with dependency injection for testability
-- **Frontend**: Plain HTML/CSS/JS (no build step, no framework)
-- **Compatibility**: Reuses existing `compute_compatibility()` with principled scoring (entity Jaccard + tag cosine, confidence adjustment, fuzzy threshold 0.90)
+- **Taste Engine**: Principled scoring from MATH.md (entity Jaccard + IDF-weighted tag cosine)
+- **Emotional Engine**: New models for personality, social energy, easy/hard situations, what helps
+- **Virtual Human**: Mood (mean-reverting SDE), liking/comfort, event responses
+- **Simulation**: Seeded stochastic simulation with configurable parameters
+- **Privacy**: Reports show only shared interests, scores, and neutral conversation starters
+- **Web**: FastAPI + SQLite, plain HTML/JS frontend (no framework)
 
 ## License
 

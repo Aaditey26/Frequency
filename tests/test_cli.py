@@ -12,7 +12,7 @@ from unittest.mock import patch, MagicMock
 import pytest
 from typer.testing import CliRunner
 
-from compatibility_engine.cli import (
+from frequency.cli import (
     app,
     parse_rating_input,
     parse_song_input,
@@ -22,7 +22,7 @@ from compatibility_engine.cli import (
     parse_csv_or_text_list,
     create_item_from_input,
 )
-from compatibility_engine.models import (
+from frequency.models import (
     MediaType,
     AffinityLevel,
     SongItem,
@@ -255,7 +255,7 @@ class TestCreateItemFromInput:
     def test_create_movie_item(self):
         item = create_item_from_input(MediaType.MOVIE, "Inception:9", 0.9)
         assert item is not None
-        from compatibility_engine.models import MovieItem
+        from frequency.models import MovieItem
         assert isinstance(item, MovieItem)
         assert item.name == "Inception"
         assert item.affinity_weight == 0.9
@@ -263,38 +263,38 @@ class TestCreateItemFromInput:
 
     def test_create_tv_series_item(self):
         item = create_item_from_input(MediaType.TV_SERIES, "Breaking Bad:10", 1.0)
-        from compatibility_engine.models import TVSeriesItem
+        from frequency.models import TVSeriesItem
         assert isinstance(item, TVSeriesItem)
         assert item.name == "Breaking Bad"
 
     def test_create_ott_item(self):
         item = create_item_from_input(MediaType.OTT_ITEM, "Stranger Things:8", 0.8)
-        from compatibility_engine.models import OTTItem
+        from frequency.models import OTTItem
         assert isinstance(item, OTTItem)
         assert item.name == "Stranger Things"
         assert item.platform == "Unknown"
 
     def test_create_book_item(self):
         item = create_item_from_input(MediaType.BOOK, "Dune:10", 1.0)
-        from compatibility_engine.models import BookItem
+        from frequency.models import BookItem
         assert isinstance(item, BookItem)
         assert item.name == "Dune"
 
     def test_create_youtube_channel_item(self):
         item = create_item_from_input(MediaType.YOUTUBE_CHANNEL, "@mkbhd:9", 0.9)
-        from compatibility_engine.models import YouTubeChannelItem
+        from frequency.models import YouTubeChannelItem
         assert isinstance(item, YouTubeChannelItem)
         assert item.name == "@mkbhd"
 
     def test_create_interest_item(self):
         item = create_item_from_input(MediaType.INTEREST, "AI:10", 1.0)
-        from compatibility_engine.models import InterestItem
+        from frequency.models import InterestItem
         assert isinstance(item, InterestItem)
         assert item.name == "AI"
 
     def test_create_hobby_item(self):
         item = create_item_from_input(MediaType.HOBBY, "Guitar:8", 0.8)
-        from compatibility_engine.models import HobbyItem
+        from frequency.models import HobbyItem
         assert isinstance(item, HobbyItem)
         assert item.name == "Guitar"
 
@@ -637,7 +637,7 @@ class TestMissingKeyHandling:
 
     def test_music_connector_missing_lastfm_key(self):
         """Test that music connector handles missing Last.fm API key gracefully."""
-        from compatibility_engine.connectors.music import MusicConnector
+        from frequency.connectors.music import MusicConnector
         import os
 
         # Ensure env var is not set
@@ -653,7 +653,7 @@ class TestMissingKeyHandling:
 
     def test_music_connector_missing_spotify_credentials(self):
         """Test that music connector handles missing Spotify credentials gracefully."""
-        from compatibility_engine.connectors.music import MusicConnector
+        from frequency.connectors.music import MusicConnector
         import os
 
         # Ensure env vars are not set
@@ -671,7 +671,7 @@ class TestMissingKeyHandling:
 
     def test_shelf_connector_missing_api_key(self):
         """Test that shelf connector handles missing API gracefully."""
-        from compatibility_engine.connectors.shelf import ShelfConnector
+        from frequency.connectors.shelf import ShelfConnector
         import os
 
         # Shelf connector currently only supports file imports, not live API

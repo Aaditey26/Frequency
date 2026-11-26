@@ -20,10 +20,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from compatibility_engine import EngineConfig, ScoringConfig
-from compatibility_engine.web.api import app
-from compatibility_engine.web.models import create_database
-from compatibility_engine.web.service import create_service
+from frequency import EngineConfig, ScoringConfig
+from frequency.web.api import app
+from frequency.web.models import create_database
+from frequency.web.service import create_service
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def temp_db():
 def client(temp_db):
     """Create a test client with a fresh database."""
     # Override the dependency to use our test service
-    import compatibility_engine.web.api as api_module
+    import frequency.web.api as api_module
 
     db = create_database(temp_db)
     config = EngineConfig(scoring=ScoringConfig(confidence_k=0.0, confidence_prior=100.0))

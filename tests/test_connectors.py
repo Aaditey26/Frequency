@@ -8,14 +8,14 @@ import json
 import pytest
 from pathlib import Path
 
-from compatibility_engine.connectors import (
+from frequency.connectors import (
     create_music_fixture,
     create_shelf_fixture,
     parse_music_json,
     parse_music_json_data,
     parse_shelf_json,
 )
-from compatibility_engine.models import MediaType, UserProfile
+from frequency.models import MediaType, UserProfile
 
 
 class TestMusicConnector:
@@ -108,7 +108,7 @@ class TestMusicConnector:
             },
         ]
 
-        from compatibility_engine.connectors.music import MusicConnector
+        from frequency.connectors.music import MusicConnector
         connector = MusicConnector()
         result = connector._parse_track_list(tracks, user_id="list_user")
 
@@ -242,7 +242,7 @@ class TestShelfConnector:
 
     def test_category_inference(self):
         """Test that items without explicit category are inferred."""
-        from compatibility_engine.connectors.shelf import ShelfConnector
+        from frequency.connectors.shelf import ShelfConnector
         connector = ShelfConnector()
 
         # Item with ISBN -> book
@@ -284,7 +284,7 @@ class TestConnectorIntegration:
         assert MediaType.ARTIST in shelf_result.profile.non_empty_categories()
 
     def test_connector_result_error_handling(self):
-        from compatibility_engine.connectors.base import ConnectorResult
+        from frequency.connectors.base import ConnectorResult
 
         result = ConnectorResult(success=False, error="Test error")
         assert result.success is False

@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from compatibility_engine.models import (
+from frequency.models import (
     AlbumItem,
     ArtistItem,
     AudioFeatures,

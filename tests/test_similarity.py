@@ -7,14 +7,14 @@ from __future__ import annotations
 import pytest
 import numpy as np
 
-from compatibility_engine.models import (
+from frequency.models import (
     AlbumItem,
     ArtistItem,
     AudioFeatures,
     GameItem,
     SongItem,
 )
-from compatibility_engine.similarity import (
+from frequency.similarity import (
     compute_audio_similarity,
     compute_item_similarity,
     compute_song_similarity,

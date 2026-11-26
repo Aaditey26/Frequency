@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from compatibility_engine import EngineConfig, ScoringConfig
-from compatibility_engine.web.service import create_service
+from frequency import EngineConfig, ScoringConfig
+from frequency.web.service import create_service
 
 
 @pytest.fixture

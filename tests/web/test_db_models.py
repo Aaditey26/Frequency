@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from compatibility_engine.web.models import (
+from frequency.web.models import (
     CompatibilityCacheEntry,
     Database,
     Match,

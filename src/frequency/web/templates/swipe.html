@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swipe - Swipe Matcher</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        header {
+            background: white; padding: 16px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.3rem; color: #667eea; }
+        .user-select {
+            padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
+            background: white; font-size: 0.9rem; cursor: pointer;
+        }
+        main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+        .card {
+            background: white; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            overflow: hidden; position: relative; transition: transform 0.2s, opacity 0.2s;
+        }
+        .card.swiping-left { transform: translateX(-100px) rotate(-20deg); opacity: 0; }
+        .card.swiping-right { transform: translateX(100px) rotate(20deg); opacity: 0; }
+        .card-header {
+            padding: 24px 24px 12px; display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        .user-info h2 { font-size: 1.5rem; color: #333; margin-bottom: 4px; }
+        .user-info .compat-score {
+            background: #667eea; color: white; padding: 4px 12px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 600; display: inline-block;
+        }
+        .empty-state { text-align: center; padding: 60px 24px; color: #888; }
+        .empty-state h3 { margin-bottom: 12px; color: #555; }
+        .shared-section { padding: 0 24px 16px; }
+        .shared-title { font-size: 0.85rem; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .shared-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .shared-tag {
+            background: #f0f0f0; padding: 6px 12px; border-radius: 20px;
+            font-size: 0.85rem; color: #555;
+        }
+        .why-section { padding: 12px 24px 24px; border-top: 1px solid #eee; background: #fafafa; }
+        .why-text { font-size: 0.9rem; color: #666; line-height: 1.5; }
+        .actions { display: flex; justify-content: center; gap: 24px; padding: 24px; }
+        .action-btn {
+            width: 72px; height: 72px; border-radius: 50%; border: none;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            font-size: 1.8rem; transition: all 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn.left { background: #fee2e2; color: #ef4444; }
+        .action-btn.left:hover { background: #fecaca; }
+        .action-btn.right { background: #dcfce7; color: #10b981; }
+        .action-btn.right:hover { background: #bbf7d0; }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .keyboard-hint { text-align: center; color: #aaa; font-size: 0.8rem; margin-top: 16px; }
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px; background: #333; color: white; border-radius: 8px;
+            opacity: 0; transition: all 0.3s; z-index: 1000; pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.match { background: #10b981; }
+        .loading { text-align: center; padding: 40px; color: #888; }
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid #eee; border-top-color: #667eea;
+            border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🎯 Swipe Matcher</div>
+        <select class="user-select" id="userSelect" onchange="switchUser(this.value)">
+            <option value="">Select user...</option>
+        </select>
+    </header>
+
+    <main>
+        <div id="cardContainer"></div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+            <h3>No more profiles</h3>
+            <p>You've seen everyone! Check back later or create more demo users.</p>
+        </div>
+        <div id="loading" class="loading" style="display:none;">
+            <div class="spinner"></div>
+            <p>Loading next profile...</p>
+        </div>
+
+        <div class="actions">
+            <button class="action-btn left" id="btnLeft" onclick="swipe('left')" disabled>←</button>
+            <button class="action-btn right" id="btnRight" onclick="swipe('right')" disabled>→</button>
+        </div>
+        <div class="keyboard-hint">← Left (pass) · → Right (like)</div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentUserId = localStorage.getItem('swipe_user_id');
+        let currentTargetId = null;
+        let isSwiping = false;
+
+        // Load users for dropdown
+        async function loadUsers() {
+            try {
+                const resp = await fetch('/api/users');
+                const users = await resp.json();
+                const select = document.getElementById('userSelect');
+                users.forEach(u => {
+                    const opt = document.createElement('option');
+                    opt.value = u.user_id;
+                    opt.textContent = u.display_name;
+                    if (u.user_id === currentUserId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                if (currentUserId) loadFeed();
+            } catch (err) {
+                console.error('Failed to load users:', err);
+            }
+        }
+
+        async function loadFeed() {
+            showLoading(true);
+            try {
+                const resp = await fetch(`/api/feed/${currentUserId}?limit=1`);
+                const feed = await resp.json();
+                showLoading(false);
+                if (feed.length > 0) {
+                    renderCard(feed[0]);
+                    document.getElementById('emptyState').style.display = 'none';
+                } else {
+                    document.getElementById('cardContainer').innerHTML = '';
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            } catch (err) {
+                showLoading(false);
+                showToast('Failed to load feed', 'error');
+            }
+        }
+
+        function renderCard(candidate) {
+            currentTargetId = candidate.user_id;
+            const container = document.getElementById('cardContainer');
+
+            const sharedHtml = candidate.shared_items.slice(0, 6).map(item =>
+                `<span class="shared-tag">${escapeHtml(item)}</span>`
+            ).join('');
+
+            container.innerHTML = `
+                <div class="card" id="swipeCard">
+                    <div class="card-header">
+                        <div class="user-info">
+                            <h2>${escapeHtml(candidate.display_name)}</h2>
+                            <span class="compat-score">${candidate.compatibility_score}% match</span>
+                        </div>
+                    </div>
+                    ${candidate.shared_items.length > 0 ? `
+                    <div class="shared-section">
+                        <div class="shared-title">Shared tastes</div>
+                        <div class="shared-tags">${sharedHtml}</div>
+                    </div>
+                    ` : ''}
+                    <div class="why-section">
+                        <div class="why-text">${escapeHtml(candidate.why)}</div>
+                    </div>
+                </div>
+            `;
+            enableButtons();
+        }
+
+        async function swipe(direction) {
+            if (isSwiping || !currentTargetId) return;
+            isSwiping = true;
+            disableButtons();
+
+            const card = document.getElementById('swipeCard');
+            card.classList.add(`swiping-${direction}`);
+
+            try {
+                const resp = await fetch('/api/swipe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        swiper_id: currentUserId,
+                        target_id: currentTargetId,
+                        direction: direction
+                    })
+                });
+                const result = await resp.json();
+
+                if (result.match) {
+                    showToast(`🎉 It's a match with ${result.match.other_user?.display_name || 'someone'}!`, 'match');
+                }
+
+                // Load next after animation
+                setTimeout(() => {
+                    isSwiping = false;
+                    loadFeed();
+                }, 300);
+            } catch (err) {
+                isSwiping = false;
+                enableButtons();
+                card.classList.remove(`swiping-${direction}`);
+                showToast('Failed to swipe', 'error');
+            }
+        }
+
+        function switchUser(userId) {
+            currentUserId = userId;
+            localStorage.setItem('swipe_user_id', userId);
+            loadFeed();
+        }
+
+        function enableButtons() {
+            document.getElementById('btnLeft').disabled = false;
+            document.getElementById('btnRight').disabled = false;
+        }
+        function disableButtons() {
+            document.getElementById('btnLeft').disabled = true;
+            document.getElementById('btnRight').disabled = true;
+        }
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('cardContainer').style.display = show ? 'none' : 'block';
+        }
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + (type || '');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') swipe('left');
+            else if (e.key === 'ArrowRight') swipe('right');
+        });
+
+        // Initialize
+        if (!currentUserId) {
+            currentUserId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('swipe_user_id', currentUserId);
+        }
+        loadUsers();
+    </script>
+</body>
+</html>

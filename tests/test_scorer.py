@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from compatibility_engine import (
+from frequency import (
     CompatibilityScorer,
     EngineConfig,
     MediaType,
@@ -15,7 +15,7 @@ from compatibility_engine import (
     compute_compatibility,
     create_music_fixture,
 )
-from compatibility_engine.models import (
+from frequency.models import (
     AlbumItem,
     ArtistItem,
     AudioFeatures,
@@ -407,7 +407,7 @@ class TestCustomConfig:
 
     def test_scoring_config_overrides(self):
         """Test custom scoring parameters for principled algorithm."""
-        from compatibility_engine import ScoringConfig
+        from frequency import ScoringConfig
         config = EngineConfig(
             scoring=ScoringConfig(
                 domain_alpha=0.5,  # Equal weight to Jaccard and tag cosine

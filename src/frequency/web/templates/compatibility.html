@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compatibility Report - Swipe Matcher</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5; min-height: 100vh;
+        }
+        header {
+            background: white; padding: 16px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.3rem; color: #667eea; }
+        .back-btn { padding: 8px 16px; background: #f0f0f0; color: #333; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+        .back-btn:hover { background: #e0e0e0; }
+        main { max-width: 700px; margin: 0 auto; padding: 24px 16px; }
+        .header-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-radius: 20px; padding: 32px; text-align: center; margin-bottom: 24px;
+        }
+        .users { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+        .user-badge {
+            background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        .user-name { font-weight: 600; font-size: 1.1rem; }
+        .vs { color: rgba(255,255,255,0.7); font-weight: 300; }
+        .overall-score { font-size: 4rem; font-weight: 700; line-height: 1; }
+        .score-label { font-size: 1rem; opacity: 0.9; margin-top: 8px; }
+        .section { background: white; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .section-title { font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .domain-card {
+            background: #fafafa; border-radius: 12px; padding: 16px; border: 1px solid #eee;
+        }
+        .domain-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .domain-name { font-weight: 600; color: #333; text-transform: capitalize; }
+        .domain-score { font-weight: 700; color: #667eea; font-size: 1.2rem; }
+        .domain-shared { font-size: 0.85rem; color: #888; }
+        .song-list { display: flex; flex-direction: column; gap: 12px; }
+        .song-pair {
+            background: #fafafa; border-radius: 12px; padding: 16px; border: 1px solid #eee;
+        }
+        .song-row { display: flex; align-items: center; gap: 12px; }
+        .song-info { flex: 1; }
+        .song-name { font-weight: 600; color: #333; }
+        .song-artist { font-size: 0.85rem; color: #888; }
+        .song-score { background: #667eea; color: white; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+        .song-reason { font-size: 0.8rem; color: #666; margin-top: 8px; font-style: italic; }
+        .shared-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .shared-item { background: #f0f0f0; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #555; }
+        .complementary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .comp-list { display: flex; flex-direction: column; gap: 6px; }
+        .comp-item { background: #fafafa; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; color: #555; border: 1px solid #eee; }
+        .comp-title { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .loading { text-align: center; padding: 40px; color: #888; }
+        .spinner { width: 40px; height: 40px; border: 3px solid #eee; border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error { text-align: center; padding: 40px; color: #ef4444; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/matches" class="back-btn">← Back</a>
+        <div class="logo">🎯 Swipe Matcher</div>
+        <div style="width: 80px;"></div>
+    </header>
+
+    <main>
+        <div id="content">
+            <div class="loading"><div class="spinner"></div><p>Loading compatibility report...</p></div>
+        </div>
+    </main>
+
+    <script>
+        // Parse user IDs from URL
+        const pathParts = window.location.pathname.split('/');
+        const userAId = pathParts[2];
+        const userBId = pathParts[3];
+
+        async function loadReport() {
+            try {
+                const resp = await fetch(`/api/compatibility/${userAId}/${userBId}`);
+                if (!resp.ok) throw new Error('Failed to load');
+                const report = await resp.json();
+                renderReport(report);
+            } catch (err) {
+                document.getElementById('content').innerHTML = `
+                    <div class="error">
+                        <h3>Could not load report</h3>
+                        <p>${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderReport(report) {
+            const content = document.getElementById('content');
+
+            // Determine which user is "you" (current user from localStorage)
+            const currentUserId = localStorage.getItem('swipe_user_id');
+            const isA = currentUserId === report.user_a.user_id;
+
+            const userYou = isA ? report.user_a : report.user_b;
+            const userOther = isA ? report.user_b : report.user_a;
+
+            let html = `
+                <div class="header-card">
+                    <div class="users">
+                        <div class="user-badge">
+                            <div class="user-name">${escapeHtml(userYou.display_name)}</div>
+                            <div style="font-size:0.8rem;opacity:0.8;">You</div>
+                        </div>
+                        <span class="vs">↔</span>
+                        <div class="user-badge">
+                            <div class="user-name">${escapeHtml(userOther.display_name)}</div>
+                        </div>
+                    </div>
+                    <div class="overall-score">${report.overall_score}%</div>
+                    <div class="score-label">Overall Compatibility</div>
+                </div>
+            `;
+
+            // Domain Scores
+            if (report.domain_scores.length > 0) {
+                html += `
+                    <div class="section">
+                        <div class="section-title">📊 Domain Breakdown</div>
+                        <div class="domain-grid">
+                `;
+                report.domain_scores.forEach(ds => {
+                    const domainLabel = ds.domain.replace('_', ' ');
+                    html += `
+                        <div class="domain-card">
+                            <div class="domain-header">
+                                <span class="domain-name">${escapeHtml(domainLabel)}</span>
+                                <span class="domain-score">${ds.score}%</span>
+                            </div>
+                            <div class="domain-shared">${ds.shared_count} shared of ${ds.total_a}/${ds.total_b}</div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            }
+
+            // Top Song Pairs
+            if (report.top_song_pairs && report.top_song_pairs.length > 0) {
+                html += `
+                    <div class="section">
+                        <div class="section-title">🎵 Top Song Matches</div>
+                        <div class="song-list">
+                `;
+                report.top_song_pairs.forEach(sp => {
+                    const songA = sp.song_a;
+                    const songB = sp.song_b;
+                    html += `
+                        <div class="song-pair">
+                            <div class="song-row">
+                                <div class="song-info">
+                                    <div class="song-name">${escapeHtml(songA.name)}</div>
+                                    <div class="song-artist">${escapeHtml(songA.artists?.join(', ') || 'Unknown')}</div>
+                                </div>
+                                <span class="song-score">${sp.compatibility_score}%</span>
+                            </div>
+                            ${songB ? `
+                            <div class="song-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #eee;">
+                                <div class="song-info">
+                                    <div class="song-name">${escapeHtml(songB.name)}</div>
+                                    <div class="song-artist">${escapeHtml(songB.artists?.join(', ') || 'Unknown')}</div>
+                                </div>
+                            </div>
+                            ` : ''}
+                            <div class="song-reason">${escapeHtml(sp.reason)}</div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            }
+
+            // Shared Items
+            if (report.shared_items && report.shared_items.length > 0) {
+                html += `
+                    <div class="section">
+                        <div class="section-title">✨ Shared Tastes</div>
+                        <div class="shared-grid">
+                `;
+                report.shared_items.forEach(item => {
+                    html += `<span class="shared-item">${escapeHtml(item)}</span>`;
+                });
+                html += `</div></div>`;
+            }
+
+            // Complementary Items
+            if ((report.complementary_a && report.complementary_a.length > 0) ||
+                (report.complementary_b && report.complementary_b.length > 0)) {
+                html += `
+                    <div class="section">
+                        <div class="section-title">🔍 Complementary Tastes</div>
+                        <div class="complementary">
+                `;
+                if (report.complementary_a && report.complementary_a.length > 0) {
+                    html += `
+                        <div>
+                            <div class="comp-title">${escapeHtml(userYou.display_name)}'s unique picks</div>
+                            <div class="comp-list">
+                    `;
+                    report.complementary_a.slice(0, 10).forEach(item => {
+                        html += `<div class="comp-item">${escapeHtml(item)}</div>`;
+                    });
+                    html += `</div></div>`;
+                }
+                if (report.complementary_b && report.complementary_b.length > 0) {
+                    html += `
+                        <div>
+                            <div class="comp-title">${escapeHtml(userOther.display_name)}'s unique picks</div>
+                            <div class="comp-list">
+                    `;
+                    report.complementary_b.slice(0, 10).forEach(item => {
+                        html += `<div class="comp-item">${escapeHtml(item)}</div>`;
+                    });
+                    html += `</div></div>`;
+                }
+                html += `</div></div>`;
+            }
+
+            content.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        loadReport();
+    </script>
+</body>
+</html>

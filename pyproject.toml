@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "compatibility-engine"
+name = "frequency"
 version = "0.1.0"
-description = "Multi-Domain Taste & Song Compatibility Engine"
+description = "Frequency - Emotional & Taste Compatibility Engine"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -33,7 +33,8 @@ dev = [
 ]
 
 [project.scripts]
-compatibility-engine = "compatibility_engine.cli:app"
+frequency = "frequency.cli:app"
+compatibility-engine = "frequency.cli:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
