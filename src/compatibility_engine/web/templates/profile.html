@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Profile - Swipe Matcher</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        h1 { color: #333; font-size: 1.8rem; }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .category-group { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #eee; }
+        .category-group:last-child { border-bottom: none; }
+        .category-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .category-title { font-size: 1.1rem; font-weight: 600; color: #333; }
+        .category-hint { font-size: 0.85rem; color: #888; }
+        textarea {
+            width: 100%; min-height: 80px; padding: 12px; border: 1px solid #ddd;
+            border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical;
+            transition: border-color 0.2s;
+        }
+        textarea:focus { outline: none; border-color: #667eea; }
+        .example { font-size: 0.8rem; color: #999; margin-top: 6px; font-style: italic; }
+        .actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px; padding-top: 24px; border-top: 1px solid #eee; }
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; padding: 16px 24px;
+            background: #333; color: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1000;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Create Your Profile</h1>
+            <a href="/" class="btn btn-secondary">← Back</a>
+        </header>
+
+        <form id="profileForm">
+            <input type="hidden" name="user_id" id="userId">
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">🎮 Games</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="games" placeholder="Hades:9, Elden Ring:8, Baldur's Gate 3:10"></textarea>
+                <div class="example">Example: Hades:9, Elden Ring:8, Stardew Valley:7</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">🎬 Movies</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="movies" placeholder="Everything Everywhere All At Once:10, The Matrix:9, Inception:8"></textarea>
+                <div class="example">Example: Parasite:10, The Grand Budapest Hotel:8</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">📺 TV Series</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="tv_series" placeholder="Severance:10, Black Mirror:9, The Last of Us:8"></textarea>
+                <div class="example">Example: Breaking Bad:10, The Crown:7</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">📱 OTT Shows</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="ott_items" placeholder="Stranger Things:9, The Crown:8, Squid Game:7"></textarea>
+                <div class="example">Example: Stranger Things:9, Wednesday:7</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">📚 Books</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="books" placeholder="Dune:10, Project Hail Mary:9, The Three-Body Problem:8"></textarea>
+                <div class="example">Example: Dune:10, 1984:9, Circe:8</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">📺 YouTube Channels</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="youtube_channels" placeholder="@mkbhd:9, @veritasium:8, @kurzgesagt:7"></textarea>
+                <div class="example">Example: @mkbhd:9, @veritasium:8</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">🎵 Artists</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="artists" placeholder="Radiohead:10, Pink Floyd:9, Tame Impala:8"></textarea>
+                <div class="example">Example: Radiohead:10, Taylor Swift:9, BTS:7</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">💿 Albums</span>
+                    <span class="category-hint">Format: Album Name | Artist:rating</span>
+                </div>
+                <textarea name="albums" placeholder="OK Computer | Radiohead:10, The Dark Side of the Moon | Pink Floyd:9"></textarea>
+                <div class="example">Example: OK Computer | Radiohead:10, Folklore | Taylor Swift:9</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">🎶 Songs</span>
+                    <span class="category-hint">Format: Song Name | Artist:rating</span>
+                </div>
+                <textarea name="songs" placeholder="Paranoid Android | Radiohead:10, Time | Pink Floyd:9, As It Was | Harry Styles:7"></textarea>
+                <div class="example">Example: Bohemian Rhapsody | Queen:10, Bad Guy | Billie Eilish:8</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">💡 Interests</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="interests" placeholder="Sci-Fi:9, Mechanical Keyboards:7, Indie Games:8"></textarea>
+                <div class="example">Example: AI:9, Photography:7, Space:8</div>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">
+                    <span class="category-title">🏃 Hobbies</span>
+                    <span class="category-hint">Comma-separated, add :rating (1-10)</span>
+                </div>
+                <textarea name="hobbies" placeholder="Gaming:9, Guitar:7, Hiking:6"></textarea>
+                <div class="example">Example: Guitar:8, Hiking:7, Cooking:6</div>
+            </div>
+
+            <div class="actions">
+                <a href="/" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Get or create user ID from localStorage
+        let userId = localStorage.getItem('swipe_user_id');
+        if (!userId) {
+            userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('swipe_user_id', userId);
+        }
+        document.getElementById('userId').value = userId;
+
+        // Check for existing profile
+        fetch(`/api/profiles/${userId}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data) {
+                    populateForm(data);
+                }
+            })
+            .catch(() => {});
+
+        function populateForm(profile) {
+            const fields = ['games', 'movies', 'tv_series', 'ott_items', 'books',
+                           'youtube_channels', 'artists', 'albums', 'songs', 'interests', 'hobbies'];
+            fields.forEach(field => {
+                if (profile[field] && Array.isArray(profile[field])) {
+                    const textarea = document.querySelector(`[name="${field}"]`);
+                    if (textarea) {
+                        const items = profile[field].map(item => {
+                            let name = item.name;
+                            if (item.artists && item.artists.length) {
+                                name = `${name} | ${item.artists[0]}`;
+                            }
+                            const affinityMap = { casual: 3, regular: 5, enthusiast: 8, obsessed: 10 };
+                            const rating = affinityMap[item.affinity] || 5;
+                            return `${name}:${rating}`;
+                        });
+                        textarea.value = items.join(', ');
+                    }
+                }
+            });
+            if (profile.display_name) {
+                // Could add display name field
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            // Remove user_id from data sent to profile endpoint
+            const userId = data.user_id;
+            delete data.user_id;
+
+            try {
+                const resp = await fetch(`/api/profiles/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (resp.ok) {
+                    showToast('Profile saved successfully!');
+                    setTimeout(() => window.location.href = '/swipe', 1000);
+                } else {
+                    const err = await resp.json();
+                    showToast(err.detail || 'Failed to save profile', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

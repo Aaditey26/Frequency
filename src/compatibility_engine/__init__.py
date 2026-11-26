@@ -70,6 +70,20 @@ from .connectors import (
     fetch_shelf_profile,
 )
 
+# Web prototype (Swipe Matcher)
+from .web import (
+    Database,
+    create_database,
+    SwipeService,
+    create_service,
+    seed_demo_users,
+    User,
+    Profile,
+    Swipe,
+    Match,
+    CompatibilityCacheEntry,
+)
+
 __version__ = "0.1.0"
 
 __all__ = [
@@ -125,4 +139,15 @@ __all__ = [
     "parse_shelf_json",
     "create_shelf_fixture",
     "fetch_shelf_profile",
+    # Web
+    "Database",
+    "create_database",
+    "SwipeService",
+    "create_service",
+    "seed_demo_users",
+    "User",
+    "Profile",
+    "Swipe",
+    "Match",
+    "CompatibilityCacheEntry",
 ]
