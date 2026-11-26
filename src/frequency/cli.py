@@ -41,6 +41,12 @@ from . import (
     parse_shelf_json,
     parse_music_json_data,
     music_connector,
+    # Emotional
+    EmotionalProfile,
+    PersonalityProfile,
+    SocialEnergy,
+    AttachmentStyle,
+    ConflictStyle,
 )
 from .models import (
     AlbumItem,
@@ -774,6 +780,13 @@ def print_connector_result(result, label: str) -> None:
         if result.warnings:
             for w in result.warnings:
                 console.print(f"    [yellow]Warning: {w}[/yellow]")
+
+
+# --- Emotional Wizard Sub-commands ---
+
+from .emotional.wizard import app as emotional_app
+
+app.add_typer(emotional_app, name="emotional")
 
 
 if __name__ == "__main__":

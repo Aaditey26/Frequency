@@ -75,6 +75,28 @@ from .connectors import (
     fetch_shelf_profile,
 )
 
+# Emotional profile
+from .emotional import (
+    AttachmentStyle,
+    ConflictStyle,
+    BigFiveTrait,
+    PersonalityProfile,
+    SocialEnergy,
+    SituationRating,
+    WhatHelpsRating,
+    EmotionalProfile,
+    VirtualPerson,
+    DEFAULT_EASY_SITUATIONS,
+    DEFAULT_HARD_SITUATIONS,
+    DEFAULT_WHAT_HELPS,
+    EASY_SITUATION_LABELS,
+    HARD_SITUATION_LABELS,
+    WHAT_HELPS_LABELS,
+    EASY_SITUATION_EXAMPLES,
+    HARD_SITUATION_EXAMPLES,
+    WHAT_HELPS_EXAMPLES,
+)
+
 # Web prototype (Swipe Matcher)
 from .web import (
     Database,
@@ -144,6 +166,25 @@ __all__ = [
     "parse_shelf_json",
     "create_shelf_fixture",
     "fetch_shelf_profile",
+    # Emotional
+    "AttachmentStyle",
+    "ConflictStyle",
+    "BigFiveTrait",
+    "PersonalityProfile",
+    "SocialEnergy",
+    "SituationRating",
+    "WhatHelpsRating",
+    "EmotionalProfile",
+    "VirtualPerson",
+    "DEFAULT_EASY_SITUATIONS",
+    "DEFAULT_HARD_SITUATIONS",
+    "DEFAULT_WHAT_HELPS",
+    "EASY_SITUATION_LABELS",
+    "HARD_SITUATION_LABELS",
+    "WHAT_HELPS_LABELS",
+    "EASY_SITUATION_EXAMPLES",
+    "HARD_SITUATION_EXAMPLES",
+    "WHAT_HELPS_EXAMPLES",
     # Web
     "Database",
     "create_database",

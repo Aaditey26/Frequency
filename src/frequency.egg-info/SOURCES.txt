@@ -31,6 +31,9 @@ src/frequency/connectors/__init__.py
 src/frequency/connectors/base.py
 src/frequency/connectors/music.py
 src/frequency/connectors/shelf.py
+src/frequency/emotional/__init__.py
+src/frequency/emotional/models.py
+src/frequency/emotional/wizard.py
 src/frequency/web/__init__.py
 src/frequency/web/api.py
 src/frequency/web/models.py
