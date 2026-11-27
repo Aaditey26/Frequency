@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-"""Seed demo users for Solnima with emotional profiles pre-filled."""
+"""Seed demo users for Frequency with emotional profiles pre-filled."""
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import solnima_engine as engine
+import frequency_engine as engine
 
-# The app uses solnima_data.db, not the engine's default compatibility_data.db
-DB_PATH = Path(__file__).parent / "solnima_data.db"
+# The app uses frequency_data.db, not the engine's default compatibility_data.db
+DB_PATH = Path(__file__).parent / "frequency_data.db"
 
 
 DEMO_A = {
@@ -174,7 +174,7 @@ def main():
         print(f"Created demo user: {demo['name']} (id={user_id})")
 
     print("\nDone! Run the app and go to 'Chemistry' page to simulate.")
-    print("Command: cd /home/aadi/frequency && python -m streamlit run friend_code/Solnima_Python/app.py")
+    print("Command: cd /home/aadi/frequency && python -m streamlit run friend_code/Frequency_Python/app.py")
     print("Then open: http://localhost:8501")
 
 

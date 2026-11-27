@@ -4,9 +4,9 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 
-import solnima_engine as engine
+import frequency_engine as engine
 from frequency_integration import (
-    solnima_to_frequency_profile,
+    profile_to_frequency_profile,
     get_default_emotional_profile,
     merge_emotional_profile,
     run_simulation_cached,
@@ -23,12 +23,12 @@ from frequency.emotional.models import (
 MIN_EFFECT_THRESHOLD = 0.01
 
 APP_DIR = Path(__file__).resolve().parent
-DB_PATH = APP_DIR / "solnima_data.db"
+DB_PATH = APP_DIR / "frequency_data.db"
 EXPORT_DIR = APP_DIR / "exports"
 EXPORT_DIR.mkdir(exist_ok=True)
 
 st.set_page_config(
-    page_title="Solnima — Find your frequency",
+    page_title="Frequency — Find your frequency",
     page_icon="✳",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -490,7 +490,7 @@ def render_simulation_result(result, name_a, name_b):
         st.code(result.get("summary", "No summary available"), language="text")
 
 def landing():
-    st.markdown('<div class="hero"><div class="smallcaps">Solnima · Multi-dimensional compatibility architecture</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero"><div class="smallcaps">Frequency · Multi-dimensional compatibility architecture</div>', unsafe_allow_html=True)
     st.title("Find the frequency you share.")
     st.markdown("Ten dimensions of taste. Six mathematical models. One honest number.")
     st.markdown('<span class="pill">10 DIMENSIONS</span>　<span class="pill">6 MATHEMATICAL MODELS</span>　<span class="pill">PRIVATE LOCAL DATABASE</span>　<span class="pill">90-DAY SIMULATION</span></div>', unsafe_allow_html=True)
@@ -511,11 +511,11 @@ def landing():
         st.markdown('<div class="card"><div class="smallcaps">03 · Understand</div><h3>Read the synthesis</h3><p class="muted">See category scores, shared interests, gaps and confidence.</p></div>', unsafe_allow_html=True)
     with d:
         st.markdown('<div class="card"><div class="smallcaps">04 · Simulate</div><h3>See your chemistry</h3><p class="muted">Run a 90-day relationship simulation with emotional dynamics.</p></div>', unsafe_allow_html=True)
-    st.info("Solnima measures similarity in the interests people choose to share. It does not measure someone's worth, personality, or the quality of a relationship.")
+    st.info("Frequency measures similarity in the interests people choose to share. It does not measure someone's worth, personality, or the quality of a relationship.")
 
 def main():
     with st.sidebar:
-        st.markdown("## ✳ SOLNIMA")
+        st.markdown("## ✳ FREQUENCY")
         st.caption("Find your frequency.")
         page = st.radio("Navigate", [
             "Home", "Create profile", "Profiles", "Discovery deck",
@@ -672,8 +672,8 @@ def main():
                     b = next(u for u in users_with_emotional if u["name"] == b_name)
 
                     # Convert to Frequency profiles
-                    profile_a = solnima_to_frequency_profile(a["profile"], a["weights"])
-                    profile_b = solnima_to_frequency_profile(b["profile"], b["weights"])
+                    profile_a = profile_to_frequency_profile(a["profile"], a["weights"])
+                    profile_b = profile_to_frequency_profile(b["profile"], b["weights"])
 
                     # Build emotional profiles
                     emotional_a = get_default_emotional_profile(profile_a.user_id, a["name"])
@@ -757,13 +757,13 @@ def main():
         st.caption(f"{len(users)} profiles stored in the local SQLite database.")
         if users:
             payload = json.dumps(users, indent=2, ensure_ascii=False)
-            st.download_button("Export profiles as JSON", payload, "solnima_profiles.json", "application/json")
+            st.download_button("Export profiles as JSON", payload, "frequency_profiles.json", "application/json")
             rows = []
             for u in users:
                 rows.append({"id": u["id"], "name": u["name"], "profile": json.dumps(u["profile"], ensure_ascii=False), "weights": json.dumps(u["weights"], ensure_ascii=False), "emotional": json.dumps(u.get("emotional", {}), ensure_ascii=False)})
-            st.download_button("Export profiles as CSV", pd.DataFrame(rows).to_csv(index=False), "solnima_profiles.csv", "text/csv")
+            st.download_button("Export profiles as CSV", pd.DataFrame(rows).to_csv(index=False), "frequency_profiles.csv", "text/csv")
         st.caption(f"Database file: {DB_PATH.name}")
-        st.caption("Keep a backup of solnima_data.db if you want to preserve your profiles.")
+        st.caption("Keep a backup of frequency_data.db if you want to preserve your profiles.")
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-import solnima_engine as engine
+import frequency_engine as engine
 
 a = {
     "music_artists": ["Conan Gray", "Frank Ocean"],
@@ -37,6 +37,6 @@ b = {
     "board_complexity": 3.0,
 }
 result = engine.calculate_compatibility(a, b)
-print("Solnima test compatibility:", result["overall"])
+print("Frequency test compatibility:", result["overall"])
 for category, score in result["scores"].items():
     print(category, "—", "N/A" if score is None else f"{score*100:.1f}%")

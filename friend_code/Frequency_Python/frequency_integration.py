@@ -1,7 +1,7 @@
 """
-Frequency Simulation Integration for Solnima.
+Frequency Simulation Integration for Frequency.
 
-Maps Solnima profiles to Frequency unified profiles, runs 90-day simulations,
+Maps Frequency profiles to Frequency unified profiles, runs 90-day simulations,
 and provides cached results with progress tracking.
 """
 
@@ -203,12 +203,12 @@ def save_cached_result(cache_key: SimulationCacheKey, result: dict) -> None:
         pass
 
 
-def solnima_to_frequency_profile(solnima_profile: dict, solnima_weights: dict) -> UserProfile:
-    """Convert Solnima profile + weights to Frequency UserProfile."""
+def profile_to_frequency_profile(profile_data: dict, weights: dict) -> UserProfile:
+    """Convert Frequency profile + weights to Frequency UserProfile."""
     profile = UserProfile(
-        user_id=solnima_profile.get("user_id", "solnima_user"),
-        display_name=solnima_profile.get("name", "User"),
-        source="solnima",
+        user_id=profile_data.get("user_id", "frequency_user"),
+        display_name=profile_data.get("name", "User"),
+        source="frequency",
     )
 
     # Map weights (1-5) to affinity weights (0.1-1.0)
@@ -216,106 +216,106 @@ def solnima_to_frequency_profile(solnima_profile: dict, solnima_weights: dict) -
         return max(0.1, min(1.0, w / 5.0))
 
     # Music Artists -> artists
-    for artist in solnima_profile.get("music_artists", []):
+    for artist in profile_data.get("music_artists", []):
         profile.artists.append(ArtistItem(
             name=artist,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Music Artists", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Music Artists", 3)),
             tags=["music"],
         ))
 
     # Albums -> albums
-    for album in solnima_profile.get("albums", []):
+    for album in profile_data.get("albums", []):
         profile.albums.append(AlbumItem(
             name=album,
             artist="Unknown",
-            affinity_weight=weight_to_affinity(solnima_weights.get("Album Depth", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Album Depth", 3)),
         ))
 
     # Movie Taste -> movies
-    for genre in solnima_profile.get("movie_genres", []):
+    for genre in profile_data.get("movie_genres", []):
         profile.movies.append(MovieItem(
             name=genre,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Movie Taste", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Movie Taste", 3)),
             genres=[genre],
         ))
-    for director in solnima_profile.get("movie_directors", []):
+    for director in profile_data.get("movie_directors", []):
         profile.movies.append(MovieItem(
             name=director,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Movie Taste", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Movie Taste", 3)),
             directors=[director],
         ))
-    for studio in solnima_profile.get("movie_studios", []):
+    for studio in profile_data.get("movie_studios", []):
         profile.movies.append(MovieItem(
             name=studio,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Movie Taste", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Movie Taste", 3)),
             studio=studio,
         ))
 
     # OTT Shows -> ott_items
-    for platform in solnima_profile.get("ott_platforms", []):
+    for platform in profile_data.get("ott_platforms", []):
         profile.ott_items.append(OTTItem(
             name=platform,
             platform=platform,
-            affinity_weight=weight_to_affinity(solnima_weights.get("OTT Shows", 3)),
+            affinity_weight=weight_to_affinity(weights.get("OTT Shows", 3)),
         ))
 
     # TV Series -> tv_series
-    for genre in solnima_profile.get("tv_genres", []):
+    for genre in profile_data.get("tv_genres", []):
         profile.tv_series.append(TVSeriesItem(
             name=genre,
-            affinity_weight=weight_to_affinity(solnima_weights.get("TV Series", 3)),
+            affinity_weight=weight_to_affinity(weights.get("TV Series", 3)),
             genres=[genre],
         ))
-    for universe in solnima_profile.get("tv_universes", []):
+    for universe in profile_data.get("tv_universes", []):
         profile.tv_series.append(TVSeriesItem(
             name=universe,
-            affinity_weight=weight_to_affinity(solnima_weights.get("TV Series", 3)),
+            affinity_weight=weight_to_affinity(weights.get("TV Series", 3)),
             franchises=[universe],
         ))
 
     # Hobbies -> hobbies
-    for hobby in solnima_profile.get("hobbies", []):
+    for hobby in profile_data.get("hobbies", []):
         profile.hobbies.append(HobbyItem(
             name=hobby,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Hobbies", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Hobbies", 3)),
             skill_level="intermediate",
         ))
 
     # Sports -> interests (played and followed)
-    for sport in solnima_profile.get("sports_played", []):
+    for sport in profile_data.get("sports_played", []):
         profile.interests.append(InterestItem(
             name=sport,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Sports", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Sports", 3)),
             category="sports_played",
         ))
-    for sport in solnima_profile.get("sports_followed", []):
+    for sport in profile_data.get("sports_followed", []):
         profile.interests.append(InterestItem(
             name=sport,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Sports", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Sports", 3)),
             category="sports_followed",
         ))
 
     # Gaming Ecosystem -> games
-    for hardware in solnima_profile.get("gaming_hardware", []):
+    for hardware in profile_data.get("gaming_hardware", []):
         profile.games.append(GameItem(
             name=hardware,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Gaming Ecosystem", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Gaming Ecosystem", 3)),
             tags=[hardware, "platform"],
         ))
 
     # Multiplayer -> games (with multiplayer tag)
-    for game in solnima_profile.get("multiplayer_games", []):
+    for game in profile_data.get("multiplayer_games", []):
         profile.games.append(GameItem(
             name=game,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Multiplayer", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Multiplayer", 3)),
             tags=[game, "multiplayer"],
         ))
 
     # Board Games -> games
-    for game in solnima_profile.get("board_games", []):
+    for game in profile_data.get("board_games", []):
         profile.games.append(GameItem(
             name=game,
-            affinity_weight=weight_to_affinity(solnima_weights.get("Board Games", 3)),
+            affinity_weight=weight_to_affinity(weights.get("Board Games", 3)),
             tags=[game, "board_game"],
         ))
 

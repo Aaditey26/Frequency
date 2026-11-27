@@ -1,8 +1,8 @@
 """
-Tests for Frequency-Solnima integration.
+Tests for Frequency integration.
 
 Tests:
-1. Data mapping from Solnima profile to Frequency unified profile
+1. Data mapping from Frequency profile to Frequency unified profile
 2. Privacy - hard situations and trait ratings not exposed to other person
 3. Results page rendering
 """
@@ -12,7 +12,7 @@ import pytest
 from pathlib import Path
 
 from frequency_integration import (
-    solnima_to_frequency_profile,
+    profile_to_frequency_profile,
     get_default_emotional_profile,
     merge_emotional_profile,
     run_simulation_cached,
@@ -89,24 +89,24 @@ SAMPLE_WEIGHTS = {cat: 4 for cat in [
 
 
 class TestDataMapping:
-    """Test Solnima profile -> Frequency unified profile mapping."""
+    """Test Frequency profile -> Frequency unified profile mapping."""
 
     def test_music_artists_mapped_to_artists(self):
         """Music artists become Frequency artists with affinity weights."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.artists) == 2
         assert freq.artists[0].name == "Radiohead"
         assert freq.artists[0].affinity_weight == 0.8  # weight 4 / 5
 
     def test_albums_mapped_to_albums(self):
         """Albums become Frequency albums."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.albums) == 1
         assert freq.albums[0].name == "OK Computer"
 
     def test_movies_mapped_to_movies(self):
         """Movie genres, directors, studios become Frequency movies."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         # 1 genre + 1 director + 1 studio = 3 movies
         assert len(freq.movies) == 3
         names = {m.name for m in freq.movies}
@@ -116,14 +116,14 @@ class TestDataMapping:
 
     def test_ott_mapped_to_ott_items(self):
         """OTT platforms become Frequency OTT items."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.ott_items) == 1
         assert freq.ott_items[0].name == "Netflix"
         assert freq.ott_items[0].platform == "Netflix"
 
     def test_tv_mapped_to_tv_series(self):
         """TV genres and universes become Frequency TV series."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.tv_series) == 2
         names = {t.name for t in freq.tv_series}
         assert "comedy" in names
@@ -131,7 +131,7 @@ class TestDataMapping:
 
     def test_hobbies_mapped_to_hobbies(self):
         """Hobbies become Frequency hobbies."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.hobbies) == 2
         names = {h.name for h in freq.hobbies}
         assert "photography" in names
@@ -139,7 +139,7 @@ class TestDataMapping:
 
     def test_sports_mapped_to_interests(self):
         """Sports played and followed become Frequency interests with categories."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert len(freq.interests) == 2
         sports_played = [i for i in freq.interests if i.category == "sports_played"]
         sports_followed = [i for i in freq.interests if i.category == "sports_followed"]
@@ -150,7 +150,7 @@ class TestDataMapping:
 
     def test_gaming_mapped_to_games(self):
         """Gaming hardware, multiplayer games, board games become Frequency games."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         # 1 hardware + 1 multiplayer + 1 board = 3 games
         assert len(freq.games) == 3
         names = {g.name for g in freq.games}
@@ -159,20 +159,20 @@ class TestDataMapping:
         assert "Chess" in names
 
     def test_affinity_weights_from_importance(self):
-        """Solnima importance (1-5) maps to Frequency affinity_weight (0.1-1.0)."""
+        """Frequency importance (1-5) maps to Frequency affinity_weight (0.1-1.0)."""
         # Weight 5 -> affinity 1.0
         weights_high = {cat: 5 for cat in SAMPLE_WEIGHTS}
-        freq_high = solnima_to_frequency_profile(SAMPLE_PROFILE_A, weights_high)
+        freq_high = profile_to_frequency_profile(SAMPLE_PROFILE_A, weights_high)
         assert freq_high.artists[0].affinity_weight == 1.0
 
         # Weight 1 -> affinity 0.2
         weights_low = {cat: 1 for cat in SAMPLE_WEIGHTS}
-        freq_low = solnima_to_frequency_profile(SAMPLE_PROFILE_A, weights_low)
+        freq_low = profile_to_frequency_profile(SAMPLE_PROFILE_A, weights_low)
         assert freq_low.artists[0].affinity_weight == 0.2
 
     def test_profile_has_user_id_and_display_name(self):
         """Frequency profile preserves user identity."""
-        freq = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
         assert freq.user_id == "alex"
         assert freq.display_name == "Alex"
 
@@ -371,8 +371,8 @@ class TestSimulationResults:
 
     def test_result_has_required_fields(self):
         """Simulation result contains all required fields."""
-        freq_a = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
-        freq_b = solnima_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
+        freq_a = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq_b = profile_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
 
         emotional_a = get_default_emotional_profile("alex", "Alex")
         emotional_b = get_default_emotional_profile("sam", "Sam")
@@ -397,8 +397,8 @@ class TestSimulationResults:
 
     def test_good_percent_in_range(self):
         """Good percent is a valid probability."""
-        freq_a = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
-        freq_b = solnima_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
+        freq_a = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq_b = profile_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
 
         emotional_a = get_default_emotional_profile("alex", "Alex")
         emotional_b = get_default_emotional_profile("sam", "Sam")
@@ -410,8 +410,8 @@ class TestSimulationResults:
 
     def test_weekly_satisfaction_has_13_weeks(self):
         """Weekly satisfaction has 13 data points (90 days ≈ 13 weeks)."""
-        freq_a = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
-        freq_b = solnima_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
+        freq_a = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq_b = profile_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
 
         emotional_a = get_default_emotional_profile("alex", "Alex")
         emotional_b = get_default_emotional_profile("sam", "Sam")
@@ -424,8 +424,8 @@ class TestSimulationResults:
 
     def test_caching_works(self):
         """Second call with same parameters returns cached result."""
-        freq_a = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
-        freq_b = solnima_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
+        freq_a = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq_b = profile_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
 
         emotional_a = get_default_emotional_profile("alex", "Alex")
         emotional_b = get_default_emotional_profile("sam", "Sam")
@@ -440,7 +440,7 @@ class TestSimulationResults:
 
 
 class TestOldProfileCompatibility:
-    """Test that old Solnima profiles (without emotional data) still load."""
+    """Test that old Frequency profiles (without emotional data) still load."""
 
     def test_old_profile_without_emotional_loads(self):
         """Profiles without emotional key work correctly."""
@@ -456,7 +456,7 @@ class TestOldProfileCompatibility:
         }
 
         # This should not crash
-        freq = solnima_to_frequency_profile(old_user["profile"], old_user["weights"])
+        freq = profile_to_frequency_profile(old_user["profile"], old_user["weights"])
         assert freq.user_id == "alex"
 
         emotional = get_default_emotional_profile(freq.user_id, old_user["name"])
@@ -467,8 +467,8 @@ class TestOldProfileCompatibility:
 
     def test_simulation_works_with_default_emotional(self):
         """Simulation runs with default emotional profiles."""
-        freq_a = solnima_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
-        freq_b = solnima_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
+        freq_a = profile_to_frequency_profile(SAMPLE_PROFILE_A, SAMPLE_WEIGHTS)
+        freq_b = profile_to_frequency_profile(SAMPLE_PROFILE_B, SAMPLE_WEIGHTS)
 
         emotional_a = get_default_emotional_profile("alex", "Alex")
         emotional_b = get_default_emotional_profile("sam", "Sam")
@@ -490,7 +490,7 @@ class TestUIPrivacy:
             SimulationConfig, run_batch_simulation
         )
         from frequency_integration import (
-            solnima_to_frequency_profile,
+            profile_to_frequency_profile,
             get_default_emotional_profile,
             merge_emotional_profile,
         )
@@ -577,7 +577,7 @@ class TestUIPrivacy:
             SimulationConfig, run_batch_simulation
         )
         from frequency_integration import (
-            solnima_to_frequency_profile,
+            profile_to_frequency_profile,
             get_default_emotional_profile,
             merge_emotional_profile,
         )
@@ -646,7 +646,7 @@ class TestRegression:
             SimulationConfig, run_batch_simulation
         )
         from frequency_integration import (
-            solnima_to_frequency_profile,
+            profile_to_frequency_profile,
             get_default_emotional_profile,
             merge_emotional_profile,
         )
@@ -768,8 +768,8 @@ class TestRegression:
         }
 
         # UI Path
-        freq_a = solnima_to_frequency_profile(demo_a["profile"], demo_a["weights"])
-        freq_b = solnima_to_frequency_profile(demo_b["profile"], demo_b["weights"])
+        freq_a = profile_to_frequency_profile(demo_a["profile"], demo_a["weights"])
+        freq_b = profile_to_frequency_profile(demo_b["profile"], demo_b["weights"])
 
         emotional_a = get_default_emotional_profile(freq_a.user_id, demo_a["name"])
         emotional_b = get_default_emotional_profile(freq_b.user_id, demo_b["name"])

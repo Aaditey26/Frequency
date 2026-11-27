@@ -1,6 +1,6 @@
-# Solnima — Python Edition
+# Frequency — Python Edition
 
-A local-first Python web application based on the public Solnima / Resonance website and the existing `compatibility_engine_final.py`.
+A local-first Python web application based on the original taste-profile code by [PLACEHOLDER: friend's name/handle].
 
 ## Run it
 
@@ -20,9 +20,9 @@ On macOS, use `python3` instead of `python` if needed.
 
 ## Included
 
-- Solnima-style dark interface
+- Frequency-style dark interface
 - Profile creation and local SQLite persistence
-- Ten-dimension compatibility engine (original engine preserved as `solnima_engine.py`)
+- Ten-dimension compatibility engine (original engine preserved as `frequency_engine.py`)
 - Mutual preference weights
 - Discovery deck and side-by-side comparison
 - Category breakdown and radar visualization
@@ -62,15 +62,15 @@ All fields are optional. A prominent privacy notice explains that **hard situati
 
 ### Chemistry Page
 After both users complete their profiles, the Chemistry page runs a **90-day relationship simulation** using the Frequency engine:
-- Maps Solnima's 10 taste categories → Frequency's unified media/activity profile
-- Maps Solnima importance weights (1–5) → Frequency affinity weights (0.1–1.0)
+- Maps Frequency's 10 taste categories → Frequency's unified media/activity profile
+- Maps Frequency importance weights (1–5) → Frequency affinity weights (0.1–1.0)
 - Uses each person's emotional profile to create Virtual Persons with mean-reverting mood dynamics (Ornstein-Uhlenbeck)
 - Simulates daily events (shared activities, conflicts, support moments) over 90 days
 - Runs **200 Monte Carlo simulations** with a real-time progress bar
 - **Caches results** keyed by (profile version hash, seed, runs, thresholds) for instant re-runs
 
 ### Results Display
-- **Good% with Wilson 95% CI** — probability the relationship stays healthy, with confidence interval
+- **Chance it goes well (simulated) with Wilson 95% CI** — probability the relationship stays healthy, with confidence interval
 - **Weekly satisfaction curves** — mean satisfaction per week for both people over 90 days
 - **Top factors by effect size** — positive and negative drivers (e.g., "shared hobbies: +0.18", "mismatched conflict style: −0.12")
 - **Common hard moments** — only situations *both* people marked as hard
@@ -79,10 +79,12 @@ After both users complete their profiles, the Chemistry page runs a **90-day rel
 
 ### Data and privacy
 
-Profiles are stored in `solnima_data.db` in this folder. This build is local-first; it does not create accounts or upload profiles to a cloud service. Anyone with access to this computer and folder may be able to access the database, so use a device account you control and keep backups private.
+Profiles are stored in `frequency_data.db` in this folder. This build is local-first; it does not create accounts or upload profiles to a cloud service. Anyone with access to this computer and folder may be able to access the database, so use a device account you control and keep backups private.
 
 **Emotional data privacy:** Hard situations, what-helps details, and individual trait ratings are stored in the database but are **never exposed to the other person**. Only the simulation summary (which only includes *common* hard moments and aggregate factors) is visible to both parties.
 
 ## Notes
 
 This is a Python recreation of the public-facing experience and existing compatibility engine, not an automatic import of private Base44 database records or authentication. Existing Base44 users/profiles are not copied over.
+
+**Original taste-profile code by [PLACEHOLDER: friend's name/handle].**
