@@ -47,6 +47,14 @@ from . import (
     SocialEnergy,
     AttachmentStyle,
     ConflictStyle,
+    # Simulation
+    VirtualPerson,
+    SimulationConfig,
+    DEFAULT_SIMULATION_CONFIG,
+    simulate_first_date,
+    simulate_relationship,
+    run_batch_simulation,
+    format_batch_result_for_cli,
 )
 from .models import (
     AlbumItem,
@@ -787,6 +795,303 @@ def print_connector_result(result, label: str) -> None:
 from .emotional.wizard import app as emotional_app
 
 app.add_typer(emotional_app, name="emotional")
+
+
+# --- Simulation Commands ---
+
+@app.command()
+def simulate(
+    me: Annotated[Path, typer.Option("--me", "-m", help="Your profile JSON (with emotional data)")],
+    other: Annotated[Path, typer.Argument(help="Other person's profile JSON")],
+    runs: Annotated[int, typer.Option("--runs", "-r", help="Number of simulation runs")] = 200,
+    seed: Annotated[int, typer.Option("--seed", "-s", help="Random seed for reproducibility")] = 42,
+    out: Annotated[Path | None, typer.Option("--out", "-o", help="Output JSON file path")] = None,
+    satisfaction_threshold: Annotated[float, typer.Option("--sat-threshold", help="Satisfaction threshold for 'good' run (0-1)")] = 0.5,
+    max_conflicts: Annotated[int, typer.Option("--max-conflicts", help="Max unresolved conflicts for 'good' run")] = 3,
+) -> None:
+    """
+    Simulate first date + 90-day relationship between two profiles.
+
+    Runs batch simulation (default 200 runs) with statistical analysis.
+    Outputs Wilson confidence interval, weekly satisfaction, key factors,
+    conversation starters, and sensitivity check.
+    """
+    console.print(Panel.fit(
+        f"[bold]Frequency Simulation[/bold]\n"
+        f"{me}  ↔  {other}\n"
+        f"Runs: {runs} | Seed: {seed}",
+        border_style="cyan",
+    ))
+
+    # Load profiles
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Loading profiles...", total=None)
+
+        try:
+            # Load as unified profiles (taste + emotional)
+            with open(me, "r", encoding="utf-8") as f:
+                me_data = json.load(f)
+            with open(other, "r", encoding="utf-8") as f:
+                other_data = json.load(f)
+        except Exception as e:
+            console.print(f"[red]Error loading profiles: {e}[/red]")
+            raise typer.Exit(1)
+
+        progress.update(task, description="Building virtual persons...")
+
+        # Create taste profiles
+        profile_a = UserProfile.model_validate(me_data)
+        profile_b = UserProfile.model_validate(other_data)
+
+        # Create emotional profiles
+        emotional_a = EmotionalProfile.model_validate(me_data)
+        emotional_b = EmotionalProfile.model_validate(other_data)
+
+        # Build virtual persons
+        person_a = VirtualPerson.from_profiles(profile_a, emotional_a)
+        person_b = VirtualPerson.from_profiles(profile_b, emotional_b)
+
+        progress.update(task, description="Running batch simulation...")
+
+        # Configure simulation
+        config = SimulationConfig(
+            num_runs=runs,
+            seed=seed,
+            satisfaction_threshold=satisfaction_threshold,
+            max_unresolved_conflicts=max_conflicts,
+        )
+
+        # Run batch simulation
+        result = run_batch_simulation(person_a, person_b, profile_a, profile_b, config, seed)
+
+        progress.update(task, description="Done!")
+
+    # Print summary
+    console.print(result.summary)
+
+    # Print concise CLI format
+    console.print()
+    console.print(format_batch_result_for_cli(result))
+
+    # Save output if requested
+    if out:
+        output_data = {
+            "config": {
+                "runs": runs,
+                "seed": seed,
+                "satisfaction_threshold": satisfaction_threshold,
+                "max_unresolved_conflicts": max_conflicts,
+            },
+            "person_a": person_a.user_id,
+            "person_b": person_b.user_id,
+            "good_percent": result.good_percent,
+            "wilson_ci": [result.wilson_ci_low, result.wilson_ci_high],
+            "weekly_satisfaction_a": result.weekly_satisfaction_a,
+            "weekly_satisfaction_b": result.weekly_satisfaction_b,
+            "top_positive_factors": result.top_positive_factors,
+            "top_negative_factors": result.top_negative_factors,
+            "common_hard_moments": result.common_hard_moments,
+            "sensitivity_flag": result.sensitivity_flag,
+            "sensitivity_details": result.sensitivity_details,
+            "summary": result.summary,
+        }
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, default=str)
+        console.print(f"\n[green]Report saved to {out}[/green]")
+
+
+@app.command()
+def simulate_demo(
+    runs: Annotated[int, typer.Option("--runs", "-r", help="Number of simulation runs")] = 200,
+    seed: Annotated[int, typer.Option("--seed", "-s", help="Random seed")] = 42,
+    out: Annotated[Path | None, typer.Option("--out", "-o", help="Output JSON file path")] = None,
+) -> None:
+    """
+    Run a demo simulation with two pre-built profiles with emotional data.
+
+    Creates two demo profiles with taste + emotional data and runs the simulation.
+    """
+    console.print(Panel.fit("[bold]Frequency Demo Simulation[/bold]", border_style="cyan"))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Creating demo profiles...", total=None)
+
+        # Create two demo profiles with both taste and emotional data
+        from frequency.models import UserProfile, GameItem, MovieItem, ArtistItem, SongItem, HobbyItem, InterestItem
+
+        # Profile A - Alex
+        profile_a = UserProfile(
+            user_id="demo_alex",
+            display_name="Alex",
+            games=[
+                GameItem(name="Hades", affinity_weight=1.0, tags=["roguelike", "action"]),
+                GameItem(name="Baldur's Gate 3", affinity_weight=0.9, tags=["rpg", "story"]),
+                GameItem(name="Disco Elysium", affinity_weight=0.8, tags=["rpg", "philosophical"]),
+            ],
+            movies=[
+                MovieItem(name="Everything Everywhere All at Once", affinity_weight=0.9, genres=["sci-fi", "comedy"]),
+                MovieItem(name="The Matrix", affinity_weight=0.8, genres=["sci-fi", "action"]),
+            ],
+            artists=[
+                ArtistItem(name="Radiohead", affinity_weight=1.0, tags=["alternative", "rock"]),
+                ArtistItem(name="King Gizzard & the Lizard Wizard", affinity_weight=0.8, tags=["psychedelic", "prog"]),
+                ArtistItem(name="Pink Floyd", affinity_weight=0.7, tags=["progressive", "rock"]),
+            ],
+            songs=[
+                SongItem(name="Paranoid Android", artists=["Radiohead"], affinity_weight=1.0),
+                SongItem(name="Time", artists=["Pink Floyd"], affinity_weight=0.9),
+            ],
+            hobbies=[
+                HobbyItem(name="photography", affinity_weight=0.8, skill_level="intermediate"),
+                HobbyItem(name="hiking", affinity_weight=0.7, skill_level="beginner"),
+            ],
+            interests=[
+                InterestItem(name="philosophy", affinity_weight=0.7),
+                InterestItem(name="indie games", affinity_weight=0.9),
+            ],
+        )
+
+        emotional_a = EmotionalProfile(user_id="demo_alex")
+        emotional_a.personality = PersonalityProfile(
+            openness=8,
+            conscientiousness=6,
+            extraversion=5,
+            agreeableness=7,
+            neuroticism=4,
+            attachment_style=AttachmentStyle.SECURE,
+            conflict_style=ConflictStyle.TALK_IT_OUT,
+        )
+        emotional_a.social_energy = SocialEnergy(
+            time_with_people_feels_good=7,
+            alone_time_needed=5,
+            meet_frequency=6,
+        )
+        emotional_a.add_easy("quiet_dinners", 9)
+        emotional_a.add_easy("deep_talks", 8)
+        emotional_a.add_easy("outdoor_walks", 8)
+        emotional_a.add_easy("gaming_together", 9)
+        emotional_a.add_hard("loud_crowds", 6)
+        emotional_a.add_hard("surprise_plans", 5)
+        emotional_a.add_helps("give_me_space", 7)
+        emotional_a.add_helps("check_in_gently", 8)
+
+        # Profile B - Sam
+        profile_b = UserProfile(
+            user_id="demo_sam",
+            display_name="Sam",
+            games=[
+                GameItem(name="Hades", affinity_weight=1.0, tags=["roguelike", "action"]),
+                GameItem(name="Stardew Valley", affinity_weight=0.9, tags=["farming", "cozy"]),
+                GameItem(name="Celeste", affinity_weight=0.8, tags=["platformer", "difficult"]),
+            ],
+            movies=[
+                MovieItem(name="Everything Everywhere All at Once", affinity_weight=0.9, genres=["sci-fi", "comedy"]),
+                MovieItem(name="Her", affinity_weight=0.8, genres=["sci-fi", "romance"]),
+            ],
+            artists=[
+                ArtistItem(name="Radiohead", affinity_weight=1.0, tags=["alternative", "rock"]),
+                ArtistItem(name="Mitski", affinity_weight=0.9, tags=["indie", "rock"]),
+                ArtistItem(name="Phoebe Bridgers", affinity_weight=0.8, tags=["indie", "folk"]),
+            ],
+            songs=[
+                SongItem(name="Karma Police", artists=["Radiohead"], affinity_weight=1.0),
+                SongItem(name="Motion Sickness", artists=["Phoebe Bridgers"], affinity_weight=0.9),
+            ],
+            hobbies=[
+                HobbyItem(name="photography", affinity_weight=0.9, skill_level="advanced"),
+                HobbyItem(name="reading", affinity_weight=0.7, skill_level="intermediate"),
+            ],
+            interests=[
+                InterestItem(name="indie music", affinity_weight=0.9),
+                InterestItem(name="cozy games", affinity_weight=0.8),
+            ],
+        )
+
+        emotional_b = EmotionalProfile(user_id="demo_sam")
+        emotional_b.personality = PersonalityProfile(
+            openness=7,
+            conscientiousness=7,
+            extraversion=4,
+            agreeableness=8,
+            neuroticism=5,
+            attachment_style=AttachmentStyle.ANXIOUS,
+            conflict_style=ConflictStyle.NEED_SPACE_FIRST,
+        )
+        emotional_b.social_energy = SocialEnergy(
+            time_with_people_feels_good=5,
+            alone_time_needed=8,
+            meet_frequency=4,
+        )
+        emotional_b.add_easy("quiet_dinners", 8)
+        emotional_b.add_easy("deep_talks", 9)
+        emotional_b.add_easy("planned_dates", 8)
+        emotional_b.add_easy("reading_together", 7)
+        emotional_b.add_hard("loud_crowds", 8)
+        emotional_b.add_hard("meeting_new_people", 7)
+        emotional_b.add_hard("sudden_schedule_changes", 6)
+        emotional_b.add_helps("reassure_me", 9)
+        emotional_b.add_helps("plan_ahead", 8)
+        emotional_b.add_helps("listen_without_fixing", 7)
+
+        # Build virtual persons
+        person_a = VirtualPerson.from_profiles(profile_a, emotional_a)
+        person_b = VirtualPerson.from_profiles(profile_b, emotional_b)
+
+        progress.update(task, description="Running batch simulation...")
+
+        # Configure simulation
+        config = SimulationConfig(
+            num_runs=runs,
+            seed=seed,
+            satisfaction_threshold=0.5,
+            max_unresolved_conflicts=3,
+        )
+
+        # Run batch simulation
+        result = run_batch_simulation(person_a, person_b, profile_a, profile_b, config, seed)
+
+        progress.update(task, description="Done!")
+
+    # Print summary
+    console.print(result.summary)
+
+    # Print concise CLI format
+    console.print()
+    console.print(format_batch_result_for_cli(result))
+
+    # Save output if requested
+    if out:
+        output_data = {
+            "config": {
+                "runs": runs,
+                "seed": seed,
+                "satisfaction_threshold": 0.5,
+                "max_unresolved_conflicts": 3,
+            },
+            "person_a": "demo_alex (Alex)",
+            "person_b": "demo_sam (Sam)",
+            "good_percent": result.good_percent,
+            "wilson_ci": [result.wilson_ci_low, result.wilson_ci_high],
+            "weekly_satisfaction_a": result.weekly_satisfaction_a,
+            "weekly_satisfaction_b": result.weekly_satisfaction_b,
+            "top_positive_factors": result.top_positive_factors,
+            "top_negative_factors": result.top_negative_factors,
+            "common_hard_moments": result.common_hard_moments,
+            "sensitivity_flag": result.sensitivity_flag,
+            "sensitivity_details": result.sensitivity_details,
+            "summary": result.summary,
+        }
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, default=str)
+        console.print(f"\n[green]Report saved to {out}[/green]")
 
 
 if __name__ == "__main__":
