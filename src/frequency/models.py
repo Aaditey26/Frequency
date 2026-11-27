@@ -10,7 +10,7 @@ from enum import Enum
 from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class MediaType(str, Enum):
@@ -380,8 +380,10 @@ class MatchBreakdown(BaseModel):
 class SongCompatibilityResult(BaseModel):
     """Result of song-level compatibility analysis."""
 
-    song_a: SongItem
-    song_b: SongItem | None = None  # None for per-song rating (vs user's overall taste)
+    model_config = ConfigDict(arbitrary_types_allowed=True, from_attributes=True)
+
+    song_a: Any  # SongItem instance - use Any to avoid re-validation
+    song_b: Any = None  # SongItem | None for per-song rating
     compatibility_score: float = Field(ge=0.0, le=100.0)
     match_breakdown: MatchBreakdown
     reason: str

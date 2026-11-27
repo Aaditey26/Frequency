@@ -12,7 +12,7 @@ from enum import Enum
 from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class AttachmentStyle(str, Enum):
@@ -208,6 +208,8 @@ class WhatHelpsRating(BaseModel):
 class SocialEnergy(BaseModel):
     """Social energy preferences."""
 
+    model_config = ConfigDict(arbitrary_types_allowed=True, from_attributes=True)
+
     time_with_people_feels_good: int = Field(
         default=5, ge=1, le=10, description="How much time with people feels good (1-10)"
     )
@@ -221,6 +223,8 @@ class SocialEnergy(BaseModel):
 
 class PersonalityProfile(BaseModel):
     """Big Five personality scores (0-10 each) plus attachment and conflict styles."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, from_attributes=True)
 
     openness: int = Field(default=5, ge=0, le=10, description="Openness to experience (0-10)")
     conscientiousness: int = Field(default=5, ge=0, le=10, description="Conscientiousness (0-10)")
@@ -384,6 +388,8 @@ class VirtualPerson(BaseModel):
     A virtual person for simulation, built from unified profile (taste + emotional).
     Includes traits, tastes, easy/hard situations, what-helps, and mood state.
     """
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, from_attributes=True)
 
     user_id: str
     display_name: str | None = None

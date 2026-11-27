@@ -1,0 +1,67 @@
+{
+  "user_id": "sam_well_matched",
+  "display_name": "Sam",
+  "source": "manual",
+  "games": [
+    {"name": "Hades", "affinity_weight": 1.0, "tags": ["roguelike", "action"]},
+    {"name": "Stardew Valley", "affinity_weight": 0.9, "tags": ["farming", "cozy"]},
+    {"name": "Celeste", "affinity_weight": 0.8, "tags": ["platformer", "difficult"]}
+  ],
+  "movies": [
+    {"name": "Everything Everywhere All at Once", "affinity_weight": 0.9, "genres": ["sci-fi", "comedy"]},
+    {"name": "Her", "affinity_weight": 0.8, "genres": ["sci-fi", "romance"]}
+  ],
+  "artists": [
+    {"name": "Radiohead", "affinity_weight": 1.0, "tags": ["alternative", "rock"]},
+    {"name": "Mitski", "affinity_weight": 0.9, "tags": ["indie", "rock"]},
+    {"name": "Phoebe Bridgers", "affinity_weight": 0.8, "tags": ["indie", "folk"]}
+  ],
+  "songs": [
+    {"name": "Karma Police", "artists": ["Radiohead"], "affinity_weight": 1.0},
+    {"name": "Motion Sickness", "artists": ["Phoebe Bridgers"], "affinity_weight": 0.9}
+  ],
+  "hobbies": [
+    {"name": "photography", "affinity_weight": 0.9, "skill_level": "advanced"},
+    {"name": "gaming", "affinity_weight": 1.0, "skill_level": "advanced"},
+    {"name": "reading", "affinity_weight": 0.7, "skill_level": "intermediate"}
+  ],
+  "interests": [
+    {"name": "indie music", "affinity_weight": 0.9},
+    {"name": "cozy games", "affinity_weight": 0.8},
+    {"name": "photography", "affinity_weight": 0.8}
+  ],
+  "personality": {
+    "openness": 7,
+    "conscientiousness": 6,
+    "extraversion": 5,
+    "agreeableness": 6,
+    "neuroticism": 5,
+    "attachment_style": "secure",
+    "conflict_style": "need_space_first"
+  },
+  "social_energy": {
+    "time_with_people_feels_good": 5,
+    "alone_time_needed": 7,
+    "meet_frequency": 4
+  },
+  "easy_situations": [
+    {"situation": "gaming_together", "rating": 8},
+    {"situation": "quiet_dinners", "rating": 8},
+    {"situation": "deep_talks", "rating": 7},
+    {"situation": "outdoor_walks", "rating": 7},
+    {"situation": "reading_together", "rating": 7},
+    {"situation": "planned_dates", "rating": 8}
+  ],
+  "hard_situations": [
+    {"situation": "loud_crowds", "rating": 7},
+    {"situation": "meeting_new_people", "rating": 7},
+    {"situation": "sudden_schedule_changes", "rating": 6},
+    {"situation": "being_ignored", "rating": 5}
+  ],
+  "what_helps": [
+    {"action": "reassure_me", "rating": 8},
+    {"action": "give_me_space", "rating": 9},
+    {"action": "plan_ahead", "rating": 7},
+    {"action": "listen_without_fixing", "rating": 7}
+  ]
+}

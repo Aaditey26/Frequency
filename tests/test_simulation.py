@@ -29,7 +29,7 @@ class TestSimulationCalibration:
     def well_matched_pair(self):
         with open("examples/calibration_well_matched.json") as f:
             data_a = json.load(f)
-        with open("examples/calibration_mixed.json") as f:
+        with open("examples/calibration_well_matched_b.json") as f:
             data_b = json.load(f)
         profile_a = UserProfile.model_validate(data_a)
         profile_b = UserProfile.model_validate(data_b)

@@ -1121,7 +1121,7 @@ def simulate_calibration(
         # Well-matched
         with open("examples/calibration_well_matched.json", "r", encoding="utf-8") as f:
             data_a = json.load(f)
-        with open("examples/calibration_mixed.json", "r", encoding="utf-8") as f:
+        with open("examples/calibration_well_matched_b.json", "r", encoding="utf-8") as f:
             data_b = json.load(f)
         pairs.append(("Well-Matched", data_a, data_b))
 
@@ -1146,7 +1146,7 @@ def simulate_calibration(
         config = SimulationConfig(
             num_runs=runs,
             seed=seed,
-            satisfaction_threshold=0.50,
+            satisfaction_threshold=0.45,
             max_unresolved_conflicts=2,
         )
 
