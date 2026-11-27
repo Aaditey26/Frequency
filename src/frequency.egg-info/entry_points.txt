@@ -1,3 +1,0 @@
-[console_scripts]
-compatibility-engine = frequency.cli:app
-frequency = frequency.cli:app
