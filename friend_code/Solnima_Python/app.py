@@ -12,6 +12,16 @@ from frequency_integration import (
     run_simulation_cached,
 )
 
+# Human-readable labels for situations and helps
+from frequency.emotional.models import (
+    EASY_SITUATION_LABELS,
+    HARD_SITUATION_LABELS,
+    WHAT_HELPS_LABELS,
+)
+
+# Threshold for "minor" effects (below this = not significant enough to list)
+MIN_EFFECT_THRESHOLD = 0.01
+
 APP_DIR = Path(__file__).resolve().parent
 DB_PATH = APP_DIR / "solnima_data.db"
 EXPORT_DIR = APP_DIR / "exports"
@@ -346,7 +356,7 @@ def render_simulation_result(result, name_a, name_b):
     # One-line summary
     st.markdown(
         f'<div class="card" style="margin-bottom:1rem;"><div class="smallcaps">Summary</div>'
-        f'{good_pct:.1f}% good runs (95% CI: [{ci_low:.1f}%, {ci_high:.1f}%])'
+        f'{good_pct:.1f}% chance it goes well (95% CI: [{ci_low:.1f}%, {ci_high:.1f}%])'
         f'{" ⚠ Saturated" if result.get("saturated_flag") else ""}'
         f'{" ⚠ Sensitive" if result.get("sensitivity_flag") else ""}</div>',
         unsafe_allow_html=True
@@ -356,7 +366,7 @@ def render_simulation_result(result, name_a, name_b):
     st.markdown('<div class="card">', unsafe_allow_html=True)
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.metric("Good runs", f"{good_pct:.1f}%")
+        st.metric("Chance it goes well (simulated)", f"{good_pct:.1f}%")
     with col2:
         st.metric("95% confidence interval", f"[{ci_low:.1f}%, {ci_high:.1f}%]")
     with col3:
@@ -392,34 +402,57 @@ def render_simulation_result(result, name_a, name_b):
         )
         st.plotly_chart(fig, use_container_width=True)
 
-    # Factors by effect size
+    # Helper: get human-readable label for a factor key
+    def get_label(key: str) -> str:
+        """Convert snake_case key to human-readable label."""
+        # Check all label maps
+        for label_map in (WHAT_HELPS_LABELS, HARD_SITUATION_LABELS, EASY_SITUATION_LABELS):
+            if key in label_map:
+                return label_map[key]
+        # Fallback: replace underscores with spaces and title-case
+        return key.replace("_", " ").title()
+
+    # Helper: filter factors by effect size threshold
+    def filter_significant(factors: list, threshold: float = MIN_EFFECT_THRESHOLD) -> list:
+        """Filter factors with effect size above threshold."""
+        return [(f, e, c) for f, e, c in factors if abs(e) >= threshold]
+
+    # Factors by effect size - unified display
+    # "What helps" and "What hurts" use ONE consistent significance cut-off
     col1, col2 = st.columns(2)
     with col1:
         st.markdown("### What helps (positive factors)")
-        pos_factors = result.get("top_positive_factors", [])
+        pos_factors = filter_significant(result.get("top_positive_factors", []))
         if pos_factors:
-            for factor, effect, count in pos_factors[:10]:
-                st.markdown(f"• **{factor}** — effect: {effect:+.3f} ({count} occurrences)")
+            for factor, effect, count in pos_factors[:5]:
+                label = get_label(factor)
+                tag = " (minor)" if effect < 0.05 else ""
+                st.markdown(f"• **{label}** — effect: {effect:+.3f}{tag} ({count} occurrences)")
         else:
             st.caption("No significant positive factors detected")
 
     with col2:
         st.markdown("### What hurts (negative factors)")
-        neg_factors = result.get("top_negative_factors", [])
+        neg_factors = filter_significant(result.get("top_negative_factors", []))
         if neg_factors:
-            for factor, effect, count in neg_factors[:10]:
-                st.markdown(f"• **{factor}** — effect: {effect:+.3f} ({count} occurrences)")
+            for factor, effect, count in neg_factors[:5]:
+                label = get_label(factor)
+                tag = " (minor)" if abs(effect) < 0.05 else ""
+                st.markdown(f"• **{label}** — effect: {effect:+.3f}{tag} ({count} occurrences)")
         else:
             st.caption("No significant negative factors detected")
 
-    # Common hard moments
+    # Common challenging moments - unified with "What hurts" cut-off
+    # Only show hard moments that actually hurt (negative effect) and are above threshold
     st.markdown("### Common challenging moments")
-    hard_moments = result.get("common_hard_moments", [])
+    hard_moments = filter_significant(result.get("common_hard_moments", []))
     if hard_moments:
-        for situation, effect, count in hard_moments[:8]:
-            st.markdown(f"• **{situation}** — effect: {effect:+.3f} ({count} occurrences)")
+        for situation, effect, count in hard_moments[:5]:
+            label = get_label(situation)
+            tag = " (minor)" if abs(effect) < 0.05 else ""
+            st.markdown(f"• **{label}** — effect: {effect:+.3f}{tag} ({count} occurrences)")
     else:
-        st.caption("No recurring challenging moments detected")
+        st.caption("No recurring challenging moments detected above significance threshold")
 
     # Conversation starters
     st.markdown("### Conversation starters")
@@ -433,12 +466,12 @@ def render_simulation_result(result, name_a, name_b):
     for starter in starters:
         st.markdown(f"• {starter}")
 
-    # Sensitivity details
-    with st.expander("Sensitivity analysis"):
+    # Sensitivity details - expanded by default
+    with st.expander("Sensitivity analysis", expanded=True):
         details = result.get("sensitivity_details", {})
         if details:
-            st.write(f"Base good %: {details.get('base_good_percent', 0):.1%}")
-            st.write(f"Max swing: {details.get('max_swing', 0):.1%}")
+            st.write(f"Base chance it goes well: {details.get('base_good_percent', 0):.1%}")
+            st.write(f"Max parameter swing: {details.get('max_swing', 0):.1%}")
             if "variations" in details:
                 st.write("Parameter variations:")
                 for var, data in details["variations"].items():
