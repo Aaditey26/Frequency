@@ -36,7 +36,6 @@ from .batch import (
     wilson_confidence_interval,
     is_run_good,
     aggregate_weekly_satisfaction,
-    aggregate_factors,
     generate_conversation_starters,
     run_sensitivity_check,
     run_batch_simulation,

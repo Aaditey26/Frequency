@@ -492,17 +492,22 @@ class VirtualPerson(BaseModel):
         was_hard: whether a hard situation was triggered
         partner_helped: whether partner responded with what helps
         """
-        # Liking updates more strongly from interaction quality
+        # Liking updates from interaction quality
         self.liking += interaction_quality * 0.1
         self.liking = max(-1.0, min(1.0, self.liking))
 
-        # Comfort builds slowly, drops on hard situations without help
+        # Comfort changes ONLY from events - no built-in drift
+        # Hard situation without help: comfort drops
+        # Hard situation with help: small comfort gain from being supported
+        # Easy situation (positive interaction_quality): comfort increases slightly
+        # Neutral (no situation, interaction_quality <= 0): no change
         if was_hard and not partner_helped:
             self.comfort -= 0.05
         elif was_hard and partner_helped:
-            self.comfort += 0.02  # Small comfort gain from being supported
-        else:
-            self.comfort += 0.01  # Gradual comfort increase from neutral/good interactions
+            self.comfort += 0.02  # Comfort gain from being supported
+        elif interaction_quality > 0:
+            self.comfort += 0.005  # Easy situations only (reduced from 0.01)
+        # If interaction_quality <= 0 and no hard situation: no comfort change
 
         self.comfort = max(-1.0, min(1.0, self.comfort))
 

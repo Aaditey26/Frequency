@@ -1,0 +1,67 @@
+{
+  "user_id": "riley_clashing",
+  "display_name": "Riley",
+  "source": "manual",
+  "games": [
+    {"name": "Dark Souls 3", "affinity_weight": 1.0, "tags": ["action", "difficult"]},
+    {"name": "Elden Ring", "affinity_weight": 0.9, "tags": ["open_world", "challenging"]},
+    {"name": "Factorio", "affinity_weight": 0.8, "tags": ["automation", "complex"]}
+  ],
+  "movies": [
+    {"name": "Blade Runner 2049", "affinity_weight": 0.9, "genres": ["sci-fi", "noir"]},
+    {"name": "There Will Be Blood", "affinity_weight": 0.7, "genres": ["drama", "historical"]}
+  ],
+  "artists": [
+    {"name": "Nine Inch Nails", "affinity_weight": 1.0, "tags": ["industrial", "rock"]},
+    {"name": "Tool", "affinity_weight": 0.9, "tags": ["progressive", "metal"]},
+    {"name": "Aphex Twin", "affinity_weight": 0.7, "tags": ["electronic", "experimental"]}
+  ],
+  "songs": [
+    {"name": "Hurt", "artists": ["Nine Inch Nails"], "affinity_weight": 1.0},
+    {"name": "Lateralus", "artists": ["Tool"], "affinity_weight": 0.9}
+  ],
+  "hobbies": [
+    {"name": "weightlifting", "affinity_weight": 0.9, "skill_level": "advanced"},
+    {"name": "competitive_gaming", "affinity_weight": 1.0, "skill_level": "expert"},
+    {"name": "mechanical_keyboards", "affinity_weight": 0.7, "skill_level": "intermediate"}
+  ],
+  "interests": [
+    {"name": "systems_design", "affinity_weight": 0.9},
+    {"name": "philosophy", "affinity_weight": 0.6},
+    {"name": "optimization", "affinity_weight": 0.8}
+  ],
+  "personality": {
+    "openness": 6,
+    "conscientiousness": 8,
+    "extraversion": 3,
+    "agreeableness": 4,
+    "neuroticism": 7,
+    "attachment_style": "avoidant",
+    "conflict_style": "escalate"
+  },
+  "social_energy": {
+    "time_with_people_feels_good": 3,
+    "alone_time_needed": 9,
+    "meet_frequency": 2
+  },
+  "easy_situations": [
+    {"situation": "morning_coffee", "rating": 7},
+    {"situation": "deep_talks", "rating": 5},
+    {"situation": "planned_dates", "rating": 6}
+  ],
+  "hard_situations": [
+    {"situation": "sudden_schedule_changes", "rating": 5},
+    {"situation": "loud_crowds", "rating": 4},
+    {"situation": "surprise_plans", "rating": 4},
+    {"situation": "meeting_new_people", "rating": 4},
+    {"situation": "being_ignored", "rating": 3},
+    {"situation": "unexpected_visitors", "rating": 3}
+  ],
+  "what_helps": [
+    {"action": "plan_ahead", "rating": 10},
+    {"action": "give_me_space", "rating": 9},
+    {"action": "check_in_gently", "rating": 7},
+    {"action": "reassure_me", "rating": 8},
+    {"action": "physical_affection", "rating": 6}
+  ]
+}

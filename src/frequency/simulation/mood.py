@@ -125,6 +125,7 @@ def compute_event_push(
     situation: str,
     is_easy: bool,
     partner_response: str | None = None,
+    config: "SimulationConfig | None" = None,
 ) -> float:
     """
     Compute mood push from a situation.
@@ -138,24 +139,28 @@ def compute_event_push(
         situation: Situation key
         is_easy: Whether this is an easy (True) or hard (False) situation
         partner_response: Partner's response action key (optional)
+        config: Optional SimulationConfig for push magnitudes
 
     Returns:
         Event push value (typically -0.2 to 0.2)
     """
+    from frequency.simulation.config import DEFAULT_SIMULATION_CONFIG
+    cfg = config or DEFAULT_SIMULATION_CONFIG
+
     if is_easy:
         intensity = person.easy_situations.get(situation, 5)
-        # Positive push: 0.02 to 0.2 based on intensity 1-10
-        base_push = intensity * 0.02
+        # Positive push: 0.015 to 0.15 based on intensity 1-10
+        base_push = intensity * cfg.easy_push_per_intensity
     else:
         intensity = person.hard_situations.get(situation, 5)
-        # Negative push: -0.02 to -0.2 based on intensity 1-10
-        base_push = -intensity * 0.02
+        # Negative push: -0.025 to -0.25 based on intensity 1-10
+        base_push = intensity * cfg.hard_push_per_intensity
 
         # Check if partner response matches what helps
         if partner_response and partner_response in person.what_helps:
             helps_rating = person.what_helps[partner_response]
-            # Reduce negative push by up to 80% based on how much it helps (1-10)
-            reduction = helps_rating / 10.0 * 0.8
+            # Reduce negative push by up to helps_reduction_max based on how much it helps (1-10)
+            reduction = helps_rating / 10.0 * cfg.helps_reduction_max
             base_push = base_push * (1.0 - reduction)
 
     return base_push
@@ -176,17 +181,22 @@ def update_relationship_state(
         was_hard: Whether a hard situation was triggered
         partner_helped: Whether partner responded with what helps
     """
-    # Liking updates more strongly from interaction quality
+    # Liking updates from interaction quality
     person.liking += interaction_quality * 0.1
     person.liking = max(-1.0, min(1.0, person.liking))
 
-    # Comfort builds slowly, drops on hard situations without help
+    # Comfort changes ONLY from events - no built-in drift
+    # Hard situation without help: comfort drops
+    # Hard situation with help: small comfort gain from being supported
+    # Easy situation: comfort increases slightly
+    # Neutral (no situation): no change
     if was_hard and not partner_helped:
         person.comfort -= 0.05
     elif was_hard and partner_helped:
-        person.comfort += 0.02  # Small comfort gain from being supported
-    else:
-        person.comfort += 0.01  # Gradual comfort increase from neutral/good interactions
+        person.comfort += 0.02  # Comfort gain from being supported
+    elif interaction_quality > 0:
+        person.comfort += 0.005  # Easy situations only (reduced from 0.01)
+    # If interaction_quality <= 0 and no hard situation: no comfort change
 
     person.comfort = max(-1.0, min(1.0, person.comfort))
 
@@ -201,7 +211,7 @@ def compute_satisfaction(person: VirtualPerson) -> float:
     base = (person.liking + 1) / 2 * 0.4 + (person.comfort + 1) / 2 * 0.4 + (person.mood + 1) / 2 * 0.1
 
     # Conflict penalty
-    conflict_penalty = min(0.1 * person.unresolved_conflicts, 0.5)
+    conflict_penalty = min(0.15 * person.unresolved_conflicts, 0.6)
 
     return max(0.0, min(1.0, base - conflict_penalty))
 

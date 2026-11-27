@@ -1,0 +1,67 @@
+{
+  "user_id": "morgan_clashing",
+  "display_name": "Morgan",
+  "source": "manual",
+  "games": [
+    {"name": "Just Dance 2024", "affinity_weight": 0.9, "tags": ["party", "music"]},
+    {"name": "Jackbox Party Pack", "affinity_weight": 0.8, "tags": ["party", "social"]},
+    {"name": "Among Us", "affinity_weight": 0.7, "tags": ["social_deduction", "party"]}
+  ],
+  "movies": [
+    {"name": "Mamma Mia!", "affinity_weight": 0.9, "genres": ["musical", "comedy"]},
+    {"name": "Crazy Rich Asians", "affinity_weight": 0.8, "genres": ["romance", "comedy"]}
+  ],
+  "artists": [
+    {"name": "Taylor Swift", "affinity_weight": 1.0, "tags": ["pop", "country"]},
+    {"name": "Beyonce", "affinity_weight": 0.9, "tags": ["r&b", "pop"]},
+    {"name": "ABBA", "affinity_weight": 0.8, "tags": ["pop", "disco"]}
+  ],
+  "songs": [
+    {"name": "Shake It Off", "artists": ["Taylor Swift"], "affinity_weight": 1.0},
+    {"name": "Crazy In Love", "artists": ["Beyonce"], "affinity_weight": 0.9}
+  ],
+  "hobbies": [
+    {"name": "dancing", "affinity_weight": 1.0, "skill_level": "advanced"},
+    {"name": "karaoke", "affinity_weight": 0.9, "skill_level": "intermediate"},
+    {"name": "hosting_parties", "affinity_weight": 0.8, "skill_level": "advanced"}
+  ],
+  "interests": [
+    {"name": "pop_culture", "affinity_weight": 1.0},
+    {"name": "social_events", "affinity_weight": 0.9},
+    {"name": "fashion", "affinity_weight": 0.7}
+  ],
+  "personality": {
+    "openness": 5,
+    "conscientiousness": 3,
+    "extraversion": 9,
+    "agreeableness": 5,
+    "neuroticism": 6,
+    "attachment_style": "anxious",
+    "conflict_style": "avoid"
+  },
+  "social_energy": {
+    "time_with_people_feels_good": 9,
+    "alone_time_needed": 2,
+    "meet_frequency": 9
+  },
+  "easy_situations": [
+    {"situation": "loud_crowds", "rating": 7},
+    {"situation": "meeting_new_people", "rating": 8},
+    {"situation": "surprise_plans", "rating": 7},
+    {"situation": "gaming_together", "rating": 6},
+    {"situation": "unexpected_visitors", "rating": 6}
+  ],
+  "hard_situations": [
+    {"situation": "being_ignored", "rating": 5},
+    {"situation": "sudden_schedule_changes", "rating": 4},
+    {"situation": "conflict_confrontation", "rating": 4},
+    {"situation": "being_criticized", "rating": 3},
+    {"situation": "long_phone_calls", "rating": 3}
+  ],
+  "what_helps": [
+    {"action": "reassure_me", "rating": 10},
+    {"action": "physical_affection", "rating": 9},
+    {"action": "use_humor", "rating": 7},
+    {"action": "distract_me", "rating": 6}
+  ]
+}

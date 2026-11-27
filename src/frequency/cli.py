@@ -1094,5 +1094,163 @@ def simulate_demo(
         console.print(f"\n[green]Report saved to {out}[/green]")
 
 
+@app.command()
+def simulate_calibration(
+    runs: Annotated[int, typer.Option("--runs", "-r", help="Number of simulation runs per pair")] = 200,
+    seed: Annotated[int, typer.Option("--seed", "-s", help="Random seed for reproducibility")] = 42,
+    out: Annotated[Path | None, typer.Option("--out", "-o", help="Output JSON file path")] = None,
+) -> None:
+    """
+    Run calibration simulations on three contrasting demo pairs.
+
+    Tests: well-matched, mixed, and clashing pairs.
+    Prints side-by-side comparison table.
+    """
+    console.print(Panel.fit("[bold]Frequency Calibration Suite[/bold]", border_style="cyan"))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Loading calibration profiles...", total=None)
+
+        # Load the three calibration pairs
+        pairs = []
+
+        # Well-matched
+        with open("examples/calibration_well_matched.json", "r", encoding="utf-8") as f:
+            data_a = json.load(f)
+        with open("examples/calibration_mixed.json", "r", encoding="utf-8") as f:
+            data_b = json.load(f)
+        pairs.append(("Well-Matched", data_a, data_b))
+
+        # Mixed
+        with open("examples/calibration_mixed.json", "r", encoding="utf-8") as f:
+            data_a = json.load(f)
+        with open("examples/calibration_mixed_b.json", "r", encoding="utf-8") as f:
+            data_b = json.load(f)
+        pairs.append(("Mixed", data_a, data_b))
+
+        # Clashing
+        with open("examples/calibration_clashing.json", "r", encoding="utf-8") as f:
+            data_a = json.load(f)
+        with open("examples/calibration_clashing_b.json", "r", encoding="utf-8") as f:
+            data_b = json.load(f)
+        pairs.append(("Clashing", data_a, data_b))
+
+        progress.update(task, description="Running simulations...")
+
+        # Run simulation for each pair
+        results = []
+        config = SimulationConfig(
+            num_runs=runs,
+            seed=seed,
+            satisfaction_threshold=0.50,
+            max_unresolved_conflicts=2,
+        )
+
+        for name, data_a, data_b in pairs:
+            progress.update(task, description=f"Simulating {name} pair...")
+
+            profile_a = UserProfile.model_validate(data_a)
+            profile_b = UserProfile.model_validate(data_b)
+            emotional_a = EmotionalProfile.model_validate(data_a)
+            emotional_b = EmotionalProfile.model_validate(data_b)
+
+            person_a = VirtualPerson.from_profiles(profile_a, emotional_a)
+            person_b = VirtualPerson.from_profiles(profile_b, emotional_b)
+
+            result = run_batch_simulation(person_a, person_b, profile_a, profile_b, config, seed)
+            results.append((name, result))
+
+        progress.update(task, description="Done!")
+
+    # Print side-by-side table
+    console.print()
+    table = Table(title="Calibration Results", show_header=True, header_style="bold cyan")
+    table.add_column("Metric", style="white")
+    table.add_column("Well-Matched", justify="right", style="green")
+    table.add_column("Mixed", justify="right", style="yellow")
+    table.add_column("Clashing", justify="right", style="red")
+
+    for name, result in results:
+        good_pct = result.good_percent * 100
+        ci_low = result.wilson_ci_low * 100
+        ci_high = result.wilson_ci_high * 100
+
+        # Weekly satisfaction trend (first vs last week)
+        weekly_a = result.weekly_satisfaction_a
+        weekly_b = result.weekly_satisfaction_b
+        if weekly_a and weekly_b:
+            start_avg = (weekly_a[0] + weekly_b[0]) / 2
+            end_avg = (weekly_a[-1] + weekly_b[-1]) / 2
+            trend = f"{start_avg:.2f}→{end_avg:.2f}"
+        else:
+            trend = "N/A"
+
+        # Saturation flag
+        sat_flag = "⚠ SATURATED" if result.saturated_flag else ""
+        unc_flag = "⚠ UNCERTAIN" if result.sensitivity_flag else ""
+        flags = f"{sat_flag} {unc_flag}".strip()
+
+        table.add_row("Good %", f"{good_pct:.1f}%")
+        table.add_row("95% CI", f"[{ci_low:.1f}%, {ci_high:.1f}%]")
+        table.add_row("Weekly Trend", trend)
+        table.add_row("Flags", flags)
+        table.add_row("", "", "", "")  # Separator
+
+    console.print(table)
+
+    # Print interpretation
+    console.print()
+    console.print("[bold]Interpretation:[/bold]")
+    for name, result in results:
+        good_pct = result.good_percent * 100
+        if name == "Well-Matched":
+            expected = "60-90%"
+        elif name == "Mixed":
+            expected = "30-65%"
+        else:
+            expected = "5-30%"
+
+        status = "✓" if (
+            (name == "Well-Matched" and 60 <= good_pct <= 90) or
+            (name == "Mixed" and 30 <= good_pct <= 65) or
+            (name == "Clashing" and 5 <= good_pct <= 30)
+        ) else "✗"
+
+        console.print(f"  {status} {name}: {good_pct:.1f}% good (target: {expected})")
+
+    # Save output if requested
+    if out:
+        output_data = {
+            "config": {
+                "runs": runs,
+                "seed": seed,
+                "satisfaction_threshold": 0.45,
+                "max_unresolved_conflicts": 2,
+            },
+            "pairs": {}
+        }
+        for name, result in results:
+            output_data["pairs"][name] = {
+                "good_percent": result.good_percent,
+                "wilson_ci": [result.wilson_ci_low, result.wilson_ci_high],
+                "weekly_satisfaction_a": result.weekly_satisfaction_a,
+                "weekly_satisfaction_b": result.weekly_satisfaction_b,
+                "top_positive_factors": result.top_positive_factors,
+                "top_negative_factors": result.top_negative_factors,
+                "common_hard_moments": result.common_hard_moments,
+                "sensitivity_flag": result.sensitivity_flag,
+                "sensitivity_details": result.sensitivity_details,
+                "saturated_flag": result.saturated_flag,
+                "summary": result.summary,
+            }
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, default=str)
+        console.print(f"\n[green]Report saved to {out}[/green]")
+
+
 if __name__ == "__main__":
     app()

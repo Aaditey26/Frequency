@@ -71,8 +71,8 @@ class SimulationConfig:
     confidence_level: float = 0.95
 
     # "Good run" thresholds
-    satisfaction_threshold: float = 0.5
-    max_unresolved_conflicts: int = 3
+    satisfaction_threshold: float = 0.50
+    max_unresolved_conflicts: int = 2
     require_both_want_continue: bool = True
 
     # Mood dynamics (base values, modified by personality)
@@ -88,8 +88,8 @@ class SimulationConfig:
     comfort_neutral_gain: float = 0.01
 
     # Event push magnitudes
-    easy_push_per_intensity: float = 0.02
-    hard_push_per_intensity: float = -0.02
+    easy_push_per_intensity: float = 0.01
+    hard_push_per_intensity: float = -0.03
     helps_reduction_max: float = 0.8
 
     # Day generation

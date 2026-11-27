@@ -1,0 +1,65 @@
+{
+  "user_id": "alex_well_matched",
+  "display_name": "Alex",
+  "source": "manual",
+  "games": [
+    {"name": "Hades", "affinity_weight": 1.0, "tags": ["roguelike", "action"]},
+    {"name": "Baldur's Gate 3", "affinity_weight": 0.9, "tags": ["rpg", "story"]},
+    {"name": "Stardew Valley", "affinity_weight": 0.8, "tags": ["farming", "cozy"]}
+  ],
+  "movies": [
+    {"name": "Everything Everywhere All at Once", "affinity_weight": 0.9, "genres": ["sci-fi", "comedy"]},
+    {"name": "The Matrix", "affinity_weight": 0.8, "genres": ["sci-fi", "action"]}
+  ],
+  "artists": [
+    {"name": "Radiohead", "affinity_weight": 1.0, "tags": ["alternative", "rock"]},
+    {"name": "Pink Floyd", "affinity_weight": 0.8, "tags": ["progressive", "rock"]},
+    {"name": "King Gizzard & the Lizard Wizard", "affinity_weight": 0.7, "tags": ["psychedelic", "prog"]}
+  ],
+  "songs": [
+    {"name": "Paranoid Android", "artists": ["Radiohead"], "affinity_weight": 1.0},
+    {"name": "Time", "artists": ["Pink Floyd"], "affinity_weight": 0.9}
+  ],
+  "hobbies": [
+    {"name": "photography", "affinity_weight": 0.9, "skill_level": "intermediate"},
+    {"name": "hiking", "affinity_weight": 0.8, "skill_level": "beginner"},
+    {"name": "gaming", "affinity_weight": 1.0, "skill_level": "advanced"}
+  ],
+  "interests": [
+    {"name": "philosophy", "affinity_weight": 0.7},
+    {"name": "indie games", "affinity_weight": 0.9},
+    {"name": "photography", "affinity_weight": 0.8}
+  ],
+  "personality": {
+    "openness": 8,
+    "conscientiousness": 7,
+    "extraversion": 5,
+    "agreeableness": 8,
+    "neuroticism": 3,
+    "attachment_style": "secure",
+    "conflict_style": "talk_it_out"
+  },
+  "social_energy": {
+    "time_with_people_feels_good": 7,
+    "alone_time_needed": 4,
+    "meet_frequency": 6
+  },
+  "easy_situations": [
+    {"situation": "gaming_together", "rating": 10},
+    {"situation": "quiet_dinners", "rating": 9},
+    {"situation": "deep_talks", "rating": 9},
+    {"situation": "outdoor_walks", "rating": 8},
+    {"situation": "cooking_together", "rating": 8},
+    {"situation": "planned_dates", "rating": 7}
+  ],
+  "hard_situations": [
+    {"situation": "loud_crowds", "rating": 6},
+    {"situation": "surprise_plans", "rating": 5},
+    {"situation": "being_ignored", "rating": 4}
+  ],
+  "what_helps": [
+    {"action": "give_me_space", "rating": 8},
+    {"action": "check_in_gently", "rating": 9},
+    {"action": "plan_ahead", "rating": 7}
+  ]
+}

@@ -14,6 +14,7 @@ Daily interactions update mood, liking, comfort, and unresolved conflicts.
 
 from __future__ import annotations
 
+import hashlib
 import random
 from dataclasses import dataclass, field
 from enum import Enum
@@ -29,6 +30,11 @@ from frequency.simulation.mood import (
     MoodParams,
     wants_to_continue,
 )
+
+
+def deterministic_hash(s: str) -> int:
+    """Deterministic hash for string (not affected by PYTHONHASHSEED)."""
+    return int(hashlib.md5(s.encode()).hexdigest(), 16)
 
 
 class DayType(Enum):
@@ -51,9 +57,11 @@ class DayEvent:
     day_type: DayType
     description: str
     # Effects
-    situation: str | None = None  # easy/hard situation triggered
-    is_easy: bool | None = None
-    partner_response: str | None = None
+    situation: str | None = None  # situation triggered
+    is_easy_a: bool | None = None  # easy for person A?
+    is_easy_b: bool | None = None  # easy for person B?
+    partner_response_a: str | None = None  # Response person A receives
+    partner_response_b: str | None = None  # Response person B receives
     # Outcome
     interaction_quality: float = 0.0
     mood_push_a: float = 0.0
@@ -100,37 +108,50 @@ DAY_TYPE_WEIGHTS = {
 }
 
 # Situation mappings for day types
+# Each entry: (situation_key, is_easy_by_default)
+# The actual is_easy for each person is determined by their own profile
 DAY_TYPE_SITUATIONS = {
     DayType.DATE: [
-        ("planned_dates", True),
-        ("deep_talks", True),
-        ("quiet_dinners", True),
-        ("outdoor_walks", True),
-        ("gaming_together", True),
+        "planned_dates",
+        "deep_talks",
+        "quiet_dinners",
+        "outdoor_walks",
+        "gaming_together",
+        "cooking_together",
     ],
     DayType.WEEKEND: [
-        ("outdoor_walks", True),
-        ("gaming_together", True),
-        ("cooking_together", True),
-        ("watching_movies", True),
+        "outdoor_walks",
+        "gaming_together",
+        "cooking_together",
+        "watching_movies",
+        "loud_crowds",       # Parties, bars - hard for some, easy for others
+        "surprise_plans",    # Spontaneous activities
+        "meeting_new_people", # Social events
+        "unexpected_visitors", # Drop-ins
     ],
     DayType.BIRTHDAY: [
-        ("planned_dates", True),
-        ("deep_talks", True),
+        "planned_dates",
+        "deep_talks",
+        "loud_crowds",       # Birthday parties
+        "meeting_new_people", # Guests
     ],
     DayType.BUSY_WORK: [
-        ("sudden_schedule_changes", False),
-        ("long_phone_calls", False),
-        ("being_ignored", False),
+        "sudden_schedule_changes",
+        "long_phone_calls",
+        "being_ignored",
+        "being_criticized",  # Work feedback
     ],
     DayType.DISAGREEMENT: [
-        ("conflict_confrontation", False),
-        ("being_criticized", False),
+        "conflict_confrontation",
+        "being_criticized",
+        "surprise_plans",    # Last-minute changes during conflict
     ],
     DayType.STRESSFUL: [
-        ("sudden_schedule_changes", False),
-        ("being_criticized", False),
-        ("meeting_new_people", False),
+        "sudden_schedule_changes",
+        "being_criticized",
+        "meeting_new_people",
+        "loud_crowds",       # Overwhelming environments
+        "unexpected_visitors", # Additional stress
     ],
 }
 
@@ -168,9 +189,9 @@ def generate_calendar(
         # Weekend every 7 days
         is_weekend = day % 7 in (0, 6)  # Days 6,7,13,14,...
 
-        # Birthday (random day for each person)
-        birthday_a = (person_a.user_id.__hash__() % 90) + 1
-        birthday_b = (person_b.user_id.__hash__() % 90) + 1
+        # Birthday (deterministic day for each person)
+        birthday_a = (deterministic_hash(person_a.user_id) % 90) + 1
+        birthday_b = (deterministic_hash(person_b.user_id) % 90) + 1
         is_birthday = day in (birthday_a, birthday_b)
 
         # Determine day type
@@ -201,24 +222,45 @@ def generate_calendar(
 
         # Get situation for this day type
         situation = None
-        is_easy = None
         if day_type in DAY_TYPE_SITUATIONS:
-            situation, is_easy = random.choice(DAY_TYPE_SITUATIONS[day_type])
+            situation = random.choice(DAY_TYPE_SITUATIONS[day_type])
 
-        # Partner response (if hard situation)
-        partner_response = None
-        if situation and not is_easy:
-            # Each person responds with their top what-helps for the other
-            if person_a.what_helps:
-                partner_response = max(person_a.what_helps, key=person_a.what_helps.get)
+        # Determine if situation is easy/hard for EACH person based on their profile
+        is_easy_a = False
+        is_easy_b = False
+        if situation:
+            # A person finds it easy if they have it in easy_situations with rating >= 6
+            # Hard if they have it in hard_situations with rating >= 6
+            # Default: neutral (not explicitly easy or hard)
+            easy_rating_a = person_a.easy_situations.get(situation, 0)
+            hard_rating_a = person_a.hard_situations.get(situation, 0)
+            easy_rating_b = person_b.easy_situations.get(situation, 0)
+            hard_rating_b = person_b.hard_situations.get(situation, 0)
+
+            # Easy if explicitly rated easy (>=6) and not rated hard
+            is_easy_a = easy_rating_a >= 6 and hard_rating_a < 6
+            is_easy_b = easy_rating_b >= 6 and hard_rating_b < 6
+
+        # Partner responses (if hard situation for that person) - separate for each person
+        partner_response_a = None  # Response person A receives from person B
+        partner_response_b = None  # Response person B receives from person A
+        if situation:
+            # Person B responds to person A's hard situation using person B's what-helps
+            if not is_easy_a and person_b.what_helps:
+                partner_response_a = max(person_b.what_helps, key=person_b.what_helps.get)
+            # Person A responds to person B's hard situation using person A's what-helps
+            if not is_easy_b and person_a.what_helps:
+                partner_response_b = max(person_a.what_helps, key=person_a.what_helps.get)
 
         days.append(DayEvent(
             day=day,
             day_type=day_type,
             description=day_type.value.replace("_", " ").title(),
             situation=situation,
-            is_easy=is_easy,
-            partner_response=partner_response,
+            is_easy_a=is_easy_a,
+            is_easy_b=is_easy_b,
+            partner_response_a=partner_response_a,
+            partner_response_b=partner_response_b,
         ))
 
     return days
@@ -231,6 +273,7 @@ def simulate_relationship(
     profile_b: UserProfile,
     calendar: list[DayEvent] | None = None,
     seed: int = 42,
+    config: SimulationConfig | None = None,
 ) -> RelationshipResult:
     """
     Simulate 90-day relationship.
@@ -315,51 +358,67 @@ def simulate_relationship(
     hard_moments: dict[str, int] = {}
 
     for day_event in calendar:
-        # Base quality from day type + taste similarity
-        base_quality = DAY_TYPE_QUALITY[day_event.day_type]
-        quality_boost = taste_similarity * 0.1  # Shared interests help
-        interaction_quality = base_quality + quality_boost
+        # Interaction quality depends on person's actual experience (easy/hard situations)
+        # Base day type quality is just a modifier; actual quality comes from situations
+        base_day_quality = DAY_TYPE_QUALITY[day_event.day_type]
 
         # Situation effects
         mood_push_a = 0.0
         mood_push_b = 0.0
-        was_hard = False
-        partner_helped = False
+        was_hard_a = False
+        was_hard_b = False
+        partner_helped_a = False
+        partner_helped_b = False
 
-        if day_event.situation and day_event.is_easy is not None:
-            if day_event.is_easy:
-                # Easy situation
-                mood_push_a += compute_event_push(sim_a, day_event.situation, is_easy=True)
-                mood_push_b += compute_event_push(sim_b, day_event.situation, is_easy=True)
+        # Compute interaction quality for each person based on their experience
+        interaction_quality_a = base_day_quality
+        interaction_quality_b = base_day_quality
+
+        if day_event.situation and day_event.is_easy_a is not None and day_event.is_easy_b is not None:
+            # Person A's experience
+            if day_event.is_easy_a:
+                mood_push_a += compute_event_push(sim_a, day_event.situation, is_easy=True, config=config)
                 positive_factors[day_event.situation] = positive_factors.get(day_event.situation, 0) + 1
+                interaction_quality_a += 0.1  # Easy situation boost
             else:
-                # Hard situation
-                was_hard = True
-                partner_helped = day_event.partner_response is not None
+                was_hard_a = True
+                partner_helped_a = day_event.partner_response_a is not None
                 mood_push_a += compute_event_push(
-                    sim_a, day_event.situation, is_easy=False, partner_response=day_event.partner_response
-                )
-                mood_push_b += compute_event_push(
-                    sim_b, day_event.situation, is_easy=False, partner_response=day_event.partner_response
+                    sim_a, day_event.situation, is_easy=False, partner_response=day_event.partner_response_a, config=config
                 )
                 negative_factors[day_event.situation] = negative_factors.get(day_event.situation, 0) + 1
                 hard_moments[day_event.situation] = hard_moments.get(day_event.situation, 0) + 1
-
-                # Track conflict
-                if not partner_helped:
+                interaction_quality_a -= 0.15  # Hard situation penalty
+                if not partner_helped_a:
                     sim_a.unresolved_conflicts += 1
+
+            # Person B's experience
+            if day_event.is_easy_b:
+                mood_push_b += compute_event_push(sim_b, day_event.situation, is_easy=True, config=config)
+                positive_factors[day_event.situation] = positive_factors.get(day_event.situation, 0) + 1
+                interaction_quality_b += 0.1
+            else:
+                was_hard_b = True
+                partner_helped_b = day_event.partner_response_b is not None
+                mood_push_b += compute_event_push(
+                    sim_b, day_event.situation, is_easy=False, partner_response=day_event.partner_response_b, config=config
+                )
+                negative_factors[day_event.situation] = negative_factors.get(day_event.situation, 0) + 1
+                hard_moments[day_event.situation] = hard_moments.get(day_event.situation, 0) + 1
+                interaction_quality_b -= 0.15
+                if not partner_helped_b:
                     sim_b.unresolved_conflicts += 1
 
         # Update moods
         sim_a.mood = mood_step(sim_a.mood, params_a, event_push=mood_push_a)
         sim_b.mood = mood_step(sim_b.mood, params_b, event_push=mood_push_b)
 
-        # Update relationship state
-        update_relationship_state(sim_a, interaction_quality, was_hard, partner_helped)
-        update_relationship_state(sim_b, interaction_quality, was_hard, partner_helped)
+        # Update relationship state (separate for each person)
+        update_relationship_state(sim_a, interaction_quality_a, was_hard_a, partner_helped_a)
+        update_relationship_state(sim_b, interaction_quality_b, was_hard_b, partner_helped_b)
 
-        # Record in day event
-        day_event.interaction_quality = interaction_quality
+        # Record in day event (use average for display)
+        day_event.interaction_quality = (interaction_quality_a + interaction_quality_b) / 2
         day_event.mood_push_a = mood_push_a
         day_event.mood_push_b = mood_push_b
 

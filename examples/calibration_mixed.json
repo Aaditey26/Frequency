@@ -1,0 +1,66 @@
+{
+  "user_id": "jordan_mixed",
+  "display_name": "Jordan",
+  "source": "manual",
+  "games": [
+    {"name": "Overwatch 2", "affinity_weight": 0.9, "tags": ["competitive", "shooter"]},
+    {"name": "Minecraft", "affinity_weight": 0.7, "tags": ["creative", "survival"]},
+    {"name": "Mario Kart 8", "affinity_weight": 0.8, "tags": ["racing", "party"]}
+  ],
+  "movies": [
+    {"name": "Guardians of the Galaxy", "affinity_weight": 0.8, "genres": ["sci-fi", "comedy"]},
+    {"name": "The Grand Budapest Hotel", "affinity_weight": 0.7, "genres": ["comedy", "drama"]}
+  ],
+  "artists": [
+    {"name": "Tame Impala", "affinity_weight": 0.9, "tags": ["psychedelic", "pop"]},
+    {"name": "Arctic Monkeys", "affinity_weight": 0.8, "tags": ["rock", "indie"]},
+    {"name": "Daft Punk", "affinity_weight": 0.7, "tags": ["electronic", "house"]}
+  ],
+  "songs": [
+    {"name": "The Less I Know The Better", "artists": ["Tame Impala"], "affinity_weight": 0.9},
+    {"name": "505", "artists": ["Arctic Monkeys"], "affinity_weight": 0.8}
+  ],
+  "hobbies": [
+    {"name": "cooking", "affinity_weight": 0.8, "skill_level": "intermediate"},
+    {"name": "video_games", "affinity_weight": 0.9, "skill_level": "advanced"},
+    {"name": "board_games", "affinity_weight": 0.6, "skill_level": "beginner"}
+  ],
+  "interests": [
+    {"name": "sci-fi", "affinity_weight": 0.8},
+    {"name": "cooking", "affinity_weight": 0.7},
+    {"name": "retro gaming", "affinity_weight": 0.6}
+  ],
+  "personality": {
+    "openness": 7,
+    "conscientiousness": 5,
+    "extraversion": 6,
+    "agreeableness": 6,
+    "neuroticism": 5,
+    "attachment_style": "anxious",
+    "conflict_style": "talk_it_out"
+  },
+  "social_energy": {
+    "time_with_people_feels_good": 6,
+    "alone_time_needed": 5,
+    "meet_frequency": 5
+  },
+  "easy_situations": [
+    {"situation": "cooking_together", "rating": 9},
+    {"situation": "watching_movies", "rating": 8},
+    {"situation": "gaming_together", "rating": 8},
+    {"situation": "planned_dates", "rating": 6},
+    {"situation": "listening_to_music", "rating": 7}
+  ],
+  "hard_situations": [
+    {"situation": "being_ignored", "rating": 8},
+    {"situation": "surprise_plans", "rating": 7},
+    {"situation": "meeting_new_people", "rating": 6},
+    {"situation": "sudden_schedule_changes", "rating": 5}
+  ],
+  "what_helps": [
+    {"action": "use_humor", "rating": 8},
+    {"action": "distract_me", "rating": 7},
+    {"action": "reassure_me", "rating": 9},
+    {"action": "check_in_gently", "rating": 6}
+  ]
+}
