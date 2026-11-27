@@ -38,6 +38,120 @@ from frequency import (
     HobbyItem,
     InterestItem,
 )
+from frequency.emotional.models import (
+    DEFAULT_EASY_SITUATIONS,
+    DEFAULT_HARD_SITUATIONS,
+    DEFAULT_WHAT_HELPS,
+    EASY_SITUATION_LABELS,
+    HARD_SITUATION_LABELS,
+    WHAT_HELPS_LABELS,
+)
+
+
+# Key normalization: map user-friendly input to standard simulation keys
+EASY_KEY_MAP = {label.lower().replace(" ", "_"): key for key, label in EASY_SITUATION_LABELS.items()}
+EASY_KEY_MAP.update({key: key for key in DEFAULT_EASY_SITUATIONS})
+# Add common user variations
+EASY_KEY_MAP.update({
+    "quiet_dinners": "quiet_dinners",
+    "quiet dinners": "quiet_dinners",
+    "deep_talks": "deep_talks",
+    "deep talks": "deep_talks",
+    "outdoor_walks": "outdoor_walks",
+    "outdoor walks": "outdoor_walks",
+    "gaming_together": "gaming_together",
+    "gaming together": "gaming_together",
+    "co-gaming": "gaming_together",
+    "cooking_together": "cooking_together",
+    "cooking together": "cooking_together",
+    "watching_movies": "watching_movies",
+    "watching movies": "watching_movies",
+    "listening_to_music": "listening_to_music",
+    "listening to music": "listening_to_music",
+    "reading_together": "reading_together",
+    "reading together": "reading_together",
+    "morning_coffee": "morning_coffee",
+    "morning coffee": "morning_coffee",
+    "planned_dates": "planned_dates",
+    "planned dates": "planned_dates",
+    "board games": "gaming_together",
+    "board_games": "gaming_together",
+    "creative projects together": "gaming_together",  # closest match
+})
+
+HARD_KEY_MAP = {label.lower().replace(" ", "_"): key for key, label in HARD_SITUATION_LABELS.items()}
+HARD_KEY_MAP.update({key: key for key in DEFAULT_HARD_SITUATIONS})
+HARD_KEY_MAP.update({
+    "loud_crowds": "loud_crowds",
+    "loud crowds": "loud_crowds",
+    "long_phone_calls": "long_phone_calls",
+    "long phone calls": "long_phone_calls",
+    "surprise_plans": "surprise_plans",
+    "surprise plans": "surprise_plans",
+    "meeting_new_people": "meeting_new_people",
+    "meeting new people": "meeting_new_people",
+    "being_criticized": "being_criticized",
+    "being criticized": "being_criticized",
+    "sudden_schedule_changes": "sudden_schedule_changes",
+    "sudden schedule changes": "sudden_schedule_changes",
+    "last-minute cancellations": "sudden_schedule_changes",
+    "last minute cancellations": "sudden_schedule_changes",
+    "unexpected_visitors": "unexpected_visitors",
+    "unexpected visitors": "unexpected_visitors",
+    "public_speaking": "public_speaking",
+    "public speaking": "public_speaking",
+    "conflict_confrontation": "conflict_confrontation",
+    "conflict confrontation": "conflict_confrontation",
+    "being_ignored": "being_ignored",
+    "being ignored": "being_ignored",
+    "feeling rushed": "sudden_schedule_changes",  # closest match
+})
+
+HELPS_KEY_MAP = {label.lower().replace(" ", "_"): key for key, label in WHAT_HELPS_LABELS.items()}
+HELPS_KEY_MAP.update({key: key for key in DEFAULT_WHAT_HELPS})
+HELPS_KEY_MAP.update({
+    "give_me_space": "give_me_space",
+    "give me space": "give_me_space",
+    "check_in_gently": "check_in_gently",
+    "check in gently": "check_in_gently",
+    "plan_ahead": "plan_ahead",
+    "plan ahead": "plan_ahead",
+    "reassure_me": "reassure_me",
+    "reassure me": "reassure_me",
+    "use_humor": "use_humor",
+    "use humor": "use_humor",
+    "listen_without_fixing": "listen_without_fixing",
+    "listen without fixing": "listen_without_fixing",
+    "physical_affection": "physical_affection",
+    "physical affection": "physical_affection",
+    "verbal_affirmation": "verbal_affirmation",
+    "verbal affirmation": "verbal_affirmation",
+    "validate my feelings": "verbal_affirmation",
+    "validate feelings": "verbal_affirmation",
+    "distract_me": "distract_me",
+    "distract me": "distract_me",
+    "stay_present": "stay_present",
+    "stay present": "stay_present",
+    "help me organize": "plan_ahead",
+})
+
+
+def normalize_easy_key(user_key: str) -> str:
+    """Normalize user-entered easy situation key to standard simulation key."""
+    key = user_key.lower().strip().replace(" ", "_").replace("-", "_")
+    return EASY_KEY_MAP.get(key, key)
+
+
+def normalize_hard_key(user_key: str) -> str:
+    """Normalize user-entered hard situation key to standard simulation key."""
+    key = user_key.lower().strip().replace(" ", "_").replace("-", "_")
+    return HARD_KEY_MAP.get(key, key)
+
+
+def normalize_helps_key(user_key: str) -> str:
+    """Normalize user-entered what-helps key to standard simulation key."""
+    key = user_key.lower().strip().replace(" ", "_").replace("-", "_")
+    return HELPS_KEY_MAP.get(key, key)
 
 
 # Cache directory
@@ -251,15 +365,18 @@ def merge_emotional_profile(base: EmotionalProfile, updates: dict) -> EmotionalP
     if "easy_situations" in updates:
         base.easy_situations = []
         for item in updates["easy_situations"]:
-            base.add_easy(item["situation"], item["rating"])
+            normalized_key = normalize_easy_key(item["situation"])
+            base.add_easy(normalized_key, item["rating"])
     if "hard_situations" in updates:
         base.hard_situations = []
         for item in updates["hard_situations"]:
-            base.add_hard(item["situation"], item["rating"])
+            normalized_key = normalize_hard_key(item["situation"])
+            base.add_hard(normalized_key, item["rating"])
     if "what_helps" in updates:
         base.what_helps = []
         for item in updates["what_helps"]:
-            base.add_helps(item["action"], item["rating"])
+            normalized_key = normalize_helps_key(item["action"])
+            base.add_helps(normalized_key, item["rating"])
     return base
 
 

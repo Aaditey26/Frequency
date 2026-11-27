@@ -240,12 +240,13 @@ def compute_factor_effect_sizes(runs: list[RelationshipResult]) -> tuple[
     # Split by type and sort by absolute effect size
     positive = [(f, e, c) for f, e, c in factor_effects if factor_type[f] == 'positive']
     negative = [(f, e, c) for f, e, c in factor_effects if factor_type[f] == 'negative']
-    hard = [(f, e, c) for f, e, c in factor_effects if factor_type[f] == 'hard']
+    # Hard moments: only include those with NEGATIVE effect size (things that actually hurt)
+    hard = [(f, e, c) for f, e, c in factor_effects if factor_type[f] == 'hard' and e < 0]
 
     # Sort by effect size (positive: high positive effect first; negative: high negative effect first)
     positive.sort(key=lambda x: -x[1])  # Most positive effect first
     negative.sort(key=lambda x: x[1])   # Most negative effect first (most negative = biggest hurt)
-    hard.sort(key=lambda x: -abs(x[1]))  # By absolute effect
+    hard.sort(key=lambda x: x[1])       # Most negative effect first (biggest hurt)
 
     return positive[:3], negative[:3], hard[:3]
 

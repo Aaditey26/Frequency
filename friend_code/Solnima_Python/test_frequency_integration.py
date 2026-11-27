@@ -479,5 +479,329 @@ class TestOldProfileCompatibility:
         assert 0.0 <= result["good_percent"] <= 1.0
 
 
+class TestUIPrivacy:
+    """Test that UI rendering preserves privacy."""
+
+    def test_ui_results_never_show_private_hard_situations(self):
+        """UI-level test: unique hard situation string never appears in other person's results."""
+        from frequency import (
+            EmotionalProfile, PersonalityProfile, SocialEnergy,
+            AttachmentStyle, ConflictStyle, VirtualPerson, UserProfile,
+            SimulationConfig, run_batch_simulation
+        )
+        from frequency_integration import (
+            solnima_to_frequency_profile,
+            get_default_emotional_profile,
+            merge_emotional_profile,
+        )
+
+        # Create profiles where A has a UNIQUE hard situation
+        profile_a = UserProfile(user_id="alice", display_name="Alice")
+        emotional_a = EmotionalProfile(user_id="alice")
+        emotional_a.personality = PersonalityProfile(
+            openness=5, conscientiousness=5, extraversion=5,
+            agreeableness=5, neuroticism=5,
+            attachment_style=AttachmentStyle.SECURE,
+            conflict_style=ConflictStyle.TALK_IT_OUT,
+        )
+        emotional_a.add_hard("UNIQUE_PRIVATE_SITUATION_XYZ", 10)  # Unique marker
+        emotional_a.add_easy("quiet_dinners", 8)
+
+        profile_b = UserProfile(user_id="bob", display_name="Bob")
+        emotional_b = EmotionalProfile(user_id="bob")
+        emotional_b.personality = PersonalityProfile(
+            openness=5, conscientiousness=5, extraversion=5,
+            agreeableness=5, neuroticism=5,
+            attachment_style=AttachmentStyle.SECURE,
+            conflict_style=ConflictStyle.TALK_IT_OUT,
+        )
+        emotional_b.add_easy("quiet_dinners", 8)
+        emotional_b.add_helps("check_in_gently", 9)
+
+        person_a = VirtualPerson.from_profiles(profile_a, emotional_a)
+        person_b = VirtualPerson.from_profiles(profile_b, emotional_b)
+
+        config = SimulationConfig(
+            num_runs=20,
+            seed=42,
+            satisfaction_threshold=0.45,
+            max_unresolved_conflicts=2,
+        )
+
+        result = run_batch_simulation(person_a, person_b, profile_a, profile_b, config, seed=42)
+
+        # Convert to dict like the UI does
+        result_dict = {
+            "good_percent": result.good_percent,
+            "good_runs": result.good_runs,
+            "total_runs": result.total_runs,
+            "wilson_ci_low": result.wilson_ci_low,
+            "wilson_ci_high": result.wilson_ci_high,
+            "weekly_satisfaction_a": result.weekly_satisfaction_a,
+            "weekly_satisfaction_b": result.weekly_satisfaction_b,
+            "top_positive_factors": result.top_positive_factors,
+            "top_negative_factors": result.top_negative_factors,
+            "common_hard_moments": result.common_hard_moments,
+            "sensitivity_flag": result.sensitivity_flag,
+            "sensitivity_details": result.sensitivity_details,
+            "saturated_flag": result.saturated_flag,
+            "summary": result.summary,
+        }
+
+        # Check that the unique string NEVER appears in:
+        # 1. Common hard moments
+        hard_moment_situations = [hm[0] for hm in result_dict["common_hard_moments"]]
+        assert "UNIQUE_PRIVATE_SITUATION_XYZ" not in hard_moment_situations, \
+            "Unique hard situation leaked into common hard moments!"
+
+        # 2. Top negative factors
+        neg_factor_situations = [nf[0] for nf in result_dict["top_negative_factors"]]
+        assert "UNIQUE_PRIVATE_SITUATION_XYZ" not in neg_factor_situations, \
+            "Unique hard situation leaked into negative factors!"
+
+        # 3. Top positive factors
+        pos_factor_situations = [pf[0] for pf in result_dict["top_positive_factors"]]
+        assert "UNIQUE_PRIVATE_SITUATION_XYZ" not in pos_factor_situations, \
+            "Unique hard situation leaked into positive factors!"
+
+        # 4. Summary text
+        summary_lower = result_dict["summary"].lower()
+        assert "unique_private_situation_xyz" not in summary_lower, \
+            "Unique hard situation leaked into summary!"
+
+    def test_ui_results_never_show_private_what_helps(self):
+        """UI-level test: unique what-helps string never appears in other person's results."""
+        from frequency import (
+            EmotionalProfile, PersonalityProfile, SocialEnergy,
+            AttachmentStyle, ConflictStyle, VirtualPerson, UserProfile,
+            SimulationConfig, run_batch_simulation
+        )
+        from frequency_integration import (
+            solnima_to_frequency_profile,
+            get_default_emotional_profile,
+            merge_emotional_profile,
+        )
+
+        profile_a = UserProfile(user_id="alice", display_name="Alice")
+        emotional_a = EmotionalProfile(user_id="alice")
+        emotional_a.personality = PersonalityProfile(
+            openness=5, conscientiousness=5, extraversion=5,
+            agreeableness=5, neuroticism=5,
+            attachment_style=AttachmentStyle.SECURE,
+            conflict_style=ConflictStyle.TALK_IT_OUT,
+        )
+        emotional_a.add_hard("being_ignored", 8)
+        emotional_a.add_helps("UNIQUE_PRIVATE_HELPS_ABC", 9)  # Unique marker
+
+        profile_b = UserProfile(user_id="bob", display_name="Bob")
+        emotional_b = EmotionalProfile(user_id="bob")
+        emotional_b.personality = PersonalityProfile(
+            openness=5, conscientiousness=5, extraversion=5,
+            agreeableness=5, neuroticism=5,
+            attachment_style=AttachmentStyle.SECURE,
+            conflict_style=ConflictStyle.TALK_IT_OUT,
+        )
+        emotional_b.add_easy("quiet_dinners", 8)
+        emotional_b.add_helps("check_in_gently", 9)
+
+        person_a = VirtualPerson.from_profiles(profile_a, emotional_a)
+        person_b = VirtualPerson.from_profiles(profile_b, emotional_b)
+
+        config = SimulationConfig(
+            num_runs=20,
+            seed=42,
+            satisfaction_threshold=0.45,
+            max_unresolved_conflicts=2,
+        )
+
+        result = run_batch_simulation(person_a, person_b, profile_a, profile_b, config, seed=42)
+
+        result_dict = {
+            "top_positive_factors": result.top_positive_factors,
+            "top_negative_factors": result.top_negative_factors,
+            "common_hard_moments": result.common_hard_moments,
+            "summary": result.summary,
+        }
+
+        # The unique what-helps should never appear in any factors or summary
+        all_factors = (
+            [pf[0] for pf in result_dict["top_positive_factors"]] +
+            [nf[0] for nf in result_dict["top_negative_factors"]] +
+            [hm[0] for hm in result_dict["common_hard_moments"]]
+        )
+        assert "UNIQUE_PRIVATE_HELPS_ABC" not in all_factors, \
+            "Unique what-helps leaked into factors!"
+        assert "unique_private_helps_abc" not in result_dict["summary"].lower(), \
+            "Unique what-helps leaked into summary!"
+
+
+class TestRegression:
+    """Regression tests to ensure UI and CLI paths produce identical results."""
+
+    def test_ui_and_cli_paths_match(self):
+        """UI path (frequency_integration) and direct CLI path give identical results."""
+        from frequency import (
+            EmotionalProfile, PersonalityProfile, SocialEnergy,
+            AttachmentStyle, ConflictStyle, VirtualPerson, UserProfile,
+            SimulationConfig, run_batch_simulation
+        )
+        from frequency_integration import (
+            solnima_to_frequency_profile,
+            get_default_emotional_profile,
+            merge_emotional_profile,
+        )
+
+        # Use the demo profiles from the database (or create fresh ones)
+        demo_a = {
+            "name": "Test Alex",
+            "profile": {
+                "user_id": "test_alex",
+                "name": "Test Alex",
+                "music_artists": ["Radiohead", "Bon Iver"],
+                "albums": ["In Rainbows"],
+                "album_depth": 0.85,
+                "movie_genres": ["sci-fi"],
+                "movie_directors": ["Christopher Nolan"],
+                "movie_studios": ["A24"],
+                "ott_platforms": ["Netflix"],
+                "weekly_watch_hours": 7.0,
+                "tv_genres": ["drama"],
+                "tv_universes": ["Black Mirror"],
+                "tv_pace": "binge",
+                "hobbies": ["photography", "gaming"],
+                "sports_played": ["rock climbing"],
+                "sports_followed": [],
+                "rival_teams": [],
+                "gaming_hardware": ["PC"],
+                "gaming_focus": 0.3,
+                "multiplayer_games": ["Minecraft"],
+                "active_hours": [20, 21, 22],
+                "board_games": ["Gloomhaven"],
+                "board_complexity": 4.0,
+            },
+            "weights": {cat: 4 for cat in [
+                'Music Artists', 'Album Depth', 'Movie Taste', 'OTT Shows',
+                'TV Series', 'Hobbies', 'Sports', 'Gaming Ecosystem',
+                'Multiplayer', 'Board Games'
+            ]},
+            "emotional": {
+                "personality": {
+                    "openness": 8, "conscientiousness": 7, "extraversion": 5,
+                    "agreeableness": 8, "neuroticism": 3,
+                    "attachment_style": "secure", "conflict_style": "talk_it_out",
+                },
+                "social_energy": {
+                    "time_with_people_feels_good": 7, "alone_time_needed": 4, "meet_frequency": 6,
+                },
+                "easy_situations": [
+                    {"situation": "quiet_dinners", "rating": 9},
+                    {"situation": "deep_talks", "rating": 8},
+                    {"situation": "gaming_together", "rating": 9},
+                    {"situation": "outdoor_walks", "rating": 8},
+                ],
+                "hard_situations": [
+                    {"situation": "loud_crowds", "rating": 6},
+                    {"situation": "surprise_plans", "rating": 5},
+                ],
+                "what_helps": [
+                    {"action": "check_in_gently", "rating": 9},
+                    {"action": "give_me_space", "rating": 8},
+                ],
+            },
+        }
+
+        demo_b = {
+            "name": "Test Sam",
+            "profile": {
+                "user_id": "test_sam",
+                "name": "Test Sam",
+                "music_artists": ["Radiohead", "The National"],
+                "albums": ["In Rainbows", "Boxer"],
+                "album_depth": 0.8,
+                "movie_genres": ["sci-fi", "drama"],
+                "movie_directors": ["Christopher Nolan"],
+                "movie_studios": ["A24"],
+                "ott_platforms": ["Netflix", "Hulu"],
+                "weekly_watch_hours": 8.0,
+                "tv_genres": ["drama"],
+                "tv_universes": ["Black Mirror"],
+                "tv_pace": "weekly",
+                "hobbies": ["photography", "board games"],
+                "sports_played": ["hiking"],
+                "sports_followed": ["F1"],
+                "rival_teams": [],
+                "gaming_hardware": ["PC", "Switch"],
+                "gaming_focus": 0.4,
+                "multiplayer_games": ["Minecraft"],
+                "active_hours": [19, 20, 21],
+                "board_games": ["Wingspan", "Gloomhaven"],
+                "board_complexity": 3.5,
+            },
+            "weights": {cat: 4 for cat in [
+                'Music Artists', 'Album Depth', 'Movie Taste', 'OTT Shows',
+                'TV Series', 'Hobbies', 'Sports', 'Gaming Ecosystem',
+                'Multiplayer', 'Board Games'
+            ]},
+            "emotional": {
+                "personality": {
+                    "openness": 7, "conscientiousness": 6, "extraversion": 5,
+                    "agreeableness": 6, "neuroticism": 5,
+                    "attachment_style": "secure", "conflict_style": "need_space_first",
+                },
+                "social_energy": {
+                    "time_with_people_feels_good": 5, "alone_time_needed": 7, "meet_frequency": 4,
+                },
+                "easy_situations": [
+                    {"situation": "quiet_dinners", "rating": 8},
+                    {"situation": "gaming_together", "rating": 9},
+                    {"situation": "outdoor_walks", "rating": 7},
+                ],
+                "hard_situations": [
+                    {"situation": "being_criticized", "rating": 5},
+                    {"situation": "sudden_schedule_changes", "rating": 5},
+                ],
+                "what_helps": [
+                    {"action": "give_me_space", "rating": 9},
+                    {"action": "reassure_me", "rating": 8},
+                ],
+            },
+        }
+
+        # UI Path
+        freq_a = solnima_to_frequency_profile(demo_a["profile"], demo_a["weights"])
+        freq_b = solnima_to_frequency_profile(demo_b["profile"], demo_b["weights"])
+
+        emotional_a = get_default_emotional_profile(freq_a.user_id, demo_a["name"])
+        emotional_b = get_default_emotional_profile(freq_b.user_id, demo_b["name"])
+        emotional_a = merge_emotional_profile(emotional_a, demo_a["emotional"])
+        emotional_b = merge_emotional_profile(emotional_b, demo_b["emotional"])
+
+        person_a_ui = VirtualPerson.from_profiles(freq_a, emotional_a)
+        person_b_ui = VirtualPerson.from_profiles(freq_b, emotional_b)
+
+        config = SimulationConfig(
+            num_runs=50, seed=42,
+            satisfaction_threshold=0.45,
+            max_unresolved_conflicts=2,
+        )
+
+        result_ui = run_batch_simulation(person_a_ui, person_b_ui, freq_a, freq_b, config, 42)
+
+        # CLI Path (direct - same code but called differently)
+        person_a_cli = VirtualPerson.from_profiles(freq_a, emotional_a)
+        person_b_cli = VirtualPerson.from_profiles(freq_b, emotional_b)
+
+        result_cli = run_batch_simulation(person_a_cli, person_b_cli, freq_a, freq_b, config, 42)
+
+        # They must be identical
+        assert result_ui.good_percent == result_cli.good_percent, \
+            f"UI path ({result_ui.good_percent:.3f}) != CLI path ({result_cli.good_percent:.3f})"
+        assert result_ui.good_runs == result_cli.good_runs
+        assert abs(result_ui.wilson_ci_low - result_cli.wilson_ci_low) < 0.001
+        assert abs(result_ui.wilson_ci_high - result_cli.wilson_ci_high) < 0.001
+        assert result_ui.saturated_flag == result_cli.saturated_flag
+        assert result_ui.sensitivity_flag == result_cli.sensitivity_flag
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

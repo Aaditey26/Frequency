@@ -343,6 +343,15 @@ def render_simulation_result(result, name_a, name_b):
     st.markdown('<div class="smallcaps">Frequency simulation · 90-day chemistry forecast</div>', unsafe_allow_html=True)
     st.title(f"Chemistry: {name_a} × {name_b}")
 
+    # One-line summary
+    st.markdown(
+        f'<div class="card" style="margin-bottom:1rem;"><div class="smallcaps">Summary</div>'
+        f'{good_pct:.1f}% good runs (95% CI: [{ci_low:.1f}%, {ci_high:.1f}%])'
+        f'{" ⚠ Saturated" if result.get("saturated_flag") else ""}'
+        f'{" ⚠ Sensitive" if result.get("sensitivity_flag") else ""}</div>',
+        unsafe_allow_html=True
+    )
+
     # Header card
     st.markdown('<div class="card">', unsafe_allow_html=True)
     col1, col2, col3 = st.columns(3)
