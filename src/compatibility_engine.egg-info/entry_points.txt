@@ -1,2 +1,0 @@
-[console_scripts]
-compatibility-engine = compatibility_engine.cli:app
