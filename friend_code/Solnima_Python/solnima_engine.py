@@ -554,6 +554,7 @@ class Database:
                 name TEXT NOT NULL COLLATE NOCASE UNIQUE,
                 profile_json TEXT NOT NULL,
                 weights_json TEXT NOT NULL,
+                emotional_json TEXT NOT NULL DEFAULT '{}',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             )
@@ -571,22 +572,23 @@ class Database:
         """)
         self.connection.commit()
 
-    def save_user(self, name, profile, weights, user_id=None):
+    def save_user(self, name, profile, weights, user_id=None, emotional=None):
         name = name.strip()
         if not name:
             raise ValueError("Profile name cannot be blank.")
+        emotional = emotional or {}
         now = datetime.now().isoformat(timespec="seconds")
         cur = self.connection.cursor()
         if user_id:
             cur.execute("""
-                UPDATE users SET name=?, profile_json=?, weights_json=?, updated_at=?
+                UPDATE users SET name=?, profile_json=?, weights_json=?, emotional_json=?, updated_at=?
                 WHERE id=?
-            """, (name, json.dumps(profile), json.dumps(weights), now, user_id))
+            """, (name, json.dumps(profile), json.dumps(weights), json.dumps(emotional), now, user_id))
         else:
             cur.execute("""
-                INSERT INTO users (name, profile_json, weights_json, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?)
-            """, (name, json.dumps(profile), json.dumps(weights), now, now))
+                INSERT INTO users (name, profile_json, weights_json, emotional_json, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (name, json.dumps(profile), json.dumps(weights), json.dumps(emotional), now, now))
         self.connection.commit()
         return user_id or cur.lastrowid
 
@@ -634,6 +636,7 @@ class Database:
             "id": row["id"], "name": row["name"],
             "profile": json.loads(row["profile_json"]),
             "weights": json.loads(row["weights_json"]),
+            "emotional": json.loads(row["emotional_json"]),
             "created_at": row["created_at"], "updated_at": row["updated_at"]
         }
 
