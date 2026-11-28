@@ -58,3 +58,4 @@ exports/
 # User profiles and data (never commit real user data)
 *_profiles.json
 *_profiles.csv
+frequency.db*
