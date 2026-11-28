@@ -104,12 +104,6 @@ async def signup(
             detail=str(e),
         )
 
-    # Create default preferences
-    from freq_app.services.preference import PreferenceService
-    from freq_app.schemas.preference import PreferenceCreate
-    pref_service = PreferenceService(session)
-    await pref_service.create_preferences(PreferenceCreate(user_id=user.id))
-
     await session.commit()
 
     return SignupResponse(

@@ -106,7 +106,7 @@ class AuthService:
         city: str,
         gender: str,
     ) -> User:
-        """Create a new user."""
+        """Create a new user with default preferences."""
         # Check if email exists
         existing = await self.get_user_by_email(email)
         if existing:
@@ -129,6 +129,20 @@ class AuthService:
         self.session.add(user)
         await self.session.flush()
         await self.session.refresh(user)
+
+        # Create default preferences
+        from freq_app.models.preference import Preference
+        default_prefs = Preference(
+            user_id=user.id,
+            min_age=18,
+            max_age=99,
+            genders_of_interest=["everyone"],
+            cities_of_interest=[],
+            max_distance_km=50,
+        )
+        self.session.add(default_prefs)
+        await self.session.flush()
+
         return user
 
     async def authenticate(self, email: str, password: str) -> Optional[User]:

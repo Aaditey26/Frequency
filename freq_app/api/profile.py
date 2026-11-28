@@ -54,7 +54,13 @@ async def create_profile(
     session: AsyncSession = Depends(get_session),
 ):
     """Create taste profile for current user."""
-    # Use current user's ID (ignore any user_id in request)
+    # Validate user_id if provided (ignore empty string)
+    if request.user_id and request.user_id != str(current_user.id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot create profile for another user",
+        )
+    # Use current user's ID
     from freq_app.schemas.profile import ProfileCreate as ProfileCreateSchema
     profile_create = ProfileCreateSchema(
         **request.model_dump(exclude={"user_id"}),
@@ -69,6 +75,11 @@ async def create_profile(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
         )
+
+    # Trigger pair score computation for this user with all other users
+    from freq_app.services.matching import MatchingService
+    matching_service = MatchingService(session)
+    await matching_service.recompute_all_scores_for_user(str(current_user.id))
 
     await session.commit()
 

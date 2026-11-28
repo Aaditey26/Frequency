@@ -59,7 +59,7 @@ class ProfileService:
 
         # Create profile
         profile = Profile(
-            user_id=profile_create.user_id,
+            user_id=UUID(profile_create.user_id),
             input_hash=input_hash,
         )
 

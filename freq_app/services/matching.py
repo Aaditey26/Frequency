@@ -165,8 +165,9 @@ class MatchingService:
 
         This is the heavy computation - in production would be a background job.
         """
-        from frequency.simulation import run_90_day_simulation
-        from frequency.freq_types import VirtualPerson, EmotionalProfile as FreqEmotionalProfile
+        from frequency.simulation import run_batch_simulation
+        from frequency.simulation.config import SimulationConfig
+        from frequency.emotional import VirtualPerson
 
         try:
             # Convert to Frequency format
@@ -190,20 +191,37 @@ class MatchingService:
                 **person_b_data
             )
 
-            # Run simulation
-            result = run_90_day_simulation(
-                person_a,
-                person_b,
-                runs=settings.SIMULATION_RUNS,
+            # Create profiles for batch simulation
+            from frequency.models import UserProfile
+            freq_profile_a = UserProfile(
+                user_id=str(pair_score.user_a_id),
+                name=profile_a.user.first_name if profile_a.user else "User A"
+            )
+            freq_profile_b = UserProfile(
+                user_id=str(pair_score.user_b_id),
+                name=profile_b.user.first_name if profile_b.user else "User B"
+            )
+
+            # Run batch simulation with config
+            config = SimulationConfig(
+                num_runs=settings.SIMULATION_RUNS,
                 seed=settings.SIMULATION_SEED,
             )
 
+            result = run_batch_simulation(
+                person_a,
+                person_b,
+                freq_profile_a,
+                freq_profile_b,
+                config,
+            )
+
             # Update pair score
-            pair_score.simulation_score = round(result.good_run_rate * 100, 1)
-            pair_score.simulation_ci_low = round(result.ci_lower * 100, 1)
-            pair_score.simulation_ci_high = round(result.ci_upper * 100, 1)
-            pair_score.simulation_runs = result.runs
-            pair_score.simulation_seed = result.seed
+            pair_score.simulation_score = round(result.good_percent * 100, 1)
+            pair_score.simulation_ci_low = round(result.wilson_ci_low * 100, 1)
+            pair_score.simulation_ci_high = round(result.wilson_ci_high * 100, 1)
+            pair_score.simulation_runs = result.total_runs
+            pair_score.simulation_seed = result.runs[0].seed if result.runs else config.seed
             pair_score.is_provisional = False
 
             await self.session.flush()
@@ -304,8 +322,13 @@ class MatchingService:
         if prefs:
             if "everyone" not in prefs.genders_of_interest:
                 query = query.where(User.gender.in_(prefs.genders_of_interest))
-            query = query.where(User.age >= prefs.min_age)
-            query = query.where(User.age <= prefs.max_age)
+            # Filter by age using date_of_birth (age is a property, not a column)
+            from datetime import date, timedelta
+            today = date.today()
+            max_dob = today.replace(year=today.year - prefs.min_age)
+            min_dob = today.replace(year=today.year - prefs.max_age - 1)
+            query = query.where(User.date_of_birth <= max_dob)
+            query = query.where(User.date_of_birth >= min_dob)
             if prefs.cities_of_interest:
                 query = query.where(User.city.in_(prefs.cities_of_interest))
 

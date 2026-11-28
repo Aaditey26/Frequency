@@ -50,11 +50,17 @@ async def create_emotional_profile(
     session: AsyncSession = Depends(get_session),
 ):
     """Create emotional profile for current user."""
-    # Use current user's ID (ignore any user_id in request)
+    # Validate user_id if provided (ignore empty string)
+    if request.user_id and request.user_id != str(current_user.id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot create emotional profile for another user",
+        )
+    # Use current user's ID
     from freq_app.schemas.emotional import EmotionalProfileCreate as EmotionalProfileCreateSchema
     profile_create = EmotionalProfileCreateSchema(
         **request.model_dump(exclude={"user_id"}),
-        user_id=current_user.id,
+        user_id=str(current_user.id),
     )
 
     service = EmotionalProfileService(session)
