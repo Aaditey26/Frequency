@@ -209,3 +209,20 @@ async def logout(
     # In a stateless JWT system, logout is client-side
     # Could implement token blacklist here if needed
     return {"message": "Logged out successfully"}
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Delete current user's account and all associated data."""
+    auth_service = AuthService(session)
+    deleted = await auth_service.delete_user(str(current_user.id))
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+    await session.commit()
+    return None

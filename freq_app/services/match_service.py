@@ -80,9 +80,13 @@ class MatchService:
                 )
             else:
                 # Fallback
+                from datetime import datetime, timezone
+                now = datetime.now(timezone.utc)
                 profile_resp = ProfileWithScore(
                     id="",
-                    user_id=other_id,
+                    user_id=str(other_id),
+                    created_at=now,
+                    updated_at=now,
                     taste_score=0,
                     is_provisional=True,
                 )

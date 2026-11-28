@@ -180,3 +180,59 @@ class AuthService:
     def hash_token(self, token: str) -> str:
         """Hash a token for storage."""
         return hashlib.sha256(token.encode()).hexdigest()
+
+    async def delete_user(self, user_id: str) -> bool:
+        """Delete a user and all associated data (cascade)."""
+        from uuid import UUID
+        from sqlalchemy import delete
+        from freq_app.models.match import Match
+        from freq_app.models.swipe import Swipe
+        from freq_app.models.block import Block
+        from freq_app.models.report import Report
+        from freq_app.models.pair_score import PairScore
+
+        user = await self.get_user_by_id(user_id)
+        if not user:
+            return False
+
+        uid = UUID(user_id)
+
+        # Explicitly delete matches where user is involved (both user_a and user_b)
+        await self.session.execute(
+            delete(Match).where(
+                (Match.user_a_id == uid) | (Match.user_b_id == uid)
+            )
+        )
+
+        # Explicitly delete swipes where user is involved
+        await self.session.execute(
+            delete(Swipe).where(
+                (Swipe.swiper_id == uid) | (Swipe.swiped_id == uid)
+            )
+        )
+
+        # Explicitly delete blocks where user is involved
+        await self.session.execute(
+            delete(Block).where(
+                (Block.blocker_id == uid) | (Block.blocked_id == uid)
+            )
+        )
+
+        # Explicitly delete reports where user is involved
+        await self.session.execute(
+            delete(Report).where(
+                (Report.reporter_id == uid) | (Report.reported_id == uid)
+            )
+        )
+
+        # Explicitly delete pair scores where user is involved
+        await self.session.execute(
+            delete(PairScore).where(
+                (PairScore.user_a_id == uid) | (PairScore.user_b_id == uid)
+            )
+        )
+
+        # Now delete the user (cascade will handle profile, emotional_profile, preferences)
+        await self.session.delete(user)
+        await self.session.flush()
+        return True

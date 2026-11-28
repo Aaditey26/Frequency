@@ -455,3 +455,138 @@ class TestSimulationWorkerBenchmark:
             "projected_shortlist_minutes": avg_time * shortlist_pairs_200 / 60,
             "projected_all_pairs_minutes": avg_time * total_pairs_200 / 60,
         }
+
+
+class TestWorkerCoverage:
+    """Test that worker processes pairs for all users."""
+
+    async def test_seed_all_users_have_min_k_pairs(
+        self, test_session: AsyncSession
+    ):
+        """Test that after seeding N users, every user has at least min(K, N-1) scored pairs."""
+        from uuid import uuid4
+        from datetime import date
+        from sqlalchemy import select, func
+
+        profile_service = ProfileService(test_session)
+        emotional_service = EmotionalProfileService(test_session)
+        matching_service = MatchingService(test_session)
+        matching_service.profile_service = profile_service
+        matching_service.emotional_service = emotional_service
+
+        N = 20  # Number of test users
+        K = 5   # Shortlist K for test
+
+        # Create N users with profiles
+        users = []
+        for i in range(N):
+            user = User(
+                id=uuid4(),
+                email=f"cov{i}@test.com",
+                password_hash="hash",
+                first_name=f"Cov{i}",
+                date_of_birth=date(1990, 1, 1),
+                city="NYC",
+                gender="woman" if i % 2 == 0 else "man",
+                is_active=True,
+                is_verified=True,
+            )
+            test_session.add(user)
+            users.append(user)
+
+        await test_session.flush()
+
+        # Create profiles and emotional profiles for all
+        for i, user in enumerate(users):
+            await profile_service.create_profile(ProfileCreate(
+                user_id=str(user.id),
+                music=TasteDimension(items=["Rock", "Pop"], weights={"Rock": 5, "Pop": 4}),
+            ))
+            await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+                user_id=str(user.id),
+                big_five=BigFive(
+                    openness=0.5 + (i % 5) * 0.1,
+                    conscientiousness=0.5 + (i % 4) * 0.1,
+                    extraversion=0.5 + (i % 3) * 0.1,
+                    agreeableness=0.5 + (i % 2) * 0.1,
+                    neuroticism=0.5 + (i % 6) * 0.1,
+                ),
+            ))
+
+        await test_session.commit()
+
+        # Create all pair scores (provisional - taste only)
+        for i in range(len(users)):
+            for j in range(i + 1, len(users)):
+                await matching_service.get_or_create_pair_score(
+                    str(users[i].id), str(users[j].id)
+                )
+
+        await test_session.commit()
+
+        # Run worker with shortlist K
+        config = WorkerConfig(batch_size=50, simulation_runs=10, shortlist_k=K, active_user_days=7)
+
+        # Add swipes to make all users active
+        from freq_app.models.swipe import Swipe, SwipeDirection
+        from datetime import datetime, timezone
+        for i in range(N):
+            swipe = Swipe(
+                swiper_id=users[i].id,
+                swiped_id=users[(i + 1) % N].id,
+                direction=SwipeDirection.RIGHT,
+                created_at=datetime.now(timezone.utc)
+            )
+            test_session.add(swipe)
+        await test_session.commit()
+
+        # Process batches until no more pairs
+        total_processed = 0
+        for batch in range(10):
+            processed = await run_simulation_worker_once(test_session, config)
+            total_processed += processed
+            if processed == 0:
+                break
+
+        # Verify every user has at least min(K, N-1) simulation-scored pairs
+        min_expected = min(K, N - 1)
+
+        # Count simulation-scored pairs per user
+        result = await test_session.execute(
+            select(
+                PairScore.user_a_id,
+                func.count(PairScore.id).label('cnt')
+            )
+            .where(PairScore.simulation_score.is_not(None))
+            .group_by(PairScore.user_a_id)
+        )
+        counts_a = {str(row.user_a_id): row.cnt for row in result}
+
+        result = await test_session.execute(
+            select(
+                PairScore.user_b_id,
+                func.count(PairScore.id).label('cnt')
+            )
+            .where(PairScore.simulation_score.is_not(None))
+            .group_by(PairScore.user_b_id)
+        )
+        counts_b = {str(row.user_b_id): row.cnt for row in result}
+
+        # Combine
+        user_sim_counts = {}
+        for uid in [str(u.id) for u in users]:
+            user_sim_counts[uid] = counts_a.get(uid, 0) + counts_b.get(uid, 0)
+
+        # Assert every user has at least min(K, N-1) pairs
+        for uid, count in user_sim_counts.items():
+            assert count >= min_expected, (
+                f"User {uid} has only {count} simulation-scored pairs, "
+                f"expected at least {min_expected} (K={K}, N={N})"
+            )
+
+        print(f"\n=== WORKER COVERAGE TEST ===")
+        print(f"Users: {N}, Shortlist K: {K}")
+        print(f"Total pairs processed: {total_processed}")
+        print(f"Min simulation pairs per user: {min(user_sim_counts.values())}")
+        print(f"Max simulation pairs per user: {max(user_sim_counts.values())}")
+        print(f"All users have >= {min_expected} pairs: ✓")

@@ -68,15 +68,13 @@ async def get_match(
     other_user = await session.get(User, other_id)
 
     from freq_app.schemas.user import UserProfilePublic
-    from freq_app.services.matching import MatchingService
     from freq_app.services.profile import ProfileService
-    from freq_app.models.pair_score import PairScore
 
     profile_service = ProfileService(session)
     other_profile = await profile_service.get_profile(str(other_id))
 
-    matching_service = MatchingService(session)
-    pair_score = await matching_service._get_pair_score(str(current_user.id), str(other_id))
+    match_service = MatchService(session)
+    pair_score = await match_service._get_pair_score(str(current_user.id), str(other_id))
 
     return {
         "match_id": str(match.id),

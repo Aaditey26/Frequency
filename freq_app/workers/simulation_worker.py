@@ -150,9 +150,12 @@ class SimulationWorker:
     async def _get_pairs_needing_simulation(self, session: AsyncSession) -> List[PairScore]:
         """Get pairs that need Stage 2 simulation, prioritized by user activity."""
 
+        from sqlalchemy.orm import aliased
+        EmotionalProfileA = aliased(EmotionalProfile)
+        EmotionalProfileB = aliased(EmotionalProfile)
+
         # Subquery for active users (swiped in last N days)
         active_since = datetime.now(timezone.utc) - timedelta(days=self.config.active_user_days)
-
         active_users_subq = (
             select(Swipe.swiper_id)
             .where(Swipe.created_at >= active_since)
@@ -160,27 +163,40 @@ class SimulationWorker:
             .subquery()
         )
 
-        # Aliases for joining emotional_profiles twice
-        from sqlalchemy.orm import aliased
-        EmotionalProfileA = aliased(EmotionalProfile)
-        EmotionalProfileB = aliased(EmotionalProfile)
-
-        # Find provisional pairs where both users have emotional profiles
-        # and at least one user is active
-        query = (
-            select(PairScore)
-            .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
-            .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
-            .where(PairScore.is_provisional == True)
-            .where(
-                or_(
-                    PairScore.user_a_id.in_(select(active_users_subq.c.swiper_id)),
-                    PairScore.user_b_id.in_(select(active_users_subq.c.swiper_id)),
-                )
-            )
-            .order_by(PairScore.taste_score.desc())  # Prioritize high taste scores
-            .limit(self.config.shortlist_k * 2)  # Get more than batch_size to have options
+        # Check if there are any active users
+        active_count = await session.execute(
+            select(func.count()).select_from(active_users_subq)
         )
+        has_active_users = active_count.scalar() > 0
+
+        # Build query: provisional pairs with emotional profiles
+        # If active users exist, prioritize them; otherwise process all
+        if has_active_users:
+            query = (
+                select(PairScore)
+                .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
+                .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
+                .where(PairScore.is_provisional == True)
+                .where(
+                    or_(
+                        PairScore.user_a_id.in_(select(active_users_subq.c.swiper_id)),
+                        PairScore.user_b_id.in_(select(active_users_subq.c.swiper_id)),
+                    )
+                )
+                .order_by(PairScore.taste_score.desc())
+                .limit(self.config.batch_size)
+            )
+        else:
+            # No active users - process all provisional pairs with emotional profiles
+            # Limit to shortlist K per user concept by ordering and limiting
+            query = (
+                select(PairScore)
+                .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
+                .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
+                .where(PairScore.is_provisional == True)
+                .order_by(PairScore.taste_score.desc())
+                .limit(self.config.shortlist_k * 2)
+            )
 
         result = await session.execute(query)
         return list(result.scalars().all())
@@ -269,24 +285,42 @@ async def _get_pairs_needing_simulation(
         .subquery()
     )
 
+    # Check if there are any active users
+    active_count = await session.execute(
+        select(func.count()).select_from(active_users_subq)
+    )
+    has_active_users = active_count.scalar() > 0
+
     # Aliases for joining emotional_profiles twice
     EmotionalProfileA = aliased(EmotionalProfile)
     EmotionalProfileB = aliased(EmotionalProfile)
 
-    query = (
-        select(PairScore)
-        .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
-        .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
-        .where(PairScore.is_provisional == True)
-        .where(
-            or_(
-                PairScore.user_a_id.in_(select(active_users_subq.c.swiper_id)),
-                PairScore.user_b_id.in_(select(active_users_subq.c.swiper_id)),
+    # Build query: provisional pairs with emotional profiles
+    if has_active_users:
+        query = (
+            select(PairScore)
+            .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
+            .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
+            .where(PairScore.is_provisional == True)
+            .where(
+                or_(
+                    PairScore.user_a_id.in_(select(active_users_subq.c.swiper_id)),
+                    PairScore.user_b_id.in_(select(active_users_subq.c.swiper_id)),
+                )
             )
+            .order_by(PairScore.taste_score.desc())
+            .limit(config.batch_size)
         )
-        .order_by(PairScore.taste_score.desc())
-        .limit(config.batch_size)
-    )
+    else:
+        # No active users - process all provisional pairs with emotional profiles
+        query = (
+            select(PairScore)
+            .join(EmotionalProfileA, EmotionalProfileA.user_id == PairScore.user_a_id)
+            .join(EmotionalProfileB, EmotionalProfileB.user_id == PairScore.user_b_id)
+            .where(PairScore.is_provisional == True)
+            .order_by(PairScore.taste_score.desc())
+            .limit(config.shortlist_k * 2)
+        )
 
     result = await session.execute(query)
     return list(result.scalars().all())

@@ -294,6 +294,25 @@ All pair tables (matches, pair_scores, swipes) use `user_a_id < user_b_id` (UUID
 - `recompute_all_for_user(user_id, priority=low)` - After profile update
 - `daily_batch_recompute()` - Nightly refresh
 
+### Scaling Considerations
+
+The current single-worker design with SQLite is suitable for development and small-scale deployments (up to ~5,000 users). Beyond that:
+
+1. **Database**: Migrate to PostgreSQL with connection pooling (PgBouncer)
+2. **Workers**: Run multiple SimulationWorker instances behind a message queue (Redis/RabbitMQ)
+   - Each worker processes independent pairs (no shared state)
+   - Horizontal scaling: add workers to reduce batch latency
+   - Partition by user_id hash for deterministic assignment
+3. **Queue Priority**: High-priority (mutual swipe) vs low-priority (profile update, daily batch)
+4. **Caching**: Add Redis cache for feed generation and hot pair scores
+5. **Database Indexes**: Ensure composite indexes on `pair_scores(user_a_id, simulation_score)` and `pair_scores(user_b_id, simulation_score)` for feed queries
+6. **Async Processing**: Move all heavy computation (simulation, recompute) off API thread
+
+**Projected Worker Count**:
+- 5,000 users: 1-2 workers (shortlist K=20)
+- 20,000 users: 4-8 workers
+- 100,000 users: 20+ workers with partitioned queues
+
 ## Security Considerations
 
 1. **Password Security**: bcrypt with high rounds, never logged

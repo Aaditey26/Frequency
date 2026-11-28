@@ -328,28 +328,57 @@ async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: in
         await session.commit()
         print(f"Successfully created {len(users)} demo users!")
 
-        # Precompute some pair scores
-        print("Precomputing pair scores...")
+        # Precompute pair scores using shortlist (top K per user by taste score)
+        print(f"Precomputing pair scores with shortlist K={shortlist_k}...")
         matching_service = MatchingService(session)
-        # Compute scores for all users (up to count)
-        sample_users = users
-        for i, user1 in enumerate(sample_users):
-            for user2 in sample_users[i+1:]:
+
+        # First compute taste scores for ALL pairs (fast, no simulation)
+        print("  Computing taste scores for all pairs...")
+        for i, user1 in enumerate(users):
+            for user2 in users[i+1:]:
                 try:
-                    pair_score = await matching_service.get_or_create_pair_score(
-                        str(user1.id), str(user2.id)
-                    )
-                    # Run simulation for seed data
-                    emotional_a = await matching_service.emotional_service.get_emotional_profile(str(user1.id))
-                    emotional_b = await matching_service.emotional_service.get_emotional_profile(str(user2.id))
+                    await matching_service.get_or_create_pair_score(str(user1.id), str(user2.id))
+                except Exception as e:
+                    print(f"Error computing taste score for {user1.id}-{user2.id}: {e}")
+            if i % 10 == 0:
+                await session.commit()
+        await session.commit()
+
+        # Then run simulation only for top-K per user (shortlist)
+        print(f"  Running simulation for top-{shortlist_k} per user...")
+        from sqlalchemy import select, func
+        from freq_app.models.pair_score import PairScore
+
+        for user in users:
+            # Get top K pairs for this user by taste_score
+            result = await session.execute(
+                select(PairScore)
+                .where(
+                    (PairScore.user_a_id == user.id) | (PairScore.user_b_id == user.id)
+                )
+                .order_by(PairScore.taste_score.desc())
+                .limit(shortlist_k)
+            )
+            top_pairs = list(result.scalars().all())
+
+            for pair_score in top_pairs:
+                # Skip if already has simulation
+                if pair_score.simulation_score is not None:
+                    continue
+
+                other_id = pair_score.user_b_id if pair_score.user_a_id == user.id else pair_score.user_a_id
+
+                try:
+                    emotional_a = await matching_service.emotional_service.get_emotional_profile(str(user.id))
+                    emotional_b = await matching_service.emotional_service.get_emotional_profile(str(other_id))
                     if emotional_a and emotional_b:
                         await matching_service._run_simulation_stage2(
                             pair_score, emotional_a, emotional_b, num_runs=simulation_runs
                         )
                 except Exception as e:
-                    print(f"Error computing score for {user1.id}-{user2.id}: {e}")
-            if i % 10 == 0:
-                await session.commit()
+                    print(f"Error running simulation for {user.id}-{other_id}: {e}")
+
+            await session.commit()
 
         await session.commit()
         print("Done!")
