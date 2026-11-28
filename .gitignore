@@ -59,3 +59,7 @@ exports/
 *_profiles.json
 *_profiles.csv
 frequency.db*
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
