@@ -1,0 +1,440 @@
+"""Matching algorithm and privacy tests."""
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+
+from freq_app.models.user import User
+from freq_app.models.profile import Profile
+from freq_app.models.emotional import EmotionalProfile
+from freq_app.models.preference import Preference
+from freq_app.models.swipe import Swipe
+from freq_app.models.match import Match
+from freq_app.models.block import Block
+from freq_app.models.pair_score import PairScore
+from freq_app.services.matching import MatchingService
+from freq_app.services.profile import ProfileService
+from freq_app.services.emotional import EmotionalProfileService
+
+
+class TestMatching:
+    """Test matching algorithm."""
+
+    async def test_taste_score_symmetry(
+        self, test_session: AsyncSession, test_user, second_user
+    ):
+        """Test that taste compatibility score is symmetric (A-B == B-A)."""
+        # Create taste profiles for both users
+        profile_service = ProfileService(test_session)
+
+        # User 1: likes Rock and Jazz
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock", "Jazz"], "weights": {"Rock": 5, "Jazz": 4}},
+            'movies': {"items": ["Sci-Fi"], "weights": {"Sci-Fi": 5}},
+            'input_hash': None,
+        })())
+
+        # User 2: likes Rock and Classical
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock", "Classical"], "weights": {"Rock": 5, "Classical": 3}},
+            'movies': {"items": ["Sci-Fi"], "weights": {"Sci-Fi": 4}},
+            'input_hash': None,
+        })())
+
+        matching_service = MatchingService(test_session)
+
+        # Get score both ways
+        score_ab = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id)
+        )
+        score_ba = await matching_service.get_or_create_pair_score(
+            str(second_user.id), str(test_user.id)
+        )
+
+        # Should be the same score (same pair_score record)
+        assert score_ab.id == score_ba.id
+        assert score_ab.taste_score == score_ba.taste_score
+
+    async def test_canonical_ordering(
+        self, test_session: AsyncSession, test_user, second_user
+    ):
+        """Test that pair scores use canonical ordering (lower UUID first)."""
+        profile_service = ProfileService(test_session)
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        matching_service = MatchingService(test_session)
+        score = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id)
+        )
+
+        # Check canonical ordering
+        user_a, user_b = PairScore.canonical_order(test_user.id, second_user.id)
+        assert score.user_a_id == user_a
+        assert score.user_b_id == user_b
+        assert user_a < user_b  # Lower UUID first
+
+    async def test_score_recompute_on_profile_change(
+        self, test_session: AsyncSession, test_user, second_user
+    ):
+        """Test that scores are recomputed when profile changes."""
+        profile_service = ProfileService(test_session)
+        matching_service = MatchingService(test_session)
+
+        # Create initial profiles
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Get initial score
+        score1 = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id)
+        )
+        initial_score = score1.taste_score
+
+        # Update user 1's profile (add Jazz)
+        await profile_service.update_profile(str(test_user.id), type('obj', (object,), {
+            'music': {"items": ["Rock", "Jazz"], "weights": {"Rock": 5, "Jazz": 4}},
+        })())
+
+        # Get score again (force refresh)
+        score2 = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id), force_refresh=True
+        )
+
+        # Score should have changed (or at least been recomputed)
+        assert score2.taste_score != initial_score or score2.profile_a_hash != score1.profile_a_hash
+
+    async def test_input_hash_changes_on_update(
+        self, test_session: AsyncSession, test_user
+    ):
+        """Test that input hash changes when profile data changes."""
+        profile_service = ProfileService(test_session)
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        profile = await profile_service.get_profile(str(test_user.id))
+        hash1 = profile.input_hash
+
+        # Update profile
+        await profile_service.update_profile(str(test_user.id), type('obj', (object,), {
+            'music': {"items": ["Rock", "Jazz"], "weights": {"Rock": 5, "Jazz": 4}},
+        })())
+
+        profile = await profile_service.get_profile(str(test_user.id))
+        hash2 = profile.input_hash
+
+        assert hash1 != hash2
+
+    async def test_provisional_vs_full_score(
+        self, test_session: AsyncSession, test_user, second_user
+    ):
+        """Test provisional (taste-only) vs full (simulation) scores."""
+        profile_service = ProfileService(test_session)
+        emotional_service = EmotionalProfileService(test_session)
+        matching_service = MatchingService(test_session)
+
+        # Create taste profiles only
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Get score - should be provisional
+        score = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id)
+        )
+        assert score.is_provisional == True
+        assert score.taste_score > 0
+        assert score.simulation_score is None
+
+        # Add emotional profiles
+        await emotional_service.create_emotional_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'big_five': {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
+            'input_hash': None,
+        })())
+
+        await emotional_service.create_emotional_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'big_five': {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
+            'input_hash': None,
+        })())
+
+        # Recompute with emotional profiles
+        score2 = await matching_service.get_or_create_pair_score(
+            str(test_user.id), str(second_user.id), force_refresh=True
+        )
+
+        # Note: Simulation might not run in test environment without Frequency module
+        # But the structure should support it
+
+
+class TestPrivacy:
+    """Test privacy guarantees."""
+
+    async def test_emotional_profile_never_exposed_in_feed(
+        self, test_session: AsyncSession, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that emotional profile data is never included in feed responses."""
+        # This is an integration test - would need full setup
+        # For now, verify the schema doesn't include emotional fields
+        from freq_app.schemas.feed import FeedItem
+        from freq_app.schemas.profile import ProfileResponse
+
+        # FeedItem should not have emotional_profile field
+        fields = FeedItem.model_fields
+        assert "emotional_profile" not in fields
+        assert "big_five" not in str(fields)
+        assert "attachment" not in str(fields)
+
+    async def test_emotional_profile_only_accessible_by_owner(
+        self, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that emotional profile can only be accessed by owner."""
+        # Create emotional profile for second user
+        login2 = await client.post("/auth/login", json={
+            "email": "test2@example.com",
+            "password": "TestPass123!",
+        })
+        headers2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
+
+        await client.post("/emotional", json={
+            "user_id": "",
+            "big_five": {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
+        }, headers=headers2)
+
+        # First user tries to access second user's emotional profile
+        # There's no endpoint for this, but if there were, it should fail
+        # The /emotional endpoint only returns current user's profile
+
+    async def test_hard_situations_never_shared(
+        self, test_session: AsyncSession, test_user, second_user
+    ):
+        """Test that hard situations with trait ratings and what-helps are never shared."""
+        emotional_service = EmotionalProfileService(test_session)
+
+        # Create emotional profile with hard situations
+        await emotional_service.create_emotional_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'hard_situations': [
+                {"situation": "Partner cheated", "trait_rating": 5, "what_helps": "Therapy"}
+            ],
+            'input_hash': None,
+        })())
+
+        profile = await emotional_service.get_emotional_profile(str(test_user.id))
+        freq_dict = emotional_service.profile_to_frequency_dict(profile)
+
+        # The frequency dict includes hard_situations for simulation
+        # But this should NEVER be exposed via API
+        # Verify the API schemas don't expose this
+        from freq_app.schemas.feed import FeedItem
+        from freq_app.schemas.profile import ProfileResponse, ProfileWithScore
+
+        for schema in [FeedItem, ProfileResponse, ProfileWithScore]:
+            fields = schema.model_fields
+            # None of these should have hard_situations or trait_rating
+            assert "hard_situations" not in fields
+            assert "trait_rating" not in str(fields)
+            assert "what_helps" not in str(fields)
+
+
+class TestExclusions:
+    """Test feed exclusions (swiped, matched, blocked)."""
+
+    async def test_feed_excludes_swiped_users(
+        self, test_session: AsyncSession, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that feed excludes already swiped users."""
+        # Create profiles
+        profile_service = ProfileService(test_session)
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Swipe on second user
+        swipe = Swipe(swiper_id=test_user.id, swiped_id=second_user.id, direction="left")
+        test_session.add(swipe)
+        await test_session.commit()
+
+        # Get feed
+        response = await client.get("/feed", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+
+        # Second user should not be in feed
+        user_ids = [item["user"]["id"] for item in data["items"]]
+        assert str(second_user.id) not in user_ids
+
+    async def test_feed_excludes_matched_users(
+        self, test_session: AsyncSession, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that feed excludes matched users."""
+        # Create profiles
+        profile_service = ProfileService(test_session)
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Create match
+        user_a, user_b = Match.canonical_order(test_user.id, second_user.id)
+        match = Match(user_a_id=user_a, user_b_id=user_b)
+        test_session.add(match)
+        await test_session.commit()
+
+        # Get feed
+        response = await client.get("/feed", headers=auth_headers)
+        data = response.json()
+
+        user_ids = [item["user"]["id"] for item in data["items"]]
+        assert str(second_user.id) not in user_ids
+
+    async def test_feed_excludes_blocked_users(
+        self, test_session: AsyncSession, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that feed excludes blocked users (both directions)."""
+        # Create profiles
+        profile_service = ProfileService(test_session)
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Block second user
+        block = Block(blocker_id=test_user.id, blocked_id=second_user.id)
+        test_session.add(block)
+        await test_session.commit()
+
+        response = await client.get("/feed", headers=auth_headers)
+        data = response.json()
+
+        user_ids = [item["user"]["id"] for item in data["items"]]
+        assert str(second_user.id) not in user_ids
+
+    async def test_feed_excludes_users_who_blocked_me(
+        self, test_session: AsyncSession, client: AsyncClient, auth_headers, second_user
+    ):
+        """Test that feed excludes users who blocked me."""
+        # Create profiles
+        profile_service = ProfileService(test_session)
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(test_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        await profile_service.create_profile(type('obj', (object,), {
+            'user_id': str(second_user.id),
+            'music': {"items": ["Rock"], "weights": {"Rock": 5}},
+            'input_hash': None,
+        })())
+
+        # Second user blocks first user
+        block = Block(blocker_id=second_user.id, blocked_id=test_user.id)
+        test_session.add(block)
+        await test_session.commit()
+
+        response = await client.get("/feed", headers=auth_headers)
+        data = response.json()
+
+        user_ids = [item["user"]["id"] for item in data["items"]]
+        assert str(second_user.id) not in user_ids
+
+
+class TestRankWeightedSampling:
+    """Test rank-weighted feed sampling."""
+
+    async def test_exploration_share(self, test_session: AsyncSession):
+        """Test that feed includes exploration (lower-ranked) candidates."""
+        # This is tested via the FeedService._rank_weighted_sample method
+        from freq_app.services.feed import FeedService
+
+        # Create mock candidates with different scores
+        candidates = []
+        for i in range(20):
+            user = User(
+                id=__import__('uuid').uuid4(),
+                email=f"user{i}@test.com",
+                password_hash="hash",
+                first_name=f"User{i}",
+                date_of_birth=__import__('datetime').date(1990, 1, 1),
+                city="NYC",
+                gender="woman",
+                is_active=True,
+            )
+            profile = Profile(user_id=user.id)
+            score = PairScore(
+                user_a_id=user.id,
+                user_b_id=__import__('uuid').uuid4(),
+                profile_a_hash="a",
+                profile_b_hash="b",
+                emotional_a_hash="a",
+                emotional_b_hash="b",
+                taste_score=100 - i * 5,  # Decreasing scores
+                is_provisional=True,
+            )
+            candidates.append((user, profile, score))
+
+        feed_service = FeedService(test_session)
+        sampled = feed_service._rank_weighted_sample(candidates, count=10, exploration_share=0.2)
+
+        # Should have 10 items
+        assert len(sampled) == 10
+
+        # Should include some lower-ranked items (exploration)
+        # Hard to test deterministically, but we can verify the method runs

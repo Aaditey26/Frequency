@@ -1,0 +1,1503 @@
+{
+  "user_id": "alex",
+  "display_name": "Alex",
+  "created_at": "2026-11-22T05:09:34.839420",
+  "updated_at": "2026-11-22T05:09:34.839420",
+  "source": "test",
+  "games": [
+    {
+      "id": "ee1a5fb8-cc51-4a9b-bc73-c6a18f11c3b7",
+      "name": "Elden Ring",
+      "tags": [
+        "fromsoftware",
+        "hard",
+        "beautiful"
+      ],
+      "genres": [
+        "rpg",
+        "open world"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838769",
+      "updated_at": "2026-11-22T05:09:34.838787",
+      "platforms": [
+        "PC",
+        "PS5"
+      ],
+      "playtime_hours": 0.0,
+      "release_year": null,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "9f2636dd-628a-43ef-8a87-091b4342e27d",
+      "name": "Hades",
+      "tags": [
+        "supergiant",
+        "greek mythology",
+        "great story"
+      ],
+      "genres": [
+        "roguelike",
+        "action"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838830",
+      "updated_at": "2026-11-22T05:09:34.838831",
+      "platforms": [
+        "PC",
+        "Switch"
+      ],
+      "playtime_hours": 0.0,
+      "release_year": null,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "7ba7c91c-d095-4a41-ae07-07b0a9ea8ca9",
+      "name": "Disco Elysium",
+      "tags": [
+        "philosophical",
+        "writing",
+        "skills system"
+      ],
+      "genres": [
+        "rpg",
+        "detective"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838842",
+      "updated_at": "2026-11-22T05:09:34.838842",
+      "platforms": [
+        "PC"
+      ],
+      "playtime_hours": 0.0,
+      "release_year": null,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "c33f819d-8264-48a2-a035-623edf0e23cc",
+      "name": "Cyberpunk 2077",
+      "tags": [
+        "cdpr",
+        "night city",
+        "updates"
+      ],
+      "genres": [
+        "rpg",
+        "open world",
+        "cyberpunk"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838849",
+      "updated_at": "2026-11-22T05:09:34.838849",
+      "platforms": [
+        "PC",
+        "PS5"
+      ],
+      "playtime_hours": 0.0,
+      "release_year": null,
+      "developer": null,
+      "publisher": null
+    },
+    {
+      "id": "81ffdf59-9c0e-47a3-b21e-526b9f0c5932",
+      "name": "Baldur's Gate 3",
+      "tags": [
+        "dnd",
+        "larian",
+        "choices matter"
+      ],
+      "genres": [
+        "rpg",
+        "turn-based"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838856",
+      "updated_at": "2026-11-22T05:09:34.838856",
+      "platforms": [
+        "PC"
+      ],
+      "playtime_hours": 0.0,
+      "release_year": null,
+      "developer": null,
+      "publisher": null
+    }
+  ],
+  "movies": [
+    {
+      "id": "dc272069-a2c7-4958-bbd7-7c6ab111de63",
+      "name": "Inception",
+      "tags": [
+        "dream",
+        "heist",
+        "mind-bending"
+      ],
+      "genres": [
+        "sci-fi",
+        "thriller"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838868",
+      "updated_at": "2026-11-22T05:09:34.838869",
+      "directors": [
+        "Christopher Nolan"
+      ],
+      "actors": [
+        "Leonardo DiCaprio"
+      ],
+      "release_year": null,
+      "runtime_minutes": null,
+      "rating": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "8462328e-fa25-44ab-bb70-421b6fd59006",
+      "name": "The Matrix",
+      "tags": [
+        "simulation",
+        "red pill",
+        "cyberpunk"
+      ],
+      "genres": [
+        "sci-fi",
+        "action",
+        "philosophy"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838876",
+      "updated_at": "2026-11-22T05:09:34.838876",
+      "directors": [
+        "Lana Wachowski",
+        "Lilly Wachowski"
+      ],
+      "actors": [
+        "Keanu Reeves"
+      ],
+      "release_year": null,
+      "runtime_minutes": null,
+      "rating": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "5be873b0-fbf3-4797-b680-aa8d6cf62f93",
+      "name": "Interstellar",
+      "tags": [
+        "space",
+        "time dilation",
+        "emotional"
+      ],
+      "genres": [
+        "sci-fi",
+        "drama"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838883",
+      "updated_at": "2026-11-22T05:09:34.838884",
+      "directors": [
+        "Christopher Nolan"
+      ],
+      "actors": [
+        "Matthew McConaughey"
+      ],
+      "release_year": null,
+      "runtime_minutes": null,
+      "rating": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "c3732745-0882-47a9-a863-93d662abcbc0",
+      "name": "Blade Runner 2049",
+      "tags": [
+        "cyberpunk",
+        "sequel",
+        "visuals"
+      ],
+      "genres": [
+        "sci-fi",
+        "neo-noir"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838891",
+      "updated_at": "2026-11-22T05:09:34.838892",
+      "directors": [
+        "Denis Villeneuve"
+      ],
+      "actors": [
+        "Ryan Gosling"
+      ],
+      "release_year": null,
+      "runtime_minutes": null,
+      "rating": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "d615caf0-5ca4-421b-bb1f-c23250a142d7",
+      "name": "Her",
+      "tags": [
+        "ai",
+        "relationships",
+        "near future"
+      ],
+      "genres": [
+        "sci-fi",
+        "romance"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838902",
+      "updated_at": "2026-11-22T05:09:34.838904",
+      "directors": [
+        "Spike Jonze"
+      ],
+      "actors": [
+        "Joaquin Phoenix"
+      ],
+      "release_year": null,
+      "runtime_minutes": null,
+      "rating": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    }
+  ],
+  "tv_series": [
+    {
+      "id": "8ed99f38-272b-4952-83eb-103b8bf10762",
+      "name": "Breaking Bad",
+      "tags": [
+        "chemistry",
+        "transformation",
+        "masterpiece"
+      ],
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838941",
+      "updated_at": "2026-11-22T05:09:34.838942",
+      "creators": [
+        "Vince Gilligan"
+      ],
+      "actors": [
+        "Bryan Cranston",
+        "Aaron Paul"
+      ],
+      "first_air_year": null,
+      "last_air_year": null,
+      "seasons": null,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "32e81192-0d26-486a-b4c2-2e7cac54efef",
+      "name": "The Wire",
+      "tags": [
+        "baltimore",
+        "institutions",
+        "realistic"
+      ],
+      "genres": [
+        "crime",
+        "drama"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838960",
+      "updated_at": "2026-11-22T05:09:34.838960",
+      "creators": [
+        "David Simon"
+      ],
+      "actors": [
+        "Idris Elba",
+        "Dominic West"
+      ],
+      "first_air_year": null,
+      "last_air_year": null,
+      "seasons": null,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "af87cebc-1976-4727-aa31-ffce8c4ff508",
+      "name": "Severance",
+      "tags": [
+        "lumon",
+        "work-life",
+        "apple tv"
+      ],
+      "genres": [
+        "sci-fi",
+        "thriller",
+        "mystery"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838970",
+      "updated_at": "2026-11-22T05:09:34.838970",
+      "creators": [
+        "Dan Erickson"
+      ],
+      "actors": [
+        "Adam Scott",
+        "Patricia Arquette"
+      ],
+      "first_air_year": null,
+      "last_air_year": null,
+      "seasons": null,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "098a4265-e870-41a2-a8a5-11a107a2e97d",
+      "name": "Dark",
+      "tags": [
+        "german",
+        "complex",
+        "family tree"
+      ],
+      "genres": [
+        "sci-fi",
+        "mystery",
+        "time travel"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838976",
+      "updated_at": "2026-11-22T05:09:34.838976",
+      "creators": [
+        "Baran bo Odar",
+        "Jantje Friese"
+      ],
+      "actors": [
+        "Louis Hofmann"
+      ],
+      "first_air_year": null,
+      "last_air_year": null,
+      "seasons": null,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "1193c52f-e467-4e5b-a90d-b06b8a45eb29",
+      "name": "Better Call Saul",
+      "tags": [
+        "breaking bad",
+        "lawyer",
+        "character study"
+      ],
+      "genres": [
+        "crime",
+        "drama",
+        "prequel"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838982",
+      "updated_at": "2026-11-22T05:09:34.838982",
+      "creators": [
+        "Vince Gilligan",
+        "Peter Gould"
+      ],
+      "actors": [
+        "Bob Odenkirk"
+      ],
+      "first_air_year": null,
+      "last_air_year": null,
+      "seasons": null,
+      "episodes": null,
+      "status": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    }
+  ],
+  "ott_items": [
+    {
+      "id": "6c9d45e4-7d12-40f2-897f-048da3a51d16",
+      "name": "Stranger Things",
+      "tags": [
+        "nostalgia",
+        "kids",
+        "upside down"
+      ],
+      "genres": [
+        "sci-fi",
+        "horror",
+        "80s"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.838995",
+      "updated_at": "2026-11-22T05:09:34.838995",
+      "platform": "Netflix",
+      "content_type": "movie",
+      "release_year": null,
+      "seasons": null,
+      "episodes": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "e84429db-5560-4ed7-959d-2a4957343faf",
+      "name": "The Crown",
+      "tags": [
+        "royal family",
+        "british",
+        "seasons"
+      ],
+      "genres": [
+        "historical",
+        "drama"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839034",
+      "updated_at": "2026-11-22T05:09:34.839035",
+      "platform": "Netflix",
+      "content_type": "movie",
+      "release_year": null,
+      "seasons": null,
+      "episodes": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "5ceba3e0-1bd8-4dad-8f21-8fdb4ea63c66",
+      "name": "Arcane",
+      "tags": [
+        "league of legends",
+        "vi jinx",
+        "visuals"
+      ],
+      "genres": [
+        "animation",
+        "fantasy",
+        "steampunk"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839044",
+      "updated_at": "2026-11-22T05:09:34.839044",
+      "platform": "Netflix",
+      "content_type": "movie",
+      "release_year": null,
+      "seasons": null,
+      "episodes": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "eedf4230-0e7f-4156-a1e8-29f81309c1bb",
+      "name": "Andor",
+      "tags": [
+        "cassian andor",
+        "rebellion",
+        "mature"
+      ],
+      "genres": [
+        "sci-fi",
+        "star wars",
+        "spy thriller"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839053",
+      "updated_at": "2026-11-22T05:09:34.839053",
+      "platform": "Disney+",
+      "content_type": "movie",
+      "release_year": null,
+      "seasons": null,
+      "episodes": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    },
+    {
+      "id": "053cadb4-f9a6-4b90-a0cd-48fad7f1cac9",
+      "name": "Black Mirror",
+      "tags": [
+        "technology",
+        "dark",
+        "standalone"
+      ],
+      "genres": [
+        "sci-fi",
+        "anthology",
+        "dystopian"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839064",
+      "updated_at": "2026-11-22T05:09:34.839064",
+      "platform": "Netflix",
+      "content_type": "movie",
+      "release_year": null,
+      "seasons": null,
+      "episodes": null,
+      "imdb_id": null,
+      "tmdb_id": null
+    }
+  ],
+  "books": [
+    {
+      "id": "e81b7a17-fb51-442b-a045-6d691477a6b5",
+      "name": "Dune",
+      "tags": [
+        "spice",
+        "arrakis",
+        "politics"
+      ],
+      "genres": [
+        "sci-fi",
+        "epic"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839077",
+      "updated_at": "2026-11-22T05:09:34.839077",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": null,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "5c2c1fc9-12c9-4a1c-b0e9-b2adfdad32f2",
+      "name": "The Three-Body Problem",
+      "tags": [
+        "physics",
+        "aliens",
+        "trilogy"
+      ],
+      "genres": [
+        "sci-fi",
+        "hard sci-fi"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839102",
+      "updated_at": "2026-11-22T05:09:34.839103",
+      "authors": [
+        "Liu Cixin"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": null,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "de4ed9f1-63ec-40d7-b956-bb1135c7498b",
+      "name": "Project Hail Mary",
+      "tags": [
+        "survival",
+        "friendship",
+        "science"
+      ],
+      "genres": [
+        "sci-fi",
+        "space"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839112",
+      "updated_at": "2026-11-22T05:09:34.839112",
+      "authors": [
+        "Andy Weir"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": null,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "0507e05b-6539-4c9d-845c-71b91afb1014",
+      "name": "Neuromancer",
+      "tags": [
+        "ai",
+        "hackers",
+        "classic"
+      ],
+      "genres": [
+        "cyberpunk",
+        "sci-fi"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839118",
+      "updated_at": "2026-11-22T05:09:34.839118",
+      "authors": [
+        "William Gibson"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": null,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    },
+    {
+      "id": "cb71bee5-87dd-4920-9e33-efb4c5445d00",
+      "name": "Snow Crash",
+      "tags": [
+        "metaverse",
+        "hiro protagonist",
+        "satire"
+      ],
+      "genres": [
+        "cyberpunk",
+        "postmodern"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839123",
+      "updated_at": "2026-11-22T05:09:34.839123",
+      "authors": [
+        "Neal Stephenson"
+      ],
+      "isbn": null,
+      "isbn13": null,
+      "publication_year": null,
+      "publisher": null,
+      "pages": null,
+      "language": null,
+      "goodreads_id": null
+    }
+  ],
+  "youtube_channels": [
+    {
+      "id": "67841ee2-26ef-4763-b18c-41220097462a",
+      "name": "@mkbhd",
+      "tags": [
+        "smartphones",
+        "electric cars",
+        "high production"
+      ],
+      "genres": [
+        "tech",
+        "reviews"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839131",
+      "updated_at": "2026-11-22T05:09:34.839131",
+      "channel_id": null,
+      "handle": null,
+      "subscriber_count": null,
+      "video_count": null,
+      "niche": []
+    },
+    {
+      "id": "01224c5d-6eb5-42e9-813c-5c26d14ea477",
+      "name": "@veritasium",
+      "tags": [
+        "physics",
+        "experiments",
+        "derek muller"
+      ],
+      "genres": [
+        "science",
+        "education"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839141",
+      "updated_at": "2026-11-22T05:09:34.839142",
+      "channel_id": null,
+      "handle": null,
+      "subscriber_count": null,
+      "video_count": null,
+      "niche": []
+    },
+    {
+      "id": "c340c980-2cd0-4652-9d26-4b41b5da5212",
+      "name": "@3blue1brown",
+      "tags": [
+        "visualizations",
+        "neural networks",
+        "grant sanderson"
+      ],
+      "genres": [
+        "math",
+        "education"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839146",
+      "updated_at": "2026-11-22T05:09:34.839146",
+      "channel_id": null,
+      "handle": null,
+      "subscriber_count": null,
+      "video_count": null,
+      "niche": []
+    },
+    {
+      "id": "67b74a66-4b63-4cbf-a2d6-9181f9b2cddf",
+      "name": "@nilered",
+      "tags": [
+        "synthesis",
+        "lab",
+        "long form"
+      ],
+      "genres": [
+        "chemistry",
+        "education"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839150",
+      "updated_at": "2026-11-22T05:09:34.839151",
+      "channel_id": null,
+      "handle": null,
+      "subscriber_count": null,
+      "video_count": null,
+      "niche": []
+    },
+    {
+      "id": "1f37c2f5-3102-4458-bf66-58374c67078b",
+      "name": "@lexfridman",
+      "tags": [
+        "mit",
+        "elon musk",
+        "long conversations"
+      ],
+      "genres": [
+        "ai",
+        "podcast",
+        "interviews"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839157",
+      "updated_at": "2026-11-22T05:09:34.839157",
+      "channel_id": null,
+      "handle": null,
+      "subscriber_count": null,
+      "video_count": null,
+      "niche": []
+    }
+  ],
+  "artists": [
+    {
+      "id": "f37c03c2-caa1-469e-916a-51159fe15046",
+      "name": "Radiohead",
+      "tags": [
+        "thom yorke",
+        "experimental",
+        "90s 00s"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "electronic"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839232",
+      "updated_at": "2026-11-22T05:09:34.839232",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "d2c08d92-1b37-47e3-9fa7-e934395eb5b3",
+      "name": "Pink Floyd",
+      "tags": [
+        "david gilmour",
+        "roger waters",
+        "concept albums"
+      ],
+      "genres": [
+        "progressive rock",
+        "psychedelic rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839239",
+      "updated_at": "2026-11-22T05:09:34.839239",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "75f0a8c9-4125-414e-9a84-07a8daf27b8e",
+      "name": "Bj\u00f6rk",
+      "tags": [
+        "icelandic",
+        "vocals",
+        "avant-garde"
+      ],
+      "genres": [
+        "electronic",
+        "art pop",
+        "experimental"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839244",
+      "updated_at": "2026-11-22T05:09:34.839245",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "30584618-e572-4a65-a603-611ccac3ac01",
+      "name": "Aphex Twin",
+      "tags": [
+        "richard d james",
+        "experimental",
+        "braindance"
+      ],
+      "genres": [
+        "ambient",
+        "idm",
+        "electronic"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839250",
+      "updated_at": "2026-11-22T05:09:34.839250",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    },
+    {
+      "id": "52736156-a673-4414-8b1e-9bb4b13bc5a3",
+      "name": "Portishead",
+      "tags": [
+        "bristol",
+        "dark",
+        "atmospheric"
+      ],
+      "genres": [
+        "trip hop",
+        "electronic",
+        "downtempo"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839254",
+      "updated_at": "2026-11-22T05:09:34.839254",
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "lastfm_url": null,
+      "origin_country": null,
+      "formed_year": null,
+      "members": []
+    }
+  ],
+  "albums": [
+    {
+      "id": "a7f3f1d4-bf8d-4d12-9a55-b1b8bb8acff5",
+      "name": "OK Computer",
+      "tags": [
+        "1997",
+        "masterpiece",
+        "dystopian"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839290",
+      "updated_at": "2026-11-22T05:09:34.839291",
+      "artist": "Radiohead",
+      "artist_ids": [],
+      "release_year": null,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "0f415b48-367a-4417-96a4-0b0b202b72a4",
+      "name": "In Rainbows",
+      "tags": [
+        "2007",
+        "pay what you want",
+        "beautiful"
+      ],
+      "genres": [
+        "alternative rock",
+        "electronic"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839302",
+      "updated_at": "2026-11-22T05:09:34.839303",
+      "artist": "Radiohead",
+      "artist_ids": [],
+      "release_year": null,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "e8b25e8f-2dc9-470b-ba6d-8cb063760439",
+      "name": "The Dark Side of the Moon",
+      "tags": [
+        "1973",
+        "concept",
+        "classic"
+      ],
+      "genres": [
+        "progressive rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839308",
+      "updated_at": "2026-11-22T05:09:34.839308",
+      "artist": "Pink Floyd",
+      "artist_ids": [],
+      "release_year": null,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "6227936a-4201-4846-9b14-21661ee42bcb",
+      "name": "Homogenic",
+      "tags": [
+        "1997",
+        "strings",
+        "beats"
+      ],
+      "genres": [
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839315",
+      "updated_at": "2026-11-22T05:09:34.839315",
+      "artist": "Bj\u00f6rk",
+      "artist_ids": [],
+      "release_year": null,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    },
+    {
+      "id": "120e531a-7250-4500-a2a8-ec91c9fa3d12",
+      "name": "Dummy",
+      "tags": [
+        "1994",
+        "bristol",
+        "dark"
+      ],
+      "genres": [
+        "trip hop",
+        "electronic"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839324",
+      "updated_at": "2026-11-22T05:09:34.839325",
+      "artist": "Portishead",
+      "artist_ids": [],
+      "release_year": null,
+      "release_date": null,
+      "total_tracks": null,
+      "label": null,
+      "musicbrainz_id": null,
+      "spotify_id": null,
+      "album_type": "album"
+    }
+  ],
+  "songs": [
+    {
+      "id": "3b1c053c-5303-4009-8bed-98fb74c3084d",
+      "name": "Paranoid Android",
+      "tags": [
+        "1997",
+        "complex",
+        "multi-section",
+        "Radiohead"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839333",
+      "updated_at": "2026-11-22T05:09:34.839333",
+      "artists": [
+        "Radiohead"
+      ],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": "GBARL9700012",
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": null,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "0d6bbc1e-149e-4c9f-ae23-aa90e75767f8",
+      "name": "Karma Police",
+      "tags": [
+        "1997",
+        "piano",
+        "iconic",
+        "Radiohead"
+      ],
+      "genres": [
+        "alternative rock",
+        "art rock"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839350",
+      "updated_at": "2026-11-22T05:09:34.839351",
+      "artists": [
+        "Radiohead"
+      ],
+      "artist_ids": [],
+      "album": "OK Computer",
+      "album_id": null,
+      "isrc": "GBARL9700013",
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": null,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "353283b6-d4c7-45b4-bb6e-fda12cff9e12",
+      "name": "Time",
+      "tags": [
+        "1973",
+        "clocks",
+        "guitar solo",
+        "Pink Floyd"
+      ],
+      "genres": [
+        "progressive rock"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839364",
+      "updated_at": "2026-11-22T05:09:34.839364",
+      "artists": [
+        "Pink Floyd"
+      ],
+      "artist_ids": [],
+      "album": "The Dark Side of the Moon",
+      "album_id": null,
+      "isrc": "GBAYE7300012",
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": null,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "45976d26-3047-4e0f-b894-3670ae59ec01",
+      "name": "J\u00f3ga",
+      "tags": [
+        "1997",
+        "strings",
+        "icelandic",
+        "Bj\u00f6rk"
+      ],
+      "genres": [
+        "electronic",
+        "art pop"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839374",
+      "updated_at": "2026-11-22T05:09:34.839375",
+      "artists": [
+        "Bj\u00f6rk"
+      ],
+      "artist_ids": [],
+      "album": "Homogenic",
+      "album_id": null,
+      "isrc": "GBUM79700001",
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": null,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    },
+    {
+      "id": "a1aa64a4-1c53-473e-8c6c-52dad849e1e1",
+      "name": "Windowlicker",
+      "tags": [
+        "1999",
+        "music video",
+        "complex",
+        "Aphex Twin"
+      ],
+      "genres": [
+        "electronic",
+        "idm"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839407",
+      "updated_at": "2026-11-22T05:09:34.839408",
+      "artists": [
+        "Aphex Twin"
+      ],
+      "artist_ids": [],
+      "album": "Windowlicker EP",
+      "album_id": null,
+      "isrc": "GBBKS9900001",
+      "spotify_id": null,
+      "musicbrainz_id": null,
+      "release_year": null,
+      "release_date": null,
+      "duration_ms": null,
+      "track_number": null,
+      "disc_number": null,
+      "explicit": false,
+      "popularity": null,
+      "play_count": 0,
+      "audio_features": null
+    }
+  ],
+  "interests": [
+    {
+      "id": "3f88e17d-7e26-4a49-8828-ee0400e5456e",
+      "name": "Artificial Intelligence",
+      "tags": [
+        "ml",
+        "llms",
+        "future"
+      ],
+      "genres": [
+        "tech"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839165",
+      "updated_at": "2026-11-22T05:09:34.839165",
+      "category": null,
+      "intensity": "regular"
+    },
+    {
+      "id": "77eaf1b5-8b5d-4969-9024-058d1e106681",
+      "name": "Space Exploration",
+      "tags": [
+        "spacex",
+        "mars",
+        "nasa"
+      ],
+      "genres": [
+        "science"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839171",
+      "updated_at": "2026-11-22T05:09:34.839172",
+      "category": null,
+      "intensity": "regular"
+    },
+    {
+      "id": "2966f4fc-5d35-4fc7-91d8-7d401f567c0f",
+      "name": "Photography",
+      "tags": [
+        "street",
+        "portrait",
+        "film"
+      ],
+      "genres": [
+        "art"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839177",
+      "updated_at": "2026-11-22T05:09:34.839180",
+      "category": null,
+      "intensity": "regular"
+    },
+    {
+      "id": "3950e244-df44-4b83-97dd-22470ca837ba",
+      "name": "Mechanical Keyboards",
+      "tags": [
+        "custom",
+        "switches",
+        "keycaps"
+      ],
+      "genres": [
+        "tech",
+        "hobby"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839193",
+      "updated_at": "2026-11-22T05:09:34.839193",
+      "category": null,
+      "intensity": "regular"
+    },
+    {
+      "id": "ae4bdb10-5ccb-435e-86a5-90dd88562a99",
+      "name": "Coffee",
+      "tags": [
+        "espresso",
+        "beans",
+        "brewing"
+      ],
+      "genres": [
+        "lifestyle"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839198",
+      "updated_at": "2026-11-22T05:09:34.839199",
+      "category": null,
+      "intensity": "regular"
+    }
+  ],
+  "hobbies": [
+    {
+      "id": "360edaa1-432b-4f01-a30b-40802227a34a",
+      "name": "Gaming",
+      "tags": [
+        "pc",
+        "rpgs",
+        "indie"
+      ],
+      "genres": [
+        "entertainment"
+      ],
+      "affinity": "obsessed",
+      "affinity_weight": 1.0,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839205",
+      "updated_at": "2026-11-22T05:09:34.839205",
+      "category": null,
+      "intensity": "regular",
+      "skill_level": "beginner",
+      "years_practicing": null,
+      "equipment": []
+    },
+    {
+      "id": "f4384e74-a753-4103-a0ff-9420a61d1301",
+      "name": "Reading",
+      "tags": [
+        "sci-fi",
+        "fantasy",
+        "non-fiction"
+      ],
+      "genres": [
+        "lifestyle"
+      ],
+      "affinity": "enthusiast",
+      "affinity_weight": 0.75,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839211",
+      "updated_at": "2026-11-22T05:09:34.839211",
+      "category": null,
+      "intensity": "regular",
+      "skill_level": "beginner",
+      "years_practicing": null,
+      "equipment": []
+    },
+    {
+      "id": "5ec4f8af-5ffc-4b12-aed8-52a237c7a9d6",
+      "name": "Cycling",
+      "tags": [
+        "road bike",
+        "fitness",
+        "outdoors"
+      ],
+      "genres": [
+        "sport"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839215",
+      "updated_at": "2026-11-22T05:09:34.839215",
+      "category": null,
+      "intensity": "regular",
+      "skill_level": "beginner",
+      "years_practicing": null,
+      "equipment": []
+    },
+    {
+      "id": "c06d9d6c-5d66-47f5-a4fa-5cb71e885dce",
+      "name": "Cooking",
+      "tags": [
+        "experimenting",
+        "asian cuisine",
+        "meal prep"
+      ],
+      "genres": [
+        "lifestyle"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839221",
+      "updated_at": "2026-11-22T05:09:34.839221",
+      "category": null,
+      "intensity": "regular",
+      "skill_level": "beginner",
+      "years_practicing": null,
+      "equipment": []
+    },
+    {
+      "id": "0cc56b05-3966-4330-863d-74449d3ad04c",
+      "name": "Learning Languages",
+      "tags": [
+        "japanese",
+        "spanish",
+        "duolingo"
+      ],
+      "genres": [
+        "education"
+      ],
+      "affinity": "regular",
+      "affinity_weight": 0.5,
+      "metadata": {},
+      "created_at": "2026-11-22T05:09:34.839225",
+      "updated_at": "2026-11-22T05:09:34.839225",
+      "category": null,
+      "intensity": "regular",
+      "skill_level": "beginner",
+      "years_practicing": null,
+      "equipment": []
+    }
+  ],
+  "metadata": {}
+}
