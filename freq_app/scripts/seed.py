@@ -1,4 +1,5 @@
-"""Seed script to create 200 demo users with realistic profiles."""
+"""Seed script to create demo users with realistic profiles."""
+import argparse
 import asyncio
 import random
 from datetime import date, datetime
@@ -7,7 +8,7 @@ from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from freq_app.core.database import get_session, init_db
+from freq_app.core.database import get_db, init_db
 from freq_app.models.user import User
 from freq_app.models.profile import Profile
 from freq_app.models.emotional import EmotionalProfile
@@ -17,6 +18,9 @@ from freq_app.services.profile import ProfileService
 from freq_app.services.emotional import EmotionalProfileService
 from freq_app.services.preference import PreferenceService
 from freq_app.services.matching import MatchingService
+from freq_app.schemas.profile import ProfileCreate, TasteDimension
+from freq_app.schemas.emotional import EmotionalProfileCreate, BigFive
+from freq_app.schemas.preference import PreferenceCreate, PreferenceUpdate
 
 
 # Sample data for generating realistic profiles
@@ -250,57 +254,57 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
     )
     user.is_verified = True  # Skip verification for demo
 
-    # Create taste profile
-    profile_create = type('obj', (object,), {
-        'user_id': str(user.id),
-        'music': random_taste_dimension(MUSIC_ITEMS),
-        'movies': random_taste_dimension(MOVIES_ITEMS),
-        'books': random_taste_dimension(BOOKS_ITEMS),
-        'tv_shows': random_taste_dimension(TV_ITEMS),
-        'podcasts': random_taste_dimension(PODCASTS_ITEMS),
-        'games': random_taste_dimension(GAMES_ITEMS),
-        'food': random_taste_dimension(FOOD_ITEMS),
-        'travel': random_taste_dimension(TRAVEL_ITEMS),
-        'hobbies': random_taste_dimension(HOBBIES_ITEMS),
-        'values': random_taste_dimension(VALUES_ITEMS),
-        'input_hash': None,
-    })()
+    # Create taste profile using Pydantic model
+    profile_create = ProfileCreate(
+        user_id=str(user.id),
+        music=TasteDimension(**random_taste_dimension(MUSIC_ITEMS)),
+        movies=TasteDimension(**random_taste_dimension(MOVIES_ITEMS)),
+        books=TasteDimension(**random_taste_dimension(BOOKS_ITEMS)),
+        tv_shows=TasteDimension(**random_taste_dimension(TV_ITEMS)),
+        podcasts=TasteDimension(**random_taste_dimension(PODCASTS_ITEMS)),
+        games=TasteDimension(**random_taste_dimension(GAMES_ITEMS)),
+        food=TasteDimension(**random_taste_dimension(FOOD_ITEMS)),
+        travel=TasteDimension(**random_taste_dimension(TRAVEL_ITEMS)),
+        hobbies=TasteDimension(**random_taste_dimension(HOBBIES_ITEMS)),
+        values=TasteDimension(**random_taste_dimension(VALUES_ITEMS)),
+    )
     await profile_service.create_profile(profile_create)
 
-    # Create emotional profile
-    emotional_create = type('obj', (object,), {
-        'user_id': str(user.id),
-        'big_five': random_big_five(),
-        'attachment': random_attachment(),
-        'conflict_style': random_conflict_style(),
-        'social_energy': random_social_energy(),
-        'easy_situations': random_easy_situations(),
-        'hard_situations': random_hard_situations(),
-        'input_hash': None,
-    })()
+    # Create emotional profile using Pydantic model
+    emotional_create = EmotionalProfileCreate(
+        user_id=str(user.id),
+        big_five=BigFive(**random_big_five()),
+        attachment=random_attachment(),
+        conflict_style=random_conflict_style(),
+        social_energy=random_social_energy(),
+        easy_situations=random_easy_situations(),
+        hard_situations=random_hard_situations(),
+    )
     await emotional_service.create_emotional_profile(emotional_create)
 
-    # Create preferences
+    # Update preferences using Pydantic model (defaults created by AuthService.create_user)
     min_age = max(18, user.age - 10)
     max_age = min(99, user.age + 10)
-    pref_create = type('obj', (object,), {
-        'user_id': str(user.id),
-        'min_age': min_age,
-        'max_age': max_age,
-        'genders_of_interest': ["everyone"],
-        'cities_of_interest': [],
-        'max_distance_km': None,
-    })()
-    await pref_service.create_preferences(pref_create)
+    pref_update = PreferenceUpdate(
+        min_age=min_age,
+        max_age=max_age,
+        genders_of_interest=["everyone"],
+        cities_of_interest=[],
+        max_distance_km=None,
+    )
+    await pref_service.update_preferences(str(user.id), pref_update)
 
     return user
 
 
-async def seed_users(count: int = 200):
+import argparse
+
+
+async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50):
     """Seed the database with demo users."""
     print(f"Seeding {count} demo users...")
 
-    async for session in get_session():
+    async for session in get_db():
         # Check if already seeded
         from sqlalchemy import select, func
         result = await session.execute(select(func.count(User.id)))
@@ -314,7 +318,7 @@ async def seed_users(count: int = 200):
             try:
                 user = await create_demo_user(session, i)
                 users.append(user)
-                if (i + 1) % 20 == 0:
+                if (i + 1) % 10 == 0:
                     print(f"Created {i + 1} users...")
                     await session.commit()
             except Exception as e:
@@ -327,12 +331,21 @@ async def seed_users(count: int = 200):
         # Precompute some pair scores
         print("Precomputing pair scores...")
         matching_service = MatchingService(session)
-        # Compute scores for first 50 users as a sample
-        sample_users = users[:50]
+        # Compute scores for all users (up to count)
+        sample_users = users
         for i, user1 in enumerate(sample_users):
             for user2 in sample_users[i+1:]:
                 try:
-                    await matching_service.get_or_create_pair_score(str(user1.id), str(user2.id))
+                    pair_score = await matching_service.get_or_create_pair_score(
+                        str(user1.id), str(user2.id)
+                    )
+                    # Run simulation for seed data
+                    emotional_a = await matching_service.emotional_service.get_emotional_profile(str(user1.id))
+                    emotional_b = await matching_service.emotional_service.get_emotional_profile(str(user2.id))
+                    if emotional_a and emotional_b:
+                        await matching_service._run_simulation_stage2(
+                            pair_score, emotional_a, emotional_b, num_runs=simulation_runs
+                        )
                 except Exception as e:
                     print(f"Error computing score for {user1.id}-{user2.id}: {e}")
             if i % 10 == 0:
@@ -343,5 +356,11 @@ async def seed_users(count: int = 200):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Seed demo users")
+    parser.add_argument("--users", type=int, default=50, help="Number of users to create (default: 50)")
+    parser.add_argument("--shortlist-k", type=int, default=10, help="Shortlist K for worker (default: 10)")
+    parser.add_argument("--simulation-runs", type=int, default=50, help="Simulation runs for Stage 2 (default: 50)")
+    args = parser.parse_args()
+
     asyncio.run(init_db())
-    asyncio.run(seed_users(200))
+    asyncio.run(seed_users(args.users, args.shortlist_k, args.simulation_runs))

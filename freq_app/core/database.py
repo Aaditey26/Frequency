@@ -9,6 +9,21 @@ class Base(DeclarativeBase):
     pass
 
 
+# Import all models after Base is defined to avoid circular imports
+# These are imported at module level so Base.metadata knows about them
+from freq_app.models import (  # noqa: F401, E402
+    User,
+    Profile,
+    EmotionalProfile,
+    Preference,
+    Swipe,
+    Match,
+    PairScore,
+    Block,
+    Report,
+)
+
+
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=settings.DEBUG,
