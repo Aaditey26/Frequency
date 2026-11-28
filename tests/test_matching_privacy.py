@@ -105,9 +105,14 @@ class TestMatching:
         score1 = await matching_service.get_or_create_pair_score(
             str(test_user.id), str(second_user.id)
         )
-        original_profile_hash = score1.profile_a_hash  # Store original hash
 
-        # Update user 1's profile (add Jazz)
+        # Determine which user is user_a (canonical ordering)
+        user_a_id, user_b_id = PairScore.canonical_order(test_user.id, second_user.id)
+        user_a_is_test_user = (user_a_id == test_user.id)
+
+        original_profile_hash = score1.profile_a_hash if user_a_is_test_user else score1.profile_b_hash
+
+        # Update test_user's profile (add Jazz)
         await profile_service.update_profile(str(test_user.id), ProfileUpdate(
             music=TasteDimension(items=["Rock", "Jazz"], weights={"Rock": 5, "Jazz": 4}),
         ))
@@ -123,7 +128,8 @@ class TestMatching:
         )
 
         # Score should have been recomputed (hash changed)
-        assert score2.profile_a_hash == new_profile_hash, "Pair score should update to new profile hash"
+        expected_hash = score2.profile_a_hash if user_a_is_test_user else score2.profile_b_hash
+        assert expected_hash == new_profile_hash, "Pair score should update to new profile hash"
 
     async def test_input_hash_changes_on_update(
         self, test_session: AsyncSession, test_user

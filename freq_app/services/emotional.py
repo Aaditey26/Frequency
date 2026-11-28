@@ -195,7 +195,7 @@ class EmotionalProfileService:
         return True
 
     def profile_to_frequency_dict(self, profile: EmotionalProfile) -> Dict[str, Any]:
-        """Convert emotional profile to Frequency VirtualPerson format.
+        """Convert emotional profile to Frequency VirtualPerson format (legacy dict format).
 
         This is used ONLY for the simulation, never exposed to other users.
         """
@@ -203,16 +203,25 @@ class EmotionalProfileService:
 
         if profile.big_five:
             bf = profile.big_five
+            # Convert 0-1 float to 0-10 int
             result["personality"] = {
-                "openness": bf.get("openness", 0.5),
-                "conscientiousness": bf.get("conscientiousness", 0.5),
-                "extraversion": bf.get("extraversion", 0.5),
-                "agreeableness": bf.get("agreeableness", 0.5),
-                "neuroticism": bf.get("neuroticism", 0.5),
+                "openness": int(round(bf.get("openness", 0.5) * 10)),
+                "conscientiousness": int(round(bf.get("conscientiousness", 0.5) * 10)),
+                "extraversion": int(round(bf.get("extraversion", 0.5) * 10)),
+                "agreeableness": int(round(bf.get("agreeableness", 0.5) * 10)),
+                "neuroticism": int(round(bf.get("neuroticism", 0.5) * 10)),
             }
 
         if profile.attachment:
             att = profile.attachment
+            # Determine dominant attachment style
+            max_style = max(att.items(), key=lambda x: x[1])[0] if att else "secure"
+            style_map = {
+                "secure": "secure",
+                "anxious": "anxious",
+                "avoidant": "avoidant",
+                "disorganized": "mixed",
+            }
             result["attachment"] = {
                 "secure": att.get("secure", 0.5),
                 "anxious": att.get("anxious", 0.2),
@@ -222,6 +231,15 @@ class EmotionalProfileService:
 
         if profile.conflict_style:
             cs = profile.conflict_style
+            # Determine dominant conflict style
+            max_style = max(cs.items(), key=lambda x: x[1])[0] if cs else "talk_it_out"
+            style_map = {
+                "pursue": "talk_it_out",
+                "withdraw": "avoid",
+                "escalate": "escalate",
+                "need_space_first": "need_space_first",
+                "check_in_gently": "talk_it_out",
+            }
             result["conflict_style"] = {
                 "pursue": cs.get("pursue", 0.3),
                 "withdraw": cs.get("withdraw", 0.3),
@@ -232,19 +250,126 @@ class EmotionalProfileService:
 
         if profile.social_energy:
             se = profile.social_energy
+            # Convert 0-1 float to 1-10 int
             result["social_energy"] = {
-                "recharges_alone": se.get("recharges_alone", 0.5),
-                "recharges_with_others": se.get("recharges_with_others", 0.5),
-                "group_comfort": se.get("group_comfort", 0.5),
-                "one_on_one_preference": se.get("one_on_one_preference", 0.5),
+                "recharges_alone": max(1, int(round(se.get("recharges_alone", 0.5) * 10))),
+                "recharges_with_others": max(1, int(round(se.get("recharges_with_others", 0.5) * 10))),
+                "group_comfort": max(1, int(round(se.get("group_comfort", 0.5) * 10))),
+                "one_on_one_preference": max(1, int(round(se.get("one_on_one_preference", 0.5) * 10))),
             }
 
-        # Easy situations
+        # Easy situations - convert list of strings to dict with default rating 5
         if profile.easy_situations:
-            result["easy_situations"] = profile.easy_situations
+            result["easy_situations"] = {
+                situation: 5 for situation in profile.easy_situations
+            }
 
-        # Hard situations with trait ratings and what helps
+        # Hard situations - convert list of {situation, trait_rating, what_helps} to dict
         if profile.hard_situations:
-            result["hard_situations"] = profile.hard_situations
+            result["hard_situations"] = {
+                item.get("situation"): item.get("trait_rating", 5)
+                for item in profile.hard_situations
+                if item.get("situation")
+            }
+
+            # What helps - extract from hard_situations
+            what_helps_dict = {}
+            for item in profile.hard_situations:
+                action = item.get("what_helps")
+                rating = item.get("trait_rating", 5)
+                if action:
+                    # Use the highest rating if same action appears multiple times
+                    what_helps_dict[action] = max(what_helps_dict.get(action, 0), rating)
+            if what_helps_dict:
+                result["what_helps"] = what_helps_dict
 
         return result
+
+    def profile_to_frequency_emotional_profile(self, profile: EmotionalProfile):
+        """Convert database EmotionalProfile to Frequency EmotionalProfile model."""
+        from frequency.emotional.models import (
+            EmotionalProfile as FreqEmotionalProfile,
+            PersonalityProfile,
+            SocialEnergy,
+            AttachmentStyle,
+            ConflictStyle,
+            SituationRating,
+            WhatHelpsRating,
+        )
+
+        # Convert Big Five (0-1 float -> 0-10 int)
+        big_five = profile.big_five or {}
+        personality = PersonalityProfile(
+            openness=int(round(big_five.get("openness", 0.5) * 10)),
+            conscientiousness=int(round(big_five.get("conscientiousness", 0.5) * 10)),
+            extraversion=int(round(big_five.get("extraversion", 0.5) * 10)),
+            agreeableness=int(round(big_five.get("agreeableness", 0.5) * 10)),
+            neuroticism=int(round(big_five.get("neuroticism", 0.5) * 10)),
+        )
+
+        # Convert attachment (determine dominant style)
+        attachment = profile.attachment or {}
+        if attachment:
+            dominant = max(attachment.items(), key=lambda x: x[1])[0]
+            style_map = {
+                "secure": AttachmentStyle.SECURE,
+                "anxious": AttachmentStyle.ANXIOUS,
+                "avoidant": AttachmentStyle.AVOIDANT,
+                "disorganized": AttachmentStyle.MIXED,
+            }
+            attachment_style = style_map.get(dominant, AttachmentStyle.SECURE)
+        else:
+            attachment_style = AttachmentStyle.SECURE
+        personality.attachment_style = attachment_style
+
+        # Convert conflict style (determine dominant style)
+        conflict = profile.conflict_style or {}
+        if conflict:
+            dominant = max(conflict.items(), key=lambda x: x[1])[0]
+            style_map = {
+                "pursue": ConflictStyle.TALK_IT_OUT,
+                "withdraw": ConflictStyle.AVOID,
+                "escalate": ConflictStyle.ESCALATE,
+                "need_space_first": ConflictStyle.NEED_SPACE_FIRST,
+                "check_in_gently": ConflictStyle.TALK_IT_OUT,
+            }
+            conflict_style = style_map.get(dominant, ConflictStyle.TALK_IT_OUT)
+        else:
+            conflict_style = ConflictStyle.TALK_IT_OUT
+        personality.conflict_style = conflict_style
+
+        # Convert social energy (0-1 float -> 1-10 int)
+        se = profile.social_energy or {}
+        social_energy = SocialEnergy(
+            time_with_people_feels_good=max(1, int(round(se.get("recharges_with_others", 0.5) * 10))),
+            alone_time_needed=max(1, int(round(se.get("recharges_alone", 0.5) * 10))),
+            meet_frequency=max(1, int(round(se.get("group_comfort", 0.5) * 10))),
+        )
+
+        # Convert easy situations
+        easy_situations = []
+        if profile.easy_situations:
+            for s in profile.easy_situations:
+                easy_situations.append(SituationRating(situation=s, rating=5))
+
+        # Convert hard situations and what_helps
+        hard_situations = []
+        what_helps = []
+        if profile.hard_situations:
+            for item in profile.hard_situations:
+                situation = item.get("situation")
+                trait_rating = item.get("trait_rating", 5)
+                what_helps_action = item.get("what_helps")
+                if situation:
+                    hard_situations.append(SituationRating(situation=situation, rating=trait_rating))
+                if what_helps_action:
+                    what_helps.append(WhatHelpsRating(action=what_helps_action, rating=trait_rating))
+
+        return FreqEmotionalProfile(
+            user_id=str(profile.user_id),
+            personality=personality,
+            social_energy=social_energy,
+            easy_situations=easy_situations,
+            hard_situations=hard_situations,
+            what_helps=what_helps,
+        )

@@ -103,11 +103,9 @@ class MatchingService:
         await self.session.refresh(pair_score)
 
         # Stage 2: Simulation (async, only if both have emotional profiles)
-        if emotional_a and emotional_b:
-            # In production, this would be queued to a background worker
-            # For now, compute synchronously if enabled
-            if settings.ENABLE_SIMULATION_STAGE2:
-                await self._run_simulation_stage2(pair_score, emotional_a, emotional_b)
+        # In production, this is queued to a background worker.
+        # We do NOT run it synchronously here - the worker handles it.
+        # The pair_score remains provisional (is_provisional=True) until the worker processes it.
 
         return pair_score
 
@@ -160,6 +158,7 @@ class MatchingService:
         pair_score: PairScore,
         emotional_a: EmotionalProfile,
         emotional_b: EmotionalProfile,
+        num_runs: Optional[int] = None,
     ) -> None:
         """Run the 90-day Frequency simulation for a pair.
 
@@ -170,41 +169,27 @@ class MatchingService:
         from frequency.emotional import VirtualPerson
 
         try:
-            # Convert to Frequency format
-            person_a_data = self.emotional_service.profile_to_frequency_dict(emotional_a)
-            person_b_data = self.emotional_service.profile_to_frequency_dict(emotional_b)
-
-            # Create VirtualPerson objects
-            # Note: We need taste profiles too for the simulation
+            # Get taste profiles
             profile_a = await self.profile_service.get_profile(pair_score.user_a_id)
             profile_b = await self.profile_service.get_profile(pair_score.user_b_id)
 
-            person_a_data["taste"] = self.profile_service.profile_to_frequency_dict(profile_a)
-            person_b_data["taste"] = self.profile_service.profile_to_frequency_dict(profile_b)
+            if not profile_a or not profile_b:
+                raise ValueError("Missing taste profiles for simulation")
 
-            person_a = VirtualPerson(
-                id=str(pair_score.user_a_id),
-                **person_a_data
-            )
-            person_b = VirtualPerson(
-                id=str(pair_score.user_b_id),
-                **person_b_data
-            )
+            # Convert to Frequency models
+            freq_profile_a = self.profile_service.profile_to_frequency_userprofile(profile_a)
+            freq_profile_b = self.profile_service.profile_to_frequency_userprofile(profile_b)
+            freq_emotional_a = self.emotional_service.profile_to_frequency_emotional_profile(emotional_a)
+            freq_emotional_b = self.emotional_service.profile_to_frequency_emotional_profile(emotional_b)
 
-            # Create profiles for batch simulation
-            from frequency.models import UserProfile
-            freq_profile_a = UserProfile(
-                user_id=str(pair_score.user_a_id),
-                name=profile_a.user.first_name if profile_a.user else "User A"
-            )
-            freq_profile_b = UserProfile(
-                user_id=str(pair_score.user_b_id),
-                name=profile_b.user.first_name if profile_b.user else "User B"
-            )
+            # Create VirtualPerson objects using the proper factory method
+            person_a = VirtualPerson.from_profiles(freq_profile_a, freq_emotional_a)
+            person_b = VirtualPerson.from_profiles(freq_profile_b, freq_emotional_b)
 
             # Run batch simulation with config
+            simulation_runs = num_runs or settings.STAGE2_SIMULATION_RUNS
             config = SimulationConfig(
-                num_runs=settings.SIMULATION_RUNS,
+                num_runs=simulation_runs,
                 seed=settings.SIMULATION_SEED,
             )
 
@@ -221,14 +206,16 @@ class MatchingService:
             pair_score.simulation_ci_low = round(result.wilson_ci_low * 100, 1)
             pair_score.simulation_ci_high = round(result.wilson_ci_high * 100, 1)
             pair_score.simulation_runs = result.total_runs
-            pair_score.simulation_seed = result.runs[0].seed if result.runs else config.seed
+            pair_score.simulation_seed = config.seed
             pair_score.is_provisional = False
 
             await self.session.flush()
 
         except Exception as e:
             # Log error but don't fail - keep provisional taste score
+            import traceback
             print(f"Simulation failed for pair {pair_score.id}: {e}")
+            traceback.print_exc()
             pair_score.is_provisional = True
             await self.session.flush()
 

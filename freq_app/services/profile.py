@@ -39,10 +39,11 @@ class ProfileService:
         json_str = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(json_str.encode()).hexdigest()[:64]
 
-    async def get_profile(self, user_id: str) -> Optional[Profile]:
+    async def get_profile(self, user_id: str | UUID) -> Optional[Profile]:
         """Get user's profile."""
+        uid = user_id if isinstance(user_id, UUID) else UUID(user_id)
         result = await self.session.execute(
-            select(Profile).where(Profile.user_id == UUID(user_id))
+            select(Profile).where(Profile.user_id == uid)
         )
         return result.scalar_one_or_none()
 
@@ -138,3 +139,41 @@ class ProfileService:
                 if affinity_dict:
                     result[dim] = affinity_dict
         return result
+
+    def profile_to_frequency_userprofile(self, profile: Profile) -> "UserProfile":
+        """Convert database Profile to Frequency UserProfile model."""
+        from frequency.models import UserProfile, InterestItem, AffinityLevel
+
+        # Map our 10 dimensions to Frequency interest categories
+        # We'll use InterestItem for all dimensions since they're general interests
+        freq_profile = UserProfile(
+            user_id=str(profile.user_id),
+            display_name=profile.user.first_name if profile.user else "User",
+        )
+
+        for dim in self.TASTE_DIMENSIONS:
+            dim_data = getattr(profile, dim)
+            if dim_data and dim_data.get("items"):
+                items = dim_data.get("items", [])
+                weights = dim_data.get("weights", {})
+                for item in items:
+                    weight = weights.get(item, 3)
+                    # Map weight 1-5 to AffinityLevel
+                    if weight >= 5:
+                        affinity = AffinityLevel.OBSESSED
+                    elif weight >= 4:
+                        affinity = AffinityLevel.ENTHUSIAST
+                    elif weight >= 3:
+                        affinity = AffinityLevel.REGULAR
+                    else:
+                        affinity = AffinityLevel.CASUAL
+
+                    interest = InterestItem(
+                        name=item,
+                        category=dim,
+                        affinity=affinity,
+                        affinity_weight=weight / 5.0,  # Normalize to 0-1
+                    )
+                    freq_profile.interests.append(interest)
+
+        return freq_profile
