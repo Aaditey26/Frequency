@@ -158,12 +158,31 @@ All pair tables (matches, pair_scores, swipes) use `user_a_id < user_b_id` (UUID
 | `DATABASE_URL` | sqlite+aiosqlite:///./frequency.db | Database connection |
 | `SECRET_KEY` | dev-secret | JWT signing key |
 | `STAGE1_SHORTLIST_K` | 100 | Stage 1 candidate pool |
-| `STAGE2_SIMULATION_RUNS` | 100 | Monte Carlo runs |
+| `STAGE2_SIMULATION_RUNS` | 100 | Monte Carlo runs (production) |
 | `SIMULATION_SEED` | 42 | Reproducible simulation |
 | `SATISFACTION_THRESHOLD` | 0.45 | Simulation success threshold |
 | `FEED_EXPLORATION_SHARE` | 0.2 | Exploration % in feed |
 | `ENABLE_SIMULATION_STAGE2` | true | Enable Stage 2 |
 | `CORS_ORIGINS` | ["http://localhost:3000"] | Frontend origins |
+
+## Stage 2 Simulation Worker Configuration (`WorkerConfig`)
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `batch_size` | 20 | Pairs per batch |
+| `simulation_runs` | 50 | Runs per pair (demo/seed: 50, production: 200) |
+| `batch_interval` | 1.0s | Delay between batches |
+| `active_user_days` | 7 | Priority window for active users |
+| `max_batch_time` | 30s | Max time per batch (non-blocking) |
+| `shortlist_k` | 20 | Top pairs per user for Stage 2 |
+
+## Benchmark Results (Simulation Worker)
+
+**Environment**: Python 3.14, SQLite, 100 pairs processed
+- **Average time per pair**: 0.543s (50 simulation runs)
+- **200-user seed projection** (shortlist K=20 = 4,000 pairs): ~36 minutes
+- **200-user full projection** (all 19,900 pairs): ~180 minutes (3 hours)
+- **Production recommendation**: Use K=20 shortlist, 50 runs for demo/seed, 200 runs for production
 
 ## API Endpoints
 
@@ -285,6 +304,40 @@ All pair tables (matches, pair_scores, swipes) use `user_a_id < user_b_id` (UUID
 6. **SQL Injection**: SQLAlchemy ORM with parameterized queries
 6. **CORS**: Restricted to configured origins
 7. **Rate Limiting**: Swipe rate limit (configurable)
+
+## Privacy Rules (Critical - Never Violate)
+
+The following data is **PRIVATE** and must **NEVER** be exposed to other users or in any API response except to the owning user:
+
+| Data Type | Fields | Exposure |
+|-----------|--------|----------|
+| **Big Five Personality** | openness, conscientiousness, extraversion, agreeableness, neuroticism | Self only |
+| **Attachment Style** | secure, anxious, avoidant, disorganized scores | Self only |
+| **Conflict Style** | pursue, withdraw, escalate, need_space_first, check_in_gently | Self only |
+| **Social Energy** | recharges_alone, recharges_with_others, group_comfort, one_on_one_preference | Self only |
+| **Easy Situations** | List of energy-giving situations with ratings | Self only |
+| **Hard Situations** | situation, trait_rating (1-5), what_helps | **SELF ONLY** |
+| **What Helps** | Action + rating from hard situations | Self only |
+
+### Enforcement Mechanisms
+
+1. **Database Separation**: `emotional_profiles` table separate from `profiles`
+2. **API Design**: No endpoints return emotional data for other users
+3. **Schema Exclusion**: Feed/Profile schemas (`FeedItem`, `ProfileResponse`, `ProfileWithScore`) have NO emotional fields
+4. **Simulation-Only Access**: `EmotionalProfileService.profile_to_frequency_emotional_profile()` called ONLY in `MatchingService._run_simulation_stage2()`
+5. **Test Coverage**: `tests/test_matching_privacy.py` validates:
+   - Emotional profile never in feed responses
+   - Emotional profile only accessible by owner
+   - Hard situations with trait_rating and what_helps never shared
+   - `what_helps` field never exposed via any API
+
+### What IS Shared (Public Compatibility Data)
+
+- `taste_score` (0-100): Mutual affinity overlap across 10 dimensions
+- `simulation_score` (0-100): % of 90-day runs that succeeded (Wilson CI)
+- `simulation_ci_low/high`: Confidence interval bounds
+- Match reasons: Shared interests (e.g., "Both love Rock music", "Both enjoy Sci-Fi movies")
+- These are **aggregated scores** and **taste-based reasons only** - no emotional traits exposed
 
 ## Deployment
 
