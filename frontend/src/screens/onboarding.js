@@ -1,7 +1,8 @@
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { router } from '../router.js';
-import { showToast } from '../toast.js';
+// Use window.showToast which is initialized in main.js with the toast element
+const showToast = (message, type = 'success') => window.showToast?.(message, type);
 
 const TASTE_CATEGORIES = [
   { key: 'music', label: 'Music', hint: 'Artists, genres, albums, songs' },
@@ -211,8 +212,13 @@ export function bindOnboardingEvents() {
   function showStep(step) {
     currentStep = step;
     stepsEls.forEach((el, i) => {
-      el.classList.toggle('active', i === step);
-      el.hidden = i !== step;
+      if (i === step) {
+        el.classList.add('active');
+        el.style.display = 'block';
+      } else {
+        el.classList.remove('active');
+        el.style.display = 'none';
+      }
     });
     progressSteps.forEach((el, i) => {
       el.classList.toggle('active', i === step);
@@ -244,9 +250,13 @@ export function bindOnboardingEvents() {
       onboardingData.emotional.easy_situations = Array.from(document.querySelectorAll('#easyTags .taste-tag.selected')).map(t => t.dataset.name);
       onboardingData.emotional.hard_situations = [];
       document.querySelectorAll('.hard-situation').forEach(el => {
-        const situation = el.querySelector('.hard-situation-input').value.trim();
-        const trait = parseInt(el.querySelector('.hard-trait-input').value) || 3;
-        const helps = el.querySelector('.hard-helps-input').value.trim();
+        const situationInput = el.querySelector('.hard-situation-input');
+        const traitInput = el.querySelector('.hard-trait-input');
+        const helpsInput = el.querySelector('.hard-helps-input');
+        if (!situationInput || !traitInput || !helpsInput) return;
+        const situation = situationInput.value.trim();
+        const trait = parseInt(traitInput.value) || 3;
+        const helps = helpsInput.value.trim();
         if (situation) onboardingData.emotional.hard_situations.push({ situation, trait_rating: trait, what_helps: helps });
       });
     }
@@ -261,12 +271,14 @@ export function bindOnboardingEvents() {
   }
 
   btnNext.addEventListener('click', async () => {
+    console.log('btnNext clicked, currentStep:', currentStep);
     if (!(await validateStep(currentStep))) return;
     collectStepData(currentStep);
 
     if (currentStep < steps.length - 1) {
       showStep(currentStep + 1);
     } else {
+      console.log('Last step, calling saveOnboarding...');
       await saveOnboarding();
     }
   });
@@ -409,11 +421,16 @@ async function saveOnboarding() {
   btnNext.textContent = 'Saving...';
 
   try {
+    console.log('=== saveOnboarding START ===');
+    console.log('onboardingData:', JSON.stringify(onboardingData, null, 2));
+
     // Update profile (about)
+    console.log('Calling api.profile.create...');
     await api.profile.create({
       ...onboardingData.about,
       // Taste dimensions will be saved via profile update
     });
+    console.log('Profile created');
 
     // Save tastes
     for (const [category, items] of Object.entries(onboardingData.tastes)) {
@@ -423,25 +440,46 @@ async function saveOnboarding() {
           weights: Object.fromEntries(items.map(i => [i.name, i.weight])),
         }
       };
+      console.log('Saving taste category:', category, tasteData);
       await api.profile.update(tasteData);
     }
+    console.log('Tastes saved');
 
     // Save emotional
     if (onboardingData.emotional.easy_situations.length || onboardingData.emotional.hard_situations.length) {
-      await api.emotional.create(onboardingData.emotional);
+      console.log('Saving emotional data:', onboardingData.emotional);
+      try {
+        await api.emotional.create(onboardingData.emotional);
+        console.log('Emotional create API call completed');
+      } catch (emotionalErr) {
+        console.error('Emotional create ERROR:', emotionalErr);
+        throw emotionalErr;
+      }
     }
+    console.log('Emotional saved');
 
     // Update preferences (basic) - preferences already created during quick start
+    console.log('Updating preferences...');
     await api.preferences.update({
       min_age: 18,
       max_age: 99,
       genders_of_interest: ['everyone'],
     });
+    console.log('Preferences updated');
 
     showToast('Profile saved! Finding your matches...');
-    // Small delay to let toast appear before navigation
-    setTimeout(() => router.navigate('swipe'), 500);
+    console.log('=== saveOnboarding END, navigating to swipe ===');
+    // Navigate directly - router.navigate is async and will await the screen render
+    try {
+      await router.navigate('swipe');
+      console.log('Navigation to swipe completed');
+    } catch (navErr) {
+      console.error('Navigation error:', navErr);
+      showToast('Profile saved but navigation failed', 'error');
+    }
   } catch (err) {
+    console.error('=== Onboarding save ERROR ===:', err);
+    console.error('Error stack:', err.stack);
     showToast(err.message, 'error');
   } finally {
     btnNext.disabled = false;

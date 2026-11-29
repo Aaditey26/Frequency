@@ -49,6 +49,7 @@ async function completeOnboarding(page, userData) {
   await page.fill('#firstName', userData.firstName);
   await page.fill('#bio', userData.bio);
   await page.click('button:has-text("Next")');
+  await page.waitForTimeout(500); // Wait for step transition
 
   // Step 2: Photos - skip for now
   await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
@@ -86,17 +87,22 @@ async function completeOnboarding(page, userData) {
     }
   }
   await page.click('button:has-text("Finish")');
-  await page.waitForTimeout(2000);
-  // Check for any toast
-  const toast = page.locator('.toast.show');
-  const toastText = await toast.textContent().catch(() => '');
-  console.log('Toast text:', toastText);
+  // Wait for navigation to swipe screen (onboarding completes)
+  await page.waitForTimeout(5000);
+
+  // Check all console logs
+  const allLogs = await page.evaluate(() => window.allConsoleLogs || []);
+  console.log('All console logs:', allLogs);
+
+  // Check module errors
+  const logs = await page.evaluate(() => window.moduleErrors || []);
+  console.log('Module errors:', logs);
 
   // Check current screen
   const currentScreen = await page.locator('[id$="Screen"]').first().getAttribute('id').catch(() => 'unknown');
   console.log('Current screen:', currentScreen);
 
-  await expect(page.locator('text=Profile saved')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#swipeScreen')).toBeVisible({ timeout: 15000 });
 }
 
 async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {

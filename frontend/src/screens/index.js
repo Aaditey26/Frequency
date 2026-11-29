@@ -49,13 +49,15 @@ export async function renderScreen(screenName, user) {
     currentBindings.cleanup();
   }
 
-  // Bind events for new screen (deferred to next tick)
-  setTimeout(() => {
+  // Bind events for new screen (synchronously after HTML is inserted)
+  // The caller (renderCurrentScreen) sets main.innerHTML = html, then calls this
+  // We use a microtask to ensure DOM is ready
+  queueMicrotask(() => {
     const binder = screenBindings[screenName];
     if (binder) {
       currentBindings = binder() || {};
     }
-  }, 0);
+  });
 
   return html;
 }

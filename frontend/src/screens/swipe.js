@@ -79,17 +79,21 @@ export function bindSwipeEvents() {
   async function loadFeed() {
     showLoading(true);
     try {
+      console.log('Loading feed...');
       const feed = await api.feed.get({ limit: 1 });
+      console.log('Feed response:', JSON.stringify(feed, null, 2));
       showLoading(false);
       if (feed.items?.length > 0) {
         renderCard(feed.items[0]);
         emptyState.style.display = 'none';
       } else {
+        console.log('Feed empty, showing empty state');
         cardContainer.innerHTML = '';
         emptyState.style.display = 'flex';
         swipeActions.style.display = 'none';
       }
     } catch (err) {
+      console.error('Feed load error:', err);
       showLoading(false);
       showToast('Failed to load feed', 'error');
       emptyState.style.display = 'flex';

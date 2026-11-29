@@ -11,6 +11,17 @@ export async function init() {
 
   // Capture any unhandled errors
   window.moduleErrors = [];
+  window.allConsoleLogs = [];
+  const originalLog = console.log;
+  console.log = (...args) => {
+    window.allConsoleLogs.push(args.map(a => String(a)).join(' '));
+    originalLog.apply(console, args);
+  };
+  const originalError = console.error;
+  console.error = (...args) => {
+    window.allConsoleLogs.push('ERROR: ' + args.map(a => String(a)).join(' '));
+    originalError.apply(console, args);
+  };
   window.addEventListener('error', (e) => {
     console.log('WINDOW ERROR:', e.message);
     window.moduleErrors.push(e.message);

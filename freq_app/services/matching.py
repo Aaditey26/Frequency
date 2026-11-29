@@ -309,13 +309,9 @@ class MatchingService:
         if prefs:
             if "everyone" not in prefs.genders_of_interest:
                 query = query.where(User.gender.in_(prefs.genders_of_interest))
-            # Filter by age using date_of_birth (age is a property, not a column)
-            from datetime import date, timedelta
-            today = date.today()
-            max_dob = today.replace(year=today.year - prefs.min_age)
-            min_dob = today.replace(year=today.year - prefs.max_age - 1)
-            query = query.where(User.date_of_birth <= max_dob)
-            query = query.where(User.date_of_birth >= min_dob)
+            # Filter by age using age column
+            query = query.where(User.age >= prefs.min_age)
+            query = query.where(User.age <= prefs.max_age)
             if prefs.cities_of_interest:
                 query = query.where(User.city.in_(prefs.cities_of_interest))
 

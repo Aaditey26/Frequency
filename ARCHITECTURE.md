@@ -127,7 +127,7 @@ Frequency is a multi-user dating app backend built with FastAPI, SQLAlchemy 2.0,
 ### Key Tables
 
 ```sql
-users                    -- Core user accounts
+users                    -- Core user accounts (display_name, device_secret_hash, recovery_code_hash, age, city, gender, is_active, is_verified, created_at)
 profiles                 -- 10-dimension taste profiles (JSONB)
 emotional_profiles       -- Private emotional data (JSONB)
 preferences              -- Matching preferences
@@ -186,13 +186,14 @@ All pair tables (matches, pair_scores, swipes) use `user_a_id < user_b_id` (UUID
 
 ## API Endpoints
 
-### Auth
-- `POST /auth/signup` - Register
-- `POST /auth/login` - Email/password login
+### Auth (Quick Start Prototype)
+- `POST /auth/quick-start` - Create account with display name, age, gender, city, invite code, 18+ confirmation. Returns device_secret, recovery_code, access_token, refresh_token.
+- `POST /auth/device-secret` - Authenticate with device secret. Returns access_token, refresh_token.
+- `POST /auth/recover` - Recover account with display_name + recovery_code. Returns new device_secret, new recovery_code, access_token, refresh_token.
 - `POST /auth/refresh` - Refresh access token
-- `POST /auth/magic-link` - Request magic link
 - `GET /auth/me` - Current user profile
 - `POST /auth/logout` - Logout (client-side)
+- `DELETE /auth/me` - Delete account and all data
 
 ### Profile
 - `GET /profile` - Get my taste profile
@@ -236,10 +237,14 @@ All pair tables (matches, pair_scores, swipes) use `user_a_id < user_b_id` (UUID
 
 ## Data Flow
 
-### Signup → Feed
+### Quick Start → Feed
 ```
-1. POST /auth/signup
+1. POST /auth/quick-start {display_name, age, gender, city, invite_code, confirmed_adult}
+   → Validate invite code (dev mode: default "dev-invite-123", non-dev: must be set in env)
+   → Generate device_secret (32 bytes), hash with SHA-256
+   → Generate recovery_code, hash with SHA-256
    → Create User + default Preferences
+   → Return device_secret, recovery_code, access_token, refresh_token
 2. POST /profile (taste)
    → Create Profile + compute input_hash
 3. POST /emotional (optional)
@@ -315,14 +320,92 @@ The current single-worker design with SQLite is suitable for development and sma
 
 ## Security Considerations
 
-1. **Password Security**: bcrypt with high rounds, never logged
+1. **Device Secret Security**: SHA-256 hashed, 32 bytes (256 bits) entropy
 2. **JWT Security**: Short-lived access tokens, secure refresh rotation
 3. **Data Privacy**: Emotional profile never in API responses
 4. **Authorization**: All endpoints require valid JWT
 5. **Input Validation**: Pydantic v2 on all requests
 6. **SQL Injection**: SQLAlchemy ORM with parameterized queries
-6. **CORS**: Restricted to configured origins
-7. **Rate Limiting**: Swipe rate limit (configurable)
+7. **CORS**: Restricted to configured origins
+8. **Rate Limiting**: Swipe rate limit (configurable)
+
+## Prototype Security Model
+
+This section documents the security model for the friends-only prototype. It is intentionally simpler than production-grade security and documents what is deliberately NOT implemented yet.
+
+### What the Device Secret Protects
+
+- **Identity**: The device secret is the sole credential. It is a 32-byte (256-bit) random value generated server-side and returned once at account creation.
+- **Authentication**: All API requests require `Authorization: Bearer <access_token>` where the access token is obtained by presenting the device secret to `/auth/device-secret`.
+- **Storage**: The device secret is stored in the user's localStorage (browser) and should be copied to a password manager. The server stores only SHA-256(device_secret).
+- **Scope**: With the device secret, a user can read/write their own profile, preferences, emotional profile, swipes, matches, blocks, and reports. They CANNOT read other users' private data (emotional profiles, device secrets, recovery codes).
+
+### What the Invite Code Protects
+
+- **Access Control**: The invite code (`APP_INVITE_CODE` env var) gates who can create accounts. In dev mode (`IS_DEV_MODE=true`), the default "dev-invite-123" works. In production mode (`IS_DEV_MODE=false`), the env var MUST be set to a non-default value.
+- **No Rate Limiting**: There is no rate limiting on quick-start or device-secret endpoints in the prototype. The invite code is the primary abuse barrier.
+- **No Email Verification**: No email is collected, so no verification loop exists. The invite code is the only proof of "invited" status.
+
+### What Is Deliberately NOT Implemented Yet
+
+| Feature | Status | Reason |
+|---------|--------|--------|
+| **Passwords / Email+Password Auth** | Removed | Replaced by device secret flow |
+| **Email Verification / Magic Links** | Removed | No email collected |
+| **Account Recovery via Email** | Not implemented | Optional recovery code (one-time) replaces this |
+| **Moderation Tools** | Minimal | Block/report endpoints exist; no admin dashboard or automated moderation |
+| **Rate Limiting** | Swipes only | No rate limiting on auth endpoints (invite code is the gate) |
+| **Device Secret Rotation** | Not implemented | Device secret is permanent; recovery code generates new one |
+| **Multi-Device Sync** | Not implemented | Device secret works on multiple devices but no sync protocol |
+| **Session Management** | Basic | 7-day access tokens, 30-day refresh; no device tracking or revocation list |
+| **Audit Logging** | None | No audit trail for auth events |
+| **CAPTCHA / Bot Protection** | None | Invite code is the only barrier |
+| **Account Lockout** | None | Failed auth attempts not tracked |
+| **2FA / WebAuthn** | None | Prototype scope |
+| **Password Reset Flow** | Replaced | Recovery code flow (one-time use) |
+| **Data Export / GDPR** | None | `DELETE /auth/me` deletes all data |
+| **Encryption at Rest** | None | SQLite file; production would use PostgreSQL + encryption |
+| **Secrets Management** | .env file | Production should use secret manager |
+
+### Recovery Code Flow (Optional)
+
+- Generated once at account creation alongside device secret
+- SHA-256 hashed on server (`recovery_code_hash`)
+- One-time use: `POST /auth/recover {display_name, recovery_code}` returns new device secret + new recovery code
+- Old device secret and recovery code are invalidated
+- User must save the new credentials immediately
+- If lost: account is unrecoverable (by design for prototype)
+
+### Threat Model Summary
+
+| Threat | Mitigation | Gap |
+|--------|------------|-----|
+| Uninvited sign-ups | Invite code required | None if code leaked |
+| Device secret theft (localStorage) | User responsibility to save securely | No rotation, no device binding |
+| Device secret theft (network) | HTTPS required in production | None in dev (HTTP) |
+| Brute force device secret | 256-bit entropy | No rate limiting on auth |
+| Recovery code theft | One-time use, generates new secret | No notification to user |
+| Emotional data leak | Never in API responses, separate table | Simulation runs access it (server-side only) |
+| SQL injection | SQLAlchemy ORM | None |
+| XSS | No user-generated HTML rendered | Content sanitization needed for production |
+| CSRF | JWT in Authorization header (not cookies) | None |
+| Replay attacks | Short-lived access tokens (7d) | No nonce/challenge |
+
+### Production Hardening Checklist
+
+Before promoting beyond friends-only prototype:
+1. [ ] Add rate limiting on `/auth/quick-start` and `/auth/device-secret`
+2. [ ] Implement device secret rotation / multi-device management
+3. [ ] Add audit logging for auth events
+4. [ ] Add account lockout after failed attempts
+5. [ ] Implement WebAuthn / passkeys for recovery
+6. [ ] Add CAPTCHA or proof-of-work for quick-start
+7. [ ] Move secrets to secret manager (not .env)
+8. [ ] Enable encryption at rest (PostgreSQL + TDE)
+9. [ ] Add moderation dashboard and automated spam detection
+10. [ ] Implement session revocation / device tracking
+11. [ ] Add data export / GDPR compliance
+12. [ ] Security audit / penetration test
 
 ## Privacy Rules (Critical - Never Violate)
 
