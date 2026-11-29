@@ -63,3 +63,7 @@ frequency.db*
 *.db-wal
 *.db-shm
 *.sqlite3
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
