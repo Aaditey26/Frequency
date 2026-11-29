@@ -67,6 +67,8 @@ async def health_check():
 # Serve static files (PWA)
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
+    # Mount static files at /assets for Vite build output, and /static for other static files
+    app.mount("/assets", StaticFiles(directory=os.path.join(static_dir, "assets")), name="assets")
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
     # Root - serve PWA
@@ -114,7 +116,8 @@ if os.path.exists(static_dir):
            path.startswith("emotional/") or path.startswith("preferences/") or path.startswith("feed/") or \
            path.startswith("swipe/") or path.startswith("matches/") or path.startswith("block/") or \
            path.startswith("report/") or path.startswith("health") or path.startswith("static/") or \
-           path.startswith("sw.js") or path.startswith("manifest.json") or path.startswith("icons/"):
+           path.startswith("assets/") or path.startswith("sw.js") or path.startswith("manifest.json") or \
+           path.startswith("icons/"):
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Not found"}, status_code=404)
 

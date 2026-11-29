@@ -5,7 +5,7 @@ import { registerSW } from './sw-register.js';
 import { renderScreen } from './screens/index.js';
 import { showToast } from './toast.js';
 
-export export async function init() {
+export async function init() {
   eval("console.log('main.js init() CALLED')");
   eval("console.log('document.readyState:', document.readyState)");
 
@@ -145,3 +145,14 @@ export export async function init() {
   eval("console.log('router.init() completed')");
   registerSW();
 }
+
+// ES modules are deferred; DOM is ready by the time this runs
+// Expose init for inline script fallback and ensure it runs
+const _boot = (() => {
+  window.__frequencyInit = init;
+  // Auto-run if DOM is ready
+  if (document.readyState !== 'loading') {
+    init().catch(err => console.error('init failed:', err));
+  }
+})();
+export { _boot };
