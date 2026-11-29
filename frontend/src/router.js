@@ -1,6 +1,8 @@
 const routes = {
   welcome: { auth: false },
-  signup: { auth: false },
+  quickStart: { auth: false },
+  deviceSecret: { auth: false },
+  quickStartResult: { auth: false },
   onboarding: { auth: true },
   swipe: { auth: true },
   matches: { auth: true },

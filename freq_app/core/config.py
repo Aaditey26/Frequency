@@ -18,17 +18,23 @@ class Settings(BaseSettings):
     # Security
     SECRET_KEY: str = Field(
         default="dev-secret-change-in-production",
-        description="Secret key for JWT tokens"
+        description="Secret key for JWT tokens (legacy, used for invite code signing)"
     )
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30  # 30 days
-
-    # Password hashing
-    BCRYPT_ROUNDS: int = 12
 
     # App
     APP_NAME: str = "Frequency"
     DEBUG: bool = True
+
+    # Prototype: invite code for quick start (required in non-dev mode)
+    APP_INVITE_CODE: str = Field(
+        default="dev-invite-123",
+        description="Invite code for quick start sign-up. Must be set in production."
+    )
+    IS_DEV_MODE: bool = Field(
+        default=True,
+        description="If false, APP_INVITE_CODE must be set and not the default"
+    )
 
     # Matching pipeline
     STAGE1_SHORTLIST_K: int = 100

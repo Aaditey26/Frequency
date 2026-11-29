@@ -21,6 +21,7 @@ from freq_app.services.matching import MatchingService
 from freq_app.schemas.profile import ProfileCreate, TasteDimension
 from freq_app.schemas.emotional import EmotionalProfileCreate, BigFive
 from freq_app.schemas.preference import PreferenceCreate, PreferenceUpdate
+from freq_app.core.config import settings
 
 
 # Sample data for generating realistic profiles
@@ -237,20 +238,18 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
 
     first_name = random.choice(FIRST_NAMES)
     last_name = random.choice(LAST_NAMES)
-    email = f"demo{index}_{first_name.lower()}.{last_name.lower()}@frequency.demo"
-    password = "DemoPass123!"
-    dob = random_date_of_birth()
+    display_name = f"{first_name}{last_name}{index}"
+    age = random.randint(18, 45)
     city = random.choice(CITIES)
     gender = random.choice(GENDERS)
 
-    # Create user
-    user = await auth_service.create_user(
-        email=email,
-        password=password,
-        first_name=first_name,
-        date_of_birth=datetime.combine(dob, datetime.min.time()),
+    # Create user using quick start (device secret auth)
+    user, _, _ = await auth_service.create_user_quick_start(
+        display_name=display_name,
+        age=age,
         city=city,
         gender=gender,
+        invite_code=settings.APP_INVITE_CODE,
     )
     user.is_verified = True  # Skip verification for demo
 
@@ -295,9 +294,6 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
     await pref_service.update_preferences(str(user.id), pref_update)
 
     return user
-
-
-import argparse
 
 
 async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50):

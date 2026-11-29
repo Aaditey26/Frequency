@@ -21,14 +21,16 @@ class User(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    # Quick start: display name / handle instead of email
+    display_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    # Device secret hash for authentication (replaces password)
+    device_secret_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Optional recovery code hash (one-time use)
+    recovery_code_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     gender: Mapped[str] = mapped_column(String(50), nullable=False)
-    date_of_birth: Mapped[date] = mapped_column(Date, nullable=False)
+    age: Mapped[int] = mapped_column(nullable=False)  # Age for preferences, not DOB
     city: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -77,12 +79,9 @@ class User(Base):
     )
 
     @property
-    def age(self) -> int:
-        """Calculate age from date of birth."""
-        today = date.today()
-        return today.year - self.date_of_birth.year - (
-            (today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day)
-        )
+    def first_name(self) -> str:
+        """Alias for display_name for backward compatibility."""
+        return self.display_name
 
     def is_adult(self) -> bool:
         """Check if user is 18+."""

@@ -8,17 +8,22 @@ const indexPath = join(distDir, 'index.html');
 
 let html = readFileSync(indexPath, 'utf-8');
 
-// Add fallback init script before closing body tag
-const fallbackScript = `
+// Add fallback init script before closing body tag (only if not already present)
+if (!html.includes('window.__frequencyInit')) {
+  const fallbackScript = `
   <script>
-    // Fallback: call init if module hasn't run yet
-    if (window.__frequencyInit) {
-      window.__frequencyInit().catch(err => console.error('init failed:', err));
-    }
+    // Fallback: call init if module hasn't run yet (runs after DOM is ready)
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.__frequencyInit) {
+        window.__frequencyInit().catch(err => console.error('init failed:', err));
+      }
+    });
   </script>
 `;
 
-html = html.replace('</body>', fallbackScript + '\n</body>');
-
-writeFileSync(indexPath, html);
-console.log('Added fallback init script to index.html');
+  html = html.replace('</body>', fallbackScript + '\n</body>');
+  writeFileSync(indexPath, html);
+  console.log('Added fallback init script to index.html');
+} else {
+  console.log('Fallback init script already present in index.html');
+}

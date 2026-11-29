@@ -24,10 +24,12 @@
   <div id="app"></div>
   <script type="module" src="/main.js"></script>
   <script>
-    // Fallback: call init if module hasn't run yet
-    if (window.__frequencyInit) {
-      window.__frequencyInit().catch(err => console.error('init failed:', err));
-    }
+    // Fallback: call init if module hasn't run yet (runs after DOM is ready)
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.__frequencyInit) {
+        window.__frequencyInit().catch(err => console.error('init failed:', err));
+      }
+    });
   </script>
 </body>
 </html>

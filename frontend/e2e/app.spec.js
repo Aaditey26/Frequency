@@ -2,37 +2,61 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = 'http://localhost:8000';
 
-async function signupUser(page, email, password, firstName, dob, city, gender) {
+async function quickStartUser(page, displayName, age, city, gender, inviteCode = 'dev-invite-123') {
   await page.goto(BASE_URL);
   await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
 
-  await page.click('text=Create Account');
-  await expect(page.locator('text=Create Your Account')).toBeVisible();
+  await page.click('button:has-text("Quick Start")');
+  await expect(page.locator('text=Quick Start')).toBeVisible();
 
-  await page.fill('#email', email);
-  await page.fill('#password', password);
-  await page.fill('#firstName', firstName);
-  await page.fill('#dob', dob);
-  await page.fill('#city', city);
+  await page.fill('#displayName', displayName);
   await page.selectOption('#gender', gender);
+  await page.fill('#age', age.toString());
+  if (city) {
+    await page.fill('#city', city);
+  }
+  await page.fill('#inviteCode', inviteCode);
+  await page.check('#confirmedAdult');
 
+  // Wait for the API call and navigation to result screen
   await page.click('button:has-text("Create Account")');
-  await expect(page.locator('text=Account created')).toBeVisible({ timeout: 10000 });
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#quickStartResultScreen')).toBeVisible({ timeout: 10000 });
+
+  // Copy device secret and continue
+  await page.click('button:has-text("Continue to Onboarding")');
+  await expect(page.locator('#onboardingScreen')).toBeVisible({ timeout: 10000 });
+
+  return displayName;
+}
+
+async function deviceSecretLogin(page, deviceSecret) {
+  await page.goto(BASE_URL);
+  await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
+
+  await page.click('button:has-text("Sign in with Device Secret")');
+  await expect(page.locator('text=Sign In with Device Secret')).toBeVisible();
+
+  await page.fill('#deviceSecret', deviceSecret);
+  await page.click('button:has-text("Sign In")');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#onboardingScreen')).toBeVisible({ timeout: 10000 });
 }
 
 async function completeOnboarding(page, userData) {
   // Step 1: About
-  await expect(page.locator('text=About You')).toBeVisible();
+  await expect(page.locator('h2:has-text("About You")')).toBeVisible();
   await page.fill('#firstName', userData.firstName);
   await page.fill('#bio', userData.bio);
   await page.click('button:has-text("Next")');
 
   // Step 2: Photos - skip for now
-  await expect(page.locator('text=Photos')).toBeVisible();
+  await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
   await page.click('button:has-text("Next")');
+  await page.waitForTimeout(500); // Wait for step transition
 
   // Step 3: Tastes
-  await expect(page.locator('text=Your Tastes')).toBeVisible();
+  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
   for (const taste of userData.tastes) {
     const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
     await input.fill(taste.name);
@@ -40,9 +64,10 @@ async function completeOnboarding(page, userData) {
     await input.press('Enter');
   }
   await page.click('button:has-text("Next")');
+  await page.waitForTimeout(500); // Wait for step transition
 
   // Step 4: Emotional (optional)
-  await expect(page.locator('text=What Helps You')).toBeVisible();
+  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
   if (userData.easySituations?.length) {
     for (const situation of userData.easySituations) {
       await page.fill('#easyInput', situation);
@@ -53,13 +78,24 @@ async function completeOnboarding(page, userData) {
     for (const hs of userData.hardSituations) {
       await page.click('#addHardBtn');
       const hardInputs = page.locator('.hard-situation');
-      const last = hardInputs.nth(hardInputs.count() - 1);
+      const count = await hardInputs.count();
+      const last = hardInputs.nth(count - 1);
       await last.locator('.hard-situation-input').fill(hs.situation);
       await last.locator('.hard-trait-input').fill(hs.trait.toString());
       await last.locator('.hard-helps-input').fill(hs.helps);
     }
   }
   await page.click('button:has-text("Finish")');
+  await page.waitForTimeout(2000);
+  // Check for any toast
+  const toast = page.locator('.toast.show');
+  const toastText = await toast.textContent().catch(() => '');
+  console.log('Toast text:', toastText);
+
+  // Check current screen
+  const currentScreen = await page.locator('[id$="Screen"]').first().getAttribute('id').catch(() => 'unknown');
+  console.log('Current screen:', currentScreen);
+
   await expect(page.locator('text=Profile saved')).toBeVisible({ timeout: 10000 });
 }
 
@@ -92,18 +128,16 @@ async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {
 test.describe('Frequency PWA E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(BASE_URL);
-    // Wait for app to load
     await page.waitForLoadState('networkidle');
   });
 
-  test('User A: sign up, onboarding, swipe', async ({ page }) => {
-    const email = `usera+${Date.now()}@example.com`;
-    const password = 'password123';
+  test('User A: quick start, onboarding, swipe', async ({ page }) => {
+    const displayName = `Alex${Date.now()}`;
 
-    await signupUser(page, email, password, 'Alex', '1995-06-15', 'San Francisco', 'woman');
+    await quickStartUser(page, displayName, 25, 'San Francisco', 'woman');
 
     await completeOnboarding(page, {
-      firstName: 'Alex',
+      firstName: displayName,
       bio: 'Love hiking, good coffee, and indie games.',
       tastes: [
         { category: 'music', name: 'Radiohead', weight: 5 },
@@ -127,14 +161,13 @@ test.describe('Frequency PWA E2E Tests', () => {
     await page.screenshot({ path: 'e2e-screenshots/usera-swipe.png', fullPage: true });
   });
 
-  test('User B: sign up, onboarding, swipe right on everyone', async ({ page }) => {
-    const email = `userb+${Date.now()}@example.com`;
-    const password = 'password123';
+  test('User B: quick start, onboarding, swipe right on everyone', async ({ page }) => {
+    const displayName = `Jordan${Date.now()}`;
 
-    await signupUser(page, email, password, 'Jordan', '1993-09-22', 'San Francisco', 'man');
+    await quickStartUser(page, displayName, 27, 'San Francisco', 'man');
 
     await completeOnboarding(page, {
-      firstName: 'Jordan',
+      firstName: displayName,
       bio: 'Software engineer who loves sci-fi and board games.',
       tastes: [
         { category: 'music', name: 'Radiohead', weight: 5 },
@@ -165,13 +198,12 @@ test.describe('Frequency PWA E2E Tests', () => {
   });
 
   test('User A: check matches after mutual swipe', async ({ page }) => {
-    const email = `usera+${Date.now()}@example.com`;
-    const password = 'password123';
+    const displayName = `Alex${Date.now()}`;
 
-    await signupUser(page, email, password, 'Alex', '1995-06-15', 'San Francisco', 'woman');
+    await quickStartUser(page, displayName, 25, 'San Francisco', 'woman');
 
     await completeOnboarding(page, {
-      firstName: 'Alex',
+      firstName: displayName,
       bio: 'Love hiking, good coffee, and indie games.',
       tastes: [
         { category: 'music', name: 'Radiohead', weight: 5 },
@@ -217,13 +249,12 @@ test.describe('Frequency PWA E2E Tests', () => {
   });
 
   test('Profile page shows private emotional data notice', async ({ page }) => {
-    const email = `userc+${Date.now()}@example.com`;
-    const password = 'password123';
+    const displayName = `Taylor${Date.now()}`;
 
-    await signupUser(page, email, password, 'Taylor', '1994-03-10', 'Austin', 'nonbinary');
+    await quickStartUser(page, displayName, 26, 'Austin', 'nonbinary');
 
     await completeOnboarding(page, {
-      firstName: 'Taylor',
+      firstName: displayName,
       bio: 'Designer and photographer.',
       tastes: [
         { category: 'music', name: 'Tame Impala', weight: 4 },
@@ -248,13 +279,12 @@ test.describe('Frequency PWA E2E Tests', () => {
   });
 
   test('Settings page accessible and has logout', async ({ page }) => {
-    const email = `userd+${Date.now()}@example.com`;
-    const password = 'password123';
+    const displayName = `Casey${Date.now()}`;
 
-    await signupUser(page, email, password, 'Casey', '1996-11-30', 'Denver', 'woman');
+    await quickStartUser(page, displayName, 24, 'Denver', 'woman');
 
     await completeOnboarding(page, {
-      firstName: 'Casey',
+      firstName: displayName,
       bio: 'Nurse who loves true crime podcasts.',
       tastes: [
         { category: 'podcasts', name: 'Serial', weight: 5 },

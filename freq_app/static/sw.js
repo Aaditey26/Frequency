@@ -1,9 +1,8 @@
-const CACHE_NAME = 'frequency-v1';
+const CACHE_NAME = 'frequency-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/main.js',
+  '/static/styles.css',
   '/manifest.json',
   '/icons/icon.svg',
 ];

@@ -1,12 +1,13 @@
 """Pydantic schemas for API request/response models."""
 from freq_app.schemas.auth import (
-    SignupRequest,
-    SignupResponse,
-    LoginRequest,
-    LoginResponse,
+    QuickStartRequest,
+    QuickStartResponse,
+    DeviceSecretAuthRequest,
+    DeviceSecretAuthResponse,
+    RecoveryRequest,
+    RecoveryResponse,
     TokenResponse,
-    MagicLinkRequest,
-    MagicLinkResponse,
+    RefreshTokenRequest,
 )
 from freq_app.schemas.user import (
     UserResponse,
@@ -57,13 +58,14 @@ from freq_app.schemas.report import (
 
 __all__ = [
     # Auth
-    "SignupRequest",
-    "SignupResponse",
-    "LoginRequest",
-    "LoginResponse",
+    "QuickStartRequest",
+    "QuickStartResponse",
+    "DeviceSecretAuthRequest",
+    "DeviceSecretAuthResponse",
+    "RecoveryRequest",
+    "RecoveryResponse",
     "TokenResponse",
-    "MagicLinkRequest",
-    "MagicLinkResponse",
+    "RefreshTokenRequest",
     # User
     "UserResponse",
     "UserCreate",

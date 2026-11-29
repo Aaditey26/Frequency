@@ -1,4 +1,4 @@
-import { renderWelcome, renderSignup, bindWelcomeEvents, bindSignupEvents } from './welcome.js';
+import { renderWelcome, renderQuickStart, renderDeviceSecretLogin, renderQuickStartResult, bindWelcomeEvents, bindQuickStartEvents, bindDeviceSecretEvents, bindQuickStartResultEvents } from './welcome.js';
 import { renderOnboarding, bindOnboardingEvents } from './onboarding.js';
 import { renderSwipe, bindSwipeEvents } from './swipe.js';
 import { renderMatches, bindMatchesEvents } from './matches.js';
@@ -8,7 +8,9 @@ import { renderSettings, bindSettingsEvents } from './settings.js';
 
 const screenRenderers = {
   welcome: renderWelcome,
-  signup: renderSignup,
+  quickStart: renderQuickStart,
+  deviceSecret: renderDeviceSecretLogin,
+  quickStartResult: renderQuickStartResult,
   onboarding: renderOnboarding,
   swipe: renderSwipe,
   matches: renderMatches,
@@ -19,7 +21,9 @@ const screenRenderers = {
 
 const screenBindings = {
   welcome: bindWelcomeEvents,
-  signup: bindSignupEvents,
+  quickStart: bindQuickStartEvents,
+  deviceSecret: bindDeviceSecretEvents,
+  quickStartResult: bindQuickStartResultEvents,
   onboarding: bindOnboardingEvents,
   swipe: bindSwipeEvents,
   matches: bindMatchesEvents,

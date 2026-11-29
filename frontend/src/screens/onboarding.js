@@ -431,15 +431,16 @@ async function saveOnboarding() {
       await api.emotional.create(onboardingData.emotional);
     }
 
-    // Save preferences (basic)
-    await api.preferences.create({
+    // Update preferences (basic) - preferences already created during quick start
+    await api.preferences.update({
       min_age: 18,
       max_age: 99,
       genders_of_interest: ['everyone'],
     });
 
     showToast('Profile saved! Finding your matches...');
-    router.navigate('swipe');
+    // Small delay to let toast appear before navigation
+    setTimeout(() => router.navigate('swipe'), 500);
   } catch (err) {
     showToast(err.message, 'error');
   } finally {

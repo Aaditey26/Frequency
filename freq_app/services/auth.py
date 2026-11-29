@@ -1,10 +1,9 @@
-"""Authentication service with password hashing and JWT tokens."""
+"""Authentication service with device secret authentication for quick start prototype."""
 import secrets
+import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
-import hashlib
 
-import bcrypt
 from jose import jwt, JWTError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,28 +13,23 @@ from freq_app.models.user import User
 
 
 class AuthService:
-    """Handle authentication: password hashing, JWT tokens, user verification."""
+    """Handle authentication: device secret hashing, JWT tokens, user verification."""
 
     # Token settings
     ALGORITHM = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 365  # 1 year for prototype
     REFRESH_TOKEN_EXPIRE_DAYS = 30
 
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    def hash_password(self, password: str) -> str:
-        """Hash a password using bcrypt."""
-        salt = bcrypt.gensalt(rounds=12)
-        hashed = bcrypt.hashpw(password.encode("utf-8"), salt)
-        return hashed.decode("utf-8")
+    def hash_device_secret(self, device_secret: str) -> str:
+        """Hash a device secret using SHA-256."""
+        return hashlib.sha256(device_secret.encode("utf-8")).hexdigest()
 
-    def verify_password(self, password: str, password_hash: str) -> bool:
-        """Verify a password against its hash."""
-        try:
-            return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-        except Exception:
-            return False
+    def verify_device_secret(self, device_secret: str, device_secret_hash: str) -> bool:
+        """Verify a device secret against its hash."""
+        return hashlib.sha256(device_secret.encode("utf-8")).hexdigest() == device_secret_hash
 
     def create_access_token(self, user_id: str, expires_delta: Optional[timedelta] = None) -> Tuple[str, datetime]:
         """Create a JWT access token."""
@@ -82,10 +76,30 @@ class AuthService:
             return None
         return payload.get("sub")
 
-    async def get_user_by_email(self, email: str) -> Optional[User]:
-        """Get user by email."""
+    def generate_device_secret(self) -> str:
+        """Generate a secure device secret (32 bytes = 256 bits)."""
+        return secrets.token_urlsafe(32)
+
+    def generate_recovery_code(self) -> str:
+        """Generate a one-time recovery code."""
+        return secrets.token_urlsafe(24)
+
+    def hash_token(self, token: str) -> str:
+        """Hash a token for storage."""
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    async def get_user_by_display_name(self, display_name: str) -> Optional[User]:
+        """Get user by display name (for invite code validation)."""
         result = await self.session.execute(
-            select(User).where(User.email == email.lower())
+            select(User).where(User.display_name == display_name)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_user_by_device_secret(self, device_secret: str) -> Optional[User]:
+        """Get user by device secret."""
+        device_secret_hash = self.hash_device_secret(device_secret)
+        result = await self.session.execute(
+            select(User).where(User.device_secret_hash == device_secret_hash)
         )
         return result.scalar_one_or_none()
 
@@ -97,33 +111,42 @@ class AuthService:
         )
         return result.scalar_one_or_none()
 
-    async def create_user(
+    async def create_user_quick_start(
         self,
-        email: str,
-        password: str,
-        first_name: str,
-        date_of_birth: datetime,
-        city: str,
+        display_name: str,
         gender: str,
-    ) -> User:
-        """Create a new user with default preferences."""
-        # Check if email exists
-        existing = await self.get_user_by_email(email)
-        if existing:
-            raise ValueError("Email already registered")
+        age: int,
+        city: str | None,
+        invite_code: str,
+    ) -> tuple[User, str, str | None]:
+        """Create a new user via quick start with device secret."""
+        # Validate invite code
+        if not settings.IS_DEV_MODE and invite_code != settings.APP_INVITE_CODE:
+            raise ValueError("Invalid invite code")
+        if invite_code != settings.APP_INVITE_CODE and not settings.IS_DEV_MODE:
+            raise ValueError("Invite code required in production mode")
 
-        # Hash password
-        password_hash = self.hash_password(password)
+        # Check if display name exists
+        existing = await self.get_user_by_display_name(display_name)
+        if existing:
+            raise ValueError("Display name already taken")
+
+        # Generate device secret
+        device_secret = self.generate_device_secret()
+        device_secret_hash = self.hash_device_secret(device_secret)
+
+        # Generate recovery code (optional)
+        recovery_code = self.generate_recovery_code()
+        recovery_code_hash = self.hash_token(recovery_code)
 
         # Create user
         user = User(
-            email=email.lower(),
-            password_hash=password_hash,
-            first_name=first_name,
-            date_of_birth=date_of_birth,
-            city=city,
+            display_name=display_name,
+            device_secret_hash=device_secret_hash,
+            recovery_code_hash=recovery_code_hash,
             gender=gender,
-            is_verified=False,  # Will be verified via magic link or email
+            age=age,
+            city=city,
             is_active=True,
         )
         self.session.add(user)
@@ -143,43 +166,36 @@ class AuthService:
         self.session.add(default_prefs)
         await self.session.flush()
 
-        return user
+        return user, device_secret, recovery_code
 
-    async def authenticate(self, email: str, password: str) -> Optional[User]:
-        """Authenticate user with email and password."""
-        user = await self.get_user_by_email(email)
+    async def authenticate_device_secret(self, device_secret: str) -> Optional[User]:
+        """Authenticate user with device secret."""
+        user = await self.get_user_by_device_secret(device_secret)
         if not user:
             return None
         if not user.is_active:
             return None
-        if not self.verify_password(password, user.password_hash):
-            return None
         return user
 
-    async def request_magic_link(self, email: str) -> bool:
-        """Request a magic link for login (placeholder - would send email in production)."""
-        user = await self.get_user_by_email(email)
-        if not user:
-            # Don't reveal if email exists
-            return True
+    async def recover_account(self, display_name: str, recovery_code: str) -> Optional[tuple[User, str, str | None]]:
+        """Recover account using recovery code (one-time use)."""
+        user = await self.get_user_by_display_name(display_name)
+        if not user or not user.recovery_code_hash:
+            return None
+        if not self.verify_device_secret(recovery_code, user.recovery_code_hash):
+            return None
 
-        # In production, generate a secure token and send via email
-        # For now, just return success
-        return True
+        # Generate new device secret and recovery code
+        new_device_secret = self.generate_device_secret()
+        new_device_secret_hash = self.hash_device_secret(new_device_secret)
+        new_recovery_code = self.generate_recovery_code()
+        new_recovery_code_hash = self.hash_token(new_recovery_code)
 
-    async def verify_magic_link(self, token: str) -> Optional[User]:
-        """Verify a magic link token (placeholder)."""
-        # In production, decode token and verify user
-        # For now, return None
-        return None
+        user.device_secret_hash = new_device_secret_hash
+        user.recovery_code_hash = new_recovery_code_hash
+        await self.session.flush()
 
-    def generate_verification_token(self) -> str:
-        """Generate a secure verification token."""
-        return secrets.token_urlsafe(32)
-
-    def hash_token(self, token: str) -> str:
-        """Hash a token for storage."""
-        return hashlib.sha256(token.encode()).hexdigest()
+        return user, new_device_secret, new_recovery_code
 
     async def delete_user(self, user_id: str) -> bool:
         """Delete a user and all associated data (cascade)."""

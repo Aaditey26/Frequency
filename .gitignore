@@ -67,3 +67,14 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 *.log
+frontend/bin/
+frontend/lib/
+frontend/include/
+frontend/share/
+frontend/CHANGELOG.md
+frontend/LICENSE
+frontend/README.md
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+node_modules/
