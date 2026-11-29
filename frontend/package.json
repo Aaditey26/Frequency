@@ -10,7 +10,13 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "vite": "^5.4.0",
-    "@playwright/test": "^1.47.0"
+    "@playwright/test": "^1.47.0",
+    "@preact/preset-vite": "^2.10.6",
+    "vite": "^5.4.0"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "preact": "^11.2.0",
+    "preact-router": "^4.1.2"
   }
 }

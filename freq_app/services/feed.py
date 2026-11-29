@@ -1,16 +1,23 @@
 """Feed service - rank-weighted sampling with exploration."""
 import random
 from typing import List, Optional, Tuple
+from uuid import UUID
+from sqlalchemy import select, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from freq_app.core.config import settings
 from freq_app.models.user import User
 from freq_app.models.profile import Profile
 from freq_app.models.pair_score import PairScore
+from freq_app.models.swipe import Swipe
+from freq_app.models.block import Block
+from freq_app.models.match import Match
+from freq_app.models.preference import Preference
 from freq_app.schemas.feed import FeedItem, FeedResponse
 from freq_app.schemas.user import UserProfilePublic
 from freq_app.schemas.profile import ProfileResponse
 from freq_app.services.matching import MatchingService
+from freq_app.services.preference import PreferenceService
 
 
 class FeedService:
@@ -111,6 +118,82 @@ class FeedService:
 
         return reasons[:3]  # Limit to top 3 reasons
 
+    async def _ensure_pair_scores(self, user_id: str) -> None:
+        """Compute pair scores for user with all eligible candidates if not already computed."""
+        uid = UUID(user_id)
+
+        # Get user's preferences for filtering
+        pref_service = PreferenceService(self.session)
+        prefs = await pref_service.get_preferences(user_id)
+
+        # Build exclusion set
+        excluded = {uid}
+
+        # Add swiped users
+        swiped_result = await self.session.execute(
+            select(Swipe.swiped_id).where(Swipe.swiper_id == uid)
+        )
+        excluded.update(r[0] for r in swiped_result.all())
+
+        # Add blocked users (both directions)
+        blocked_result = await self.session.execute(
+            select(Block.blocked_id).where(Block.blocker_id == uid)
+        )
+        excluded.update(r[0] for r in blocked_result.all())
+
+        blocked_by_result = await self.session.execute(
+            select(Block.blocker_id).where(Block.blocked_id == uid)
+        )
+        excluded.update(r[0] for r in blocked_by_result.all())
+
+        # Add matched users
+        matches_a = await self.session.execute(
+            select(Match.user_b_id).where(Match.user_a_id == uid)
+        )
+        excluded.update(r[0] for r in matches_a.all())
+
+        matches_b = await self.session.execute(
+            select(Match.user_a_id).where(Match.user_b_id == uid)
+        )
+        excluded.update(r[0] for r in matches_b.all())
+
+        # Get candidates who have profiles but no pair score yet
+        query = (
+            select(User, Profile)
+            .join(Profile, Profile.user_id == User.id)
+            .outerjoin(
+                PairScore,
+                or_(
+                    and_(PairScore.user_a_id == uid, PairScore.user_b_id == User.id),
+                    and_(PairScore.user_b_id == uid, PairScore.user_a_id == User.id),
+                )
+            )
+            .where(User.id.notin_(excluded))
+            .where(User.is_active == True)
+            .where(PairScore.id.is_(None))  # Only users without pair score
+        )
+
+        # Apply preferences filter
+        if prefs:
+            if "everyone" not in prefs.genders_of_interest:
+                query = query.where(User.gender.in_(prefs.genders_of_interest))
+            query = query.where(User.age >= prefs.min_age)
+            query = query.where(User.age <= prefs.max_age)
+            if prefs.cities_of_interest:
+                query = query.where(User.city.in_(prefs.cities_of_interest))
+
+        result = await self.session.execute(query)
+        candidates = list(result.all())
+
+        # Compute pair scores for candidates without them
+        for user, profile in candidates:
+            try:
+                await self.matching_service.get_or_create_pair_score(user_id, str(user.id))
+            except Exception as e:
+                print(f"Error computing pair score for {user_id}-{user.id}: {e}")
+
+        await self.session.commit()
+
     async def get_feed(
         self,
         user_id: str,
@@ -118,6 +201,9 @@ class FeedService:
         cursor: Optional[str] = None,
     ) -> FeedResponse:
         """Get personalized feed for user."""
+        # Ensure pair scores exist for this user with all eligible candidates
+        await self._ensure_pair_scores(user_id)
+
         # Get candidates with scores
         candidates = await self.matching_service.get_candidates_for_feed(
             user_id, limit=limit * 3
@@ -135,7 +221,7 @@ class FeedService:
         for user, profile, pair_score in sampled:
             user_public = UserProfilePublic(
                 id=str(user.id),
-                first_name=user.first_name,
+                display_name=user.display_name,
                 age=user.age,
                 city=user.city,
                 gender=user.gender,

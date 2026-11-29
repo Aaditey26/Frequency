@@ -14,7 +14,7 @@ from freq_app.core.database import Base
 
 
 class Profile(Base):
-    """User's taste profile - 10 dimensions."""
+    """User's taste profile - 10 dimensions + basic info."""
     __tablename__ = "profiles"
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -28,6 +28,9 @@ class Profile(Base):
         unique=True,
         nullable=False,
     )
+    # Basic profile info
+    first_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     # 10 taste dimensions as JSON (TasteDimension format: {"items": [...], "weights": {...}})
     music: Mapped[dict] = mapped_column(JSON, default=dict)
     movies: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -78,7 +81,7 @@ class Profile(Base):
             "music", "movies", "books", "tv_shows", "podcasts",
             "games", "food", "travel", "hobbies", "values"
         ]
-        result = {"user_id": str(self.user_id), "name": ""}
+        result = {"user_id": str(self.user_id), "name": self.first_name or ""}
         for dim in TASTE_DIMENSIONS:
             dim_data = getattr(self, dim)
             if dim_data and dim_data.get("items"):

@@ -27,6 +27,9 @@ class TasteDimension(BaseModel):
 
 class ProfileBase(BaseModel):
     """Base profile fields."""
+    # Basic profile info
+    first_name: Optional[str] = None
+    bio: Optional[str] = None
     # 10 taste dimensions
     music: Optional[TasteDimension] = None
     movies: Optional[TasteDimension] = None
@@ -60,6 +63,8 @@ class ProfileResponse(ProfileBase):
     """Profile response with metadata."""
     id: str
     user_id: str
+    first_name: Optional[str] = None
+    bio: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     model_config = ConfigDict(from_attributes=True)

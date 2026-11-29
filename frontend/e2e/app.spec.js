@@ -2,12 +2,18 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = 'http://localhost:8000';
 
+async function waitForScreenReady(page, screenId) {
+  await expect(page.locator(`#${screenId}`)).toBeVisible({ timeout: 10000 });
+  // Also check the signal if available, but don't fail if it's not ready yet
+  await page.waitForFunction(() => !window.__screenReady || window.__screenReady(), { timeout: 5000 }).catch(() => {});
+}
+
 async function quickStartUser(page, displayName, age, city, gender, inviteCode = 'dev-invite-123') {
   await page.goto(BASE_URL);
-  await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
+  await waitForScreenReady(page, 'welcomeScreen');
 
   await page.click('button:has-text("Quick Start")');
-  await expect(page.locator('text=Quick Start')).toBeVisible();
+  await waitForScreenReady(page, 'quickStartScreen');
 
   await page.fill('#displayName', displayName);
   await page.selectOption('#gender', gender);
@@ -18,29 +24,14 @@ async function quickStartUser(page, displayName, age, city, gender, inviteCode =
   await page.fill('#inviteCode', inviteCode);
   await page.check('#confirmedAdult');
 
-  // Wait for the API call and navigation to result screen
   await page.click('button:has-text("Create Account")');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('#quickStartResultScreen')).toBeVisible({ timeout: 10000 });
+  await waitForScreenReady(page, 'quickStartResultScreen');
 
-  // Copy device secret and continue
   await page.click('button:has-text("Continue to Onboarding")');
-  await expect(page.locator('#onboardingScreen')).toBeVisible({ timeout: 10000 });
+  await waitForScreenReady(page, 'onboardingScreen');
 
   return displayName;
-}
-
-async function deviceSecretLogin(page, deviceSecret) {
-  await page.goto(BASE_URL);
-  await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
-
-  await page.click('button:has-text("Sign in with Device Secret")');
-  await expect(page.locator('text=Sign In with Device Secret')).toBeVisible();
-
-  await page.fill('#deviceSecret', deviceSecret);
-  await page.click('button:has-text("Sign In")');
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('#onboardingScreen')).toBeVisible({ timeout: 10000 });
 }
 
 async function completeOnboarding(page, userData) {
@@ -49,12 +40,12 @@ async function completeOnboarding(page, userData) {
   await page.fill('#firstName', userData.firstName);
   await page.fill('#bio', userData.bio);
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(500); // Wait for step transition
+  await page.waitForTimeout(300);
 
   // Step 2: Photos - skip for now
   await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(500); // Wait for step transition
+  await page.waitForTimeout(300);
 
   // Step 3: Tastes
   await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
@@ -65,7 +56,7 @@ async function completeOnboarding(page, userData) {
     await input.press('Enter');
   }
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(500); // Wait for step transition
+  await page.waitForTimeout(300);
 
   // Step 4: Emotional (optional)
   await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
@@ -78,6 +69,7 @@ async function completeOnboarding(page, userData) {
   if (userData.hardSituations?.length) {
     for (const hs of userData.hardSituations) {
       await page.click('#addHardBtn');
+      await page.waitForTimeout(100);
       const hardInputs = page.locator('.hard-situation');
       const count = await hardInputs.count();
       const last = hardInputs.nth(count - 1);
@@ -87,22 +79,7 @@ async function completeOnboarding(page, userData) {
     }
   }
   await page.click('button:has-text("Finish")');
-  // Wait for navigation to swipe screen (onboarding completes)
-  await page.waitForTimeout(5000);
-
-  // Check all console logs
-  const allLogs = await page.evaluate(() => window.allConsoleLogs || []);
-  console.log('All console logs:', allLogs);
-
-  // Check module errors
-  const logs = await page.evaluate(() => window.moduleErrors || []);
-  console.log('Module errors:', logs);
-
-  // Check current screen
-  const currentScreen = await page.locator('[id$="Screen"]').first().getAttribute('id').catch(() => 'unknown');
-  console.log('Current screen:', currentScreen);
-
-  await expect(page.locator('#swipeScreen')).toBeVisible({ timeout: 15000 });
+  await waitForScreenReady(page, 'swipeScreen');
 }
 
 async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {
@@ -119,7 +96,6 @@ async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {
 
     await page.waitForTimeout(500);
 
-    // Check for match toast
     const toast = page.locator('.toast.show');
     if (await toast.isVisible({ timeout: 2000 })) {
       const text = await toast.textContent();
@@ -134,7 +110,7 @@ async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {
 test.describe('Frequency PWA E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(BASE_URL);
-    await page.waitForLoadState('networkidle');
+    await waitForScreenReady(page, 'welcomeScreen');
   });
 
   test('User A: quick start, onboarding, swipe', async ({ page }) => {
@@ -159,11 +135,9 @@ test.describe('Frequency PWA E2E Tests', () => {
       ],
     });
 
-    // Should be on swipe screen now
     await expect(page.locator('#swipeScreen')).toBeVisible();
     await expect(page.locator('.swipe-card')).toBeVisible({ timeout: 10000 });
 
-    // Take screenshot
     await page.screenshot({ path: 'e2e-screenshots/usera-swipe.png', fullPage: true });
   });
 
@@ -189,11 +163,9 @@ test.describe('Frequency PWA E2E Tests', () => {
       ],
     });
 
-    // Should be on swipe screen
     await expect(page.locator('#swipeScreen')).toBeVisible();
     await expect(page.locator('.swipe-card')).toBeVisible({ timeout: 10000 });
 
-    // Swipe right on several profiles to potentially match with User A
     for (let i = 0; i < 10; i++) {
       await page.waitForSelector('.swipe-card', { timeout: 10000 });
       await page.keyboard.press('ArrowRight');
@@ -224,18 +196,15 @@ test.describe('Frequency PWA E2E Tests', () => {
       ],
     });
 
-    // Swipe right several times
     for (let i = 0; i < 10; i++) {
       await page.waitForSelector('.swipe-card', { timeout: 10000 });
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(400);
     }
 
-    // Go to matches
     await page.click('[data-screen="matches"]');
-    await expect(page.locator('#matchesScreen')).toBeVisible();
+    await waitForScreenReady(page, 'matchesScreen');
 
-    // Check for matches
     await page.waitForTimeout(2000);
     const matchItems = page.locator('.match-item');
     const count = await matchItems.count();
@@ -244,9 +213,8 @@ test.describe('Frequency PWA E2E Tests', () => {
       await expect(matchItems.first()).toBeVisible();
       await page.screenshot({ path: 'e2e-screenshots/usera-matches.png', fullPage: true });
 
-      // Click first match to see detail
       await matchItems.first().click();
-      await expect(page.locator('#matchDetailScreen')).toBeVisible();
+      await waitForScreenReady(page, 'matchDetailScreen');
       await page.waitForTimeout(1000);
       await page.screenshot({ path: 'e2e-screenshots/usera-match-detail.png', fullPage: true });
     } else {
@@ -272,29 +240,25 @@ test.describe('Frequency PWA E2E Tests', () => {
       ],
     });
 
-    // Go to profile
     await page.click('[data-screen="profile"]');
-    await expect(page.locator('#profileScreen')).toBeVisible();
-    await page.waitForTimeout(1000);
+    await waitForScreenReady(page, 'profileScreen');
 
-    // Check for privacy notice
-    await expect(page.locator('text=private')).toBeVisible();
-    await expect(page.locator('text=never shown')).toBeVisible();
-
+    await expect(page.locator('text=private')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=never shared')).toBeVisible({ timeout: 10000 });
     await page.screenshot({ path: 'e2e-screenshots/profile-privacy.png', fullPage: true });
   });
 
   test('Settings page accessible and has logout', async ({ page }) => {
     const displayName = `Casey${Date.now()}`;
 
-    await quickStartUser(page, displayName, 24, 'Denver', 'woman');
+    await quickStartUser(page, displayName, 28, 'Seattle', 'woman');
 
     await completeOnboarding(page, {
       firstName: displayName,
       bio: 'Nurse who loves true crime podcasts.',
       tastes: [
-        { category: 'podcasts', name: 'Serial', weight: 5 },
         { category: 'tv_shows', name: 'The Bear', weight: 4 },
+        { category: 'podcasts', name: 'Serial', weight: 5 },
       ],
       easySituations: ['Helping others', 'Late night talks'],
       hardSituations: [
@@ -303,9 +267,53 @@ test.describe('Frequency PWA E2E Tests', () => {
     });
 
     await page.click('[data-screen="settings"]');
-    await expect(page.locator('#settingsScreen')).toBeVisible();
-    await expect(page.locator('text=Settings')).toBeVisible();
+    await waitForScreenReady(page, 'settingsScreen');
 
+    await expect(page.locator('text=Discovery Preferences')).toBeVisible();
+    await expect(page.locator('text=Device Credentials')).toBeVisible();
+    await expect(page.locator('text=Log Out')).toBeVisible();
     await page.screenshot({ path: 'e2e-screenshots/settings.png', fullPage: true });
+  });
+
+  test('Welcome screen renders', async ({ page }) => {
+    await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
+    await expect(page.locator('button:has-text("Quick Start")')).toBeVisible();
+    await expect(page.locator('button:has-text("Sign in with Device Secret")')).toBeVisible();
+    await page.screenshot({ path: 'e2e-screenshots/welcome.png', fullPage: true });
+  });
+
+  test('Quick start screen renders', async ({ page }) => {
+    await page.click('button:has-text("Quick Start")');
+    await waitForScreenReady(page, 'quickStartScreen');
+    await expect(page.locator('text=Quick Start')).toBeVisible();
+    await expect(page.locator('#displayName')).toBeVisible();
+    await expect(page.locator('#inviteCode')).toBeVisible();
+    await expect(page.locator('#confirmedAdult')).toBeVisible();
+    await page.screenshot({ path: 'e2e-screenshots/quickstart.png', fullPage: true });
+  });
+
+  test('Device secret login screen renders', async ({ page }) => {
+    await page.click('button:has-text("Sign in with Device Secret")');
+    await waitForScreenReady(page, 'deviceSecretScreen');
+    await expect(page.locator('text=Sign In with Device Secret')).toBeVisible();
+    await expect(page.locator('#deviceSecret')).toBeVisible();
+    await page.screenshot({ path: 'e2e-screenshots/devicesecret.png', fullPage: true });
+  });
+
+  test('Onboarding renders all steps', async ({ page }) => {
+    const displayName = `Test${Date.now()}`;
+    await quickStartUser(page, displayName, 25, 'Test City', 'woman');
+    await waitForScreenReady(page, 'onboardingScreen');
+    await expect(page.locator('h2:has-text("About You")')).toBeVisible();
+    await page.click('button:has-text("Next")');
+    await page.waitForTimeout(300);
+    await expect(page.locator('h2:has-text("Photos")')).toBeVisible();
+    await page.click('button:has-text("Next")');
+    await page.waitForTimeout(300);
+    await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible();
+    await page.click('button:has-text("Next")');
+    await page.waitForTimeout(300);
+    await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible();
+    await page.screenshot({ path: 'e2e-screenshots/onboarding-emotional.png', fullPage: true });
   });
 });

@@ -31,6 +31,8 @@ async def get_my_profile(
     return ProfileResponse(
         id=str(profile.id),
         user_id=str(profile.user_id),
+        first_name=profile.first_name,
+        bio=profile.bio,
         music=profile.music,
         movies=profile.movies,
         books=profile.books,
@@ -86,6 +88,8 @@ async def create_profile(
     return ProfileResponse(
         id=str(profile.id),
         user_id=str(profile.user_id),
+        first_name=profile.first_name,
+        bio=profile.bio,
         music=profile.music,
         movies=profile.movies,
         books=profile.books,
@@ -127,6 +131,8 @@ async def update_profile(
     return ProfileResponse(
         id=str(profile.id),
         user_id=str(profile.user_id),
+        first_name=profile.first_name,
+        bio=profile.bio,
         music=profile.music,
         movies=profile.movies,
         books=profile.books,

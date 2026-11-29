@@ -62,6 +62,8 @@ class ProfileService:
         profile = Profile(
             user_id=UUID(profile_create.user_id),
             input_hash=input_hash,
+            first_name=profile_dict.get("first_name"),
+            bio=profile_dict.get("bio"),
         )
 
         # Set each dimension
@@ -91,21 +93,32 @@ class ProfileService:
             if val:
                 current_dict[dim] = val
 
-        # Merge updates
-        for dim, value in update_dict.items():
+        # Merge updates - separate first_name and bio from taste dimensions
+        taste_updates = {}
+        for key, value in update_dict.items():
+            if key in self.TASTE_DIMENSIONS:
+                taste_updates[key] = value
+            elif value is not None:
+                setattr(profile, key, value)
+
+        # Merge taste updates
+        for dim, value in taste_updates.items():
             if value is not None:
                 current_dict[dim] = value
 
-        # Compute new hash
+        # Compute new hash (only from taste dimensions)
         new_hash = self._compute_input_hash(current_dict)
 
         # Check if actually changed
         if new_hash == profile.input_hash:
-            return profile  # No change
+            # Still need to flush for first_name/bio changes
+            await self.session.flush()
+            await self.session.refresh(profile)
+            return profile
 
         # Update profile
         profile.input_hash = new_hash
-        for dim, value in update_dict.items():
+        for dim, value in taste_updates.items():
             if value is not None:
                 setattr(profile, dim, value)
 
