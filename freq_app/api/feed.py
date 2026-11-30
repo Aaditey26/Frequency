@@ -134,9 +134,9 @@ async def get_profile_preview(
 
     user_public = UserProfilePublic(
         id=str(user.id),
-        first_name=user.first_name,
+        display_name=user.display_name,
         age=user.age,
-        city=user.city,
+        city=user.city or "",
         gender=user.gender,
     )
 

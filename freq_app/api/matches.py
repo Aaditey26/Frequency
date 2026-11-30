@@ -80,9 +80,9 @@ async def get_match(
         "match_id": str(match.id),
         "user": UserProfilePublic(
             id=str(other_user.id),
-            first_name=other_user.first_name,
+            display_name=other_user.display_name,
             age=other_user.age,
-            city=other_user.city,
+            city=other_user.city or "",
             gender=other_user.gender,
         ),
         "profile": other_profile,

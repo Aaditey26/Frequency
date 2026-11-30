@@ -72,7 +72,7 @@ class TestProfile:
         response = await client.get("/profile", headers=auth_headers)
         assert response.status_code == 404
 
-    async def test_get_matched_user_profile(self, client: AsyncClient, auth_headers, test_user, second_user):
+    async def test_get_matched_user_profile(self, client: AsyncClient, auth_headers, second_user_auth_headers, second_user):
         """Test getting a matched user's profile with score."""
         # Create profiles for both users
         await client.post("/profile", json={
@@ -80,23 +80,14 @@ class TestProfile:
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
 
-        # Need to create profile for second user too
-        # Login as second user
-        login2 = await client.post("/auth/login", json={
-            "email": "test2@example.com",
-            "password": "TestPass123!",
-        })
-        headers2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
-
+        # Create profile for second user
         await client.post("/profile", json={
             "user_id": "",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
-        }, headers=headers2)
+        }, headers=second_user_auth_headers)
 
-        # Create a match between them (simulate via swipe)
-        # This is complex - skip for now, test the endpoint directly
+        # Test the endpoint directly - should fail because not matched
         response = await client.get(f"/profile/{second_user.id}", headers=auth_headers)
-        # Should fail because not matched
         assert response.status_code == 403
 
 

@@ -1,7 +1,7 @@
 """API-level privacy tests - ensure no emotional data leaks to other users."""
 import pytest
 import pytest_asyncio
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from uuid import uuid4
 from httpx import AsyncClient
 
@@ -19,16 +19,12 @@ from freq_app.schemas.preference import PreferenceCreate
 # Unique marker strings to detect leaks
 # PRIVATE markers (emotional data that should NEVER leak)
 USER_A_PRIVATE_MARKERS = {
-    "email": "usera_privacy_marker@example.com",
-    "dob": "1995-03-15",
     "easy_situation": "USER_A_EASY_SITUATION_MARKER_12345",
     "hard_situation": "USER_A_HARD_SITUATION_MARKER_67890",
     "what_helps": "USER_A_WHAT_HELPS_MARKER_ABCDE",
 }
 
 USER_B_PRIVATE_MARKERS = {
-    "email": "userb_privacy_marker@example.com",
-    "dob": "1993-07-22",
     "easy_situation": "USER_B_EASY_SITUATION_MARKER_12345",
     "hard_situation": "USER_B_HARD_SITUATION_MARKER_67890",
     "what_helps": "USER_B_WHAT_HELPS_MARKER_ABCDE",
@@ -36,15 +32,15 @@ USER_B_PRIVATE_MARKERS = {
 
 # PUBLIC markers (fields that ARE allowed in feed/profile responses)
 USER_A_PUBLIC = {
-    "first_name": "UserA_Marker",
-    "age": None,  # computed from dob
+    "display_name": "UserA_Marker",
+    "age": 25,
     "city": "New York",
     "gender": "woman",
 }
 
 USER_B_PUBLIC = {
-    "first_name": "UserB_Marker",
-    "age": None,
+    "display_name": "UserB_Marker",
+    "age": 27,
     "city": "Los Angeles",
     "gender": "man",
 }
@@ -57,16 +53,14 @@ async def privacy_users(test_session, auth_service):
     emotional_service = EmotionalProfileService(test_session)
     pref_service = PreferenceService(test_session)
 
-    # Create User A
-    user_a = await auth_service.create_user(
-        email=USER_A_PRIVATE_MARKERS["email"],
-        password="TestPass123!",
-        first_name=USER_A_PUBLIC["first_name"],
-        date_of_birth=datetime.fromisoformat(USER_A_PRIVATE_MARKERS["dob"]),
-        city=USER_A_PUBLIC["city"],
+    # Create User A via quick start
+    user_a, device_secret_a, _ = await auth_service.create_user_quick_start(
+        display_name=USER_A_PUBLIC["display_name"],
         gender=USER_A_PUBLIC["gender"],
+        age=USER_A_PUBLIC["age"],
+        city=USER_A_PUBLIC["city"],
+        invite_code="dev-invite-123",
     )
-    user_a.is_verified = True
 
     await profile_service.create_profile(ProfileCreate(
         user_id=str(user_a.id),
@@ -89,16 +83,14 @@ async def privacy_users(test_session, auth_service):
         min_age=18, max_age=99, genders_of_interest=["everyone"]
     ))
 
-    # Create User B
-    user_b = await auth_service.create_user(
-        email=USER_B_PRIVATE_MARKERS["email"],
-        password="TestPass123!",
-        first_name=USER_B_PUBLIC["first_name"],
-        date_of_birth=datetime.fromisoformat(USER_B_PRIVATE_MARKERS["dob"]),
-        city=USER_B_PUBLIC["city"],
+    # Create User B via quick start
+    user_b, device_secret_b, _ = await auth_service.create_user_quick_start(
+        display_name=USER_B_PUBLIC["display_name"],
         gender=USER_B_PUBLIC["gender"],
+        age=USER_B_PUBLIC["age"],
+        city=USER_B_PUBLIC["city"],
+        invite_code="dev-invite-123",
     )
-    user_b.is_verified = True
 
     await profile_service.create_profile(ProfileCreate(
         user_id=str(user_b.id),
@@ -132,6 +124,8 @@ async def privacy_users(test_session, auth_service):
         "user_b": user_b,
         "token_a": token_a,
         "token_b": token_b,
+        "device_secret_a": device_secret_a,
+        "device_secret_b": device_secret_b,
     }
 
 
@@ -175,9 +169,9 @@ class TestAPIPrivacy:
         # Create match
         from freq_app.models.match import Match
         from freq_app.models.pair_score import PairScore
+        from sqlalchemy import select
 
         # Check if match already exists
-        from sqlalchemy import select
         result = await test_session.execute(
             select(Match).where(
                 ((Match.user_a_id == user_a.id) & (Match.user_b_id == user_b.id)) |
@@ -272,12 +266,12 @@ class TestAPIPrivacy:
         response = await self._make_request(client, "GET", "/feed", token=privacy_users["token_b"])
         assert response.status_code == 200
         feed_before = response.json()
-        user_a_in_feed = any(item["id"] == str(privacy_users["user_a"].id) for item in feed_before.get("items", []))
+        user_a_in_feed = any(item["user"]["id"] == str(privacy_users["user_a"].id) for item in feed_before.get("items", []))
 
         response = await self._make_request(client, "GET", "/matches", token=privacy_users["token_b"])
         assert response.status_code == 200
         matches_before = response.json()
-        user_a_in_matches = len(matches_before) > 0
+        user_a_in_matches = len(matches_before.get("matches", [])) > 0
 
         # Delete User A (as User A)
         response = await self._make_request(client, "DELETE", "/auth/me", token=privacy_users["token_a"])
@@ -291,7 +285,7 @@ class TestAPIPrivacy:
         response = await self._make_request(client, "GET", "/feed", token=privacy_users["token_b"])
         assert response.status_code == 200
         feed_after = response.json()
-        user_a_in_feed_after = any(item["id"] == str(privacy_users["user_a"].id) for item in feed_after.get("items", []))
+        user_a_in_feed_after = any(item["user"]["id"] == str(privacy_users["user_a"].id) for item in feed_after.get("items", []))
         assert not user_a_in_feed_after, "Deleted user should not appear in feed"
 
         # Verify match is removed
@@ -312,7 +306,7 @@ class TestAPIPrivacy:
         """Test /block doesn't leak emotional data."""
         # Block user A as user B
         await self._make_request(
-            client, "POST", "/block", token=privacy_users["token_b"], json={"user_id": str(privacy_users["user_a"].id)}
+            client, "POST", "/block", token=privacy_users["token_b"], json={"blocked_user_id": str(privacy_users["user_a"].id)}
         )
 
         response = await self._make_request(client, "GET", "/block", token=privacy_users["token_b"])
@@ -324,7 +318,7 @@ class TestAPIPrivacy:
         # Report user A as user B
         await self._make_request(
             client, "POST", "/report", token=privacy_users["token_b"],
-            json={"reported_id": str(privacy_users["user_a"].id), "reason": "fake_profile"}
+            json={"reported_user_id": str(privacy_users["user_a"].id), "reason": "fake_profile"}
         )
 
         # Try to get reports (admin only, but test the response format)
@@ -333,30 +327,6 @@ class TestAPIPrivacy:
         assert response.status_code in (200, 403)
         if response.status_code == 200:
             self._assert_no_markers(response, USER_A_PRIVATE_MARKERS, "GET /report (as B)")
-
-    async def test_no_email_dob_leak_in_any_endpoint(self, client, test_session, privacy_users):
-        """Comprehensive test: no email or exact DOB leaks in any endpoint."""
-        await self._make_them_match(client, privacy_users["token_a"], privacy_users["token_b"], privacy_users["user_a"], privacy_users["user_b"], test_session)
-
-        # Test all endpoints that could return user info
-        endpoints = [
-            ("GET", "/feed"),
-            ("GET", f"/feed/{privacy_users['user_a'].id}/preview"),
-            ("GET", f"/profile/{privacy_users['user_a'].id}"),
-            ("GET", "/matches"),
-            ("GET", "/swipe/history"),
-            ("GET", "/block"),
-            ("GET", "/preferences"),
-        ]
-
-        for method, url in endpoints:
-            response = await self._make_request(client, method, url, token=privacy_users["token_b"])
-            if response.status_code == 200:
-                text = response.text
-                assert USER_A_PRIVATE_MARKERS["email"] not in text, f"{method} {url}: email leaked"
-                assert USER_A_PRIVATE_MARKERS["dob"] not in text, f"{method} {url}: DOB leaked"
-                assert USER_B_PRIVATE_MARKERS["email"] not in text, f"{method} {url}: B's email leaked"
-                assert USER_B_PRIVATE_MARKERS["dob"] not in text, f"{method} {url}: B's DOB leaked"
 
     async def test_profile_endpoint_only_returns_taste_fields(self, client, test_session, privacy_users):
         """Test that /profile/{id} only returns taste profile fields, not emotional."""
@@ -381,15 +351,16 @@ class TestAPIPrivacy:
             assert field not in str(data).lower(), f"Emotional field '{field}' leaked in /profile/{privacy_users['user_a'].id}"
 
     async def test_auth_me_returns_own_private_data(self, client, privacy_users):
-        """Test /auth/me returns own email/DOB but not other user's."""
+        """Test /auth/me returns own data but not other user's."""
         response = await self._make_request(client, "GET", "/auth/me", token=privacy_users["token_b"])
         assert response.status_code == 200
         data = response.json()
 
-        # Should have User B's email and DOB
-        assert data["email"] == USER_B_PRIVATE_MARKERS["email"]
-        assert USER_B_PRIVATE_MARKERS["dob"] in data["date_of_birth"]
+        # Should have User B's data
+        assert data["display_name"] == USER_B_PUBLIC["display_name"]
+        assert data["city"] == USER_B_PUBLIC["city"]
+        assert data["gender"] == USER_B_PUBLIC["gender"]
+        assert data["age"] == USER_B_PUBLIC["age"]
 
         # Should NOT have User A's data
-        assert USER_A_PRIVATE_MARKERS["email"] not in str(data)
-        assert USER_A_PRIVATE_MARKERS["dob"] not in str(data)
+        assert USER_A_PUBLIC["display_name"] not in str(data)

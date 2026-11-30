@@ -2,11 +2,17 @@
 import pytest
 import time
 from sqlalchemy.ext.asyncio import AsyncSession
+from uuid import uuid4
+from datetime import date
 
 from freq_app.models.user import User
 from freq_app.models.profile import Profile
 from freq_app.models.emotional import EmotionalProfile
 from freq_app.models.pair_score import PairScore
+from freq_app.models.swipe import Swipe, SwipeDirection
+from datetime import datetime, timezone
+
+from freq_app.services.auth import AuthService
 from freq_app.services.profile import ProfileService
 from freq_app.services.emotional import EmotionalProfileService
 from freq_app.services.matching import MatchingService
@@ -67,8 +73,6 @@ class TestSimulationWorker:
         assert pair_score.simulation_score is None
 
         # 4. Create a swipe to make user active (worker prioritizes active users)
-        from freq_app.models.swipe import Swipe, SwipeDirection
-        from datetime import datetime, timezone
         swipe = Swipe(
             swiper_id=test_user.id,
             swiped_id=second_user.id,
@@ -151,11 +155,12 @@ class TestSimulationWorker:
         assert score_ab.simulation_ci_high == score_ba.simulation_ci_high
 
     async def test_feed_order_reflects_simulation(
-        self, test_session: AsyncSession, test_user, second_user
+        self, test_session: AsyncSession
     ):
         """Test that feed ordering uses simulation scores when available."""
         from freq_app.services.feed import FeedService
 
+        auth_service = AuthService(test_session)
         profile_service = ProfileService(test_session)
         emotional_service = EmotionalProfileService(test_session)
         matching_service = MatchingService(test_session)
@@ -164,52 +169,73 @@ class TestSimulationWorker:
 
         # Create three users with different compatibility
         # test_user vs second_user: high taste match
+        user1 = User(
+            id=uuid4(),
+            display_name="User1",
+            device_secret_hash=auth_service.hash_device_secret("secret1"),
+            gender="woman",
+            age=25,
+            city="NYC",
+            is_active=True,
+        )
+        test_session.add(user1)
+
+        user2 = User(
+            id=uuid4(),
+            display_name="User2",
+            device_secret_hash=auth_service.hash_device_secret("secret2"),
+            gender="woman",
+            age=25,
+            city="NYC",
+            is_active=True,
+        )
+        test_session.add(user2)
+
+        await test_session.flush()
+
+        # Create profiles - high match
         await profile_service.create_profile(ProfileCreate(
-            user_id=str(test_user.id),
+            user_id=str(user1.id),
             music=TasteDimension(items=["Rock", "Jazz"], weights={"Rock": 5, "Jazz": 4}),
             movies=TasteDimension(items=["Sci-Fi"], weights={"Sci-Fi": 5}),
         ))
         await profile_service.create_profile(ProfileCreate(
-            user_id=str(second_user.id),
+            user_id=str(user2.id),
             music=TasteDimension(items=["Rock", "Jazz"], weights={"Rock": 5, "Jazz": 4}),
             movies=TasteDimension(items=["Sci-Fi"], weights={"Sci-Fi": 5}),
         ))
 
         await emotional_service.create_emotional_profile(EmotionalProfileCreate(
-            user_id=str(test_user.id),
+            user_id=str(user1.id),
             big_five=BigFive(openness=0.7, conscientiousness=0.6, extraversion=0.5,
                            agreeableness=0.7, neuroticism=0.3),
         ))
         await emotional_service.create_emotional_profile(EmotionalProfileCreate(
-            user_id=str(second_user.id),
+            user_id=str(user2.id),
             big_five=BigFive(openness=0.7, conscientiousness=0.6, extraversion=0.5,
                            agreeableness=0.7, neuroticism=0.3),
         ))
 
         # Create a third user with low taste match
-        from uuid import uuid4
-        from datetime import date
-        third_user = User(
+        user3 = User(
             id=uuid4(),
-            email="third@test.com",
-            password_hash="hash",
-            first_name="Third",
-            date_of_birth=date(1990, 1, 1),
-            city="NYC",
+            display_name="User3",
+            device_secret_hash=auth_service.hash_device_secret("secret3"),
             gender="woman",
+            age=25,
+            city="NYC",
             is_active=True,
-            is_verified=True,
         )
-        test_session.add(third_user)
+        test_session.add(user3)
         await test_session.flush()
 
         await profile_service.create_profile(ProfileCreate(
-            user_id=str(third_user.id),
+            user_id=str(user3.id),
             music=TasteDimension(items=["Classical"], weights={"Classical": 5}),
             movies=TasteDimension(items=["Romance"], weights={"Romance": 5}),
         ))
         await emotional_service.create_emotional_profile(EmotionalProfileCreate(
-            user_id=str(third_user.id),
+            user_id=str(user3.id),
             big_five=BigFive(openness=0.3, conscientiousness=0.4, extraversion=0.3,
                            agreeableness=0.4, neuroticism=0.6),
         ))
@@ -217,11 +243,9 @@ class TestSimulationWorker:
         await test_session.commit()
 
         # Add swipes to make users active (worker prioritizes active users)
-        from freq_app.models.swipe import Swipe, SwipeDirection
-        from datetime import datetime, timezone
         swipe = Swipe(
-            swiper_id=test_user.id,
-            swiped_id=second_user.id,
+            swiper_id=user1.id,
+            swiped_id=user2.id,
             direction=SwipeDirection.RIGHT,
             created_at=datetime.now(timezone.utc)
         )
@@ -230,10 +254,10 @@ class TestSimulationWorker:
 
         # Get scores
         score_high = await matching_service.get_or_create_pair_score(
-            str(test_user.id), str(second_user.id)
+            str(user1.id), str(user2.id)
         )
         score_low = await matching_service.get_or_create_pair_score(
-            str(test_user.id), str(third_user.id)
+            str(user1.id), str(user3.id)
         )
 
         # Both should be provisional initially
@@ -254,7 +278,7 @@ class TestSimulationWorker:
         # Feed service should order by simulation_score desc
         feed_service = FeedService(test_session)
         candidates = await matching_service.get_candidates_for_feed(
-            str(test_user.id), limit=10
+            str(user1.id), limit=10
         )
 
         # Sort by simulation score
@@ -337,9 +361,7 @@ class TestSimulationWorkerBenchmark:
 
     async def test_benchmark_100_runs(self, test_session: AsyncSession):
         """Benchmark 100 simulation runs and report projected time for 200 users."""
-        from uuid import uuid4
-        from datetime import date
-
+        auth_service = AuthService(test_session)
         profile_service = ProfileService(test_session)
         emotional_service = EmotionalProfileService(test_session)
         matching_service = MatchingService(test_session)
@@ -351,14 +373,12 @@ class TestSimulationWorkerBenchmark:
         for i in range(20):
             user = User(
                 id=uuid4(),
-                email=f"bench{i}@test.com",
-                password_hash="hash",
-                first_name=f"Bench{i}",
-                date_of_birth=date(1990, 1, 1),
-                city="NYC",
+                display_name=f"Bench{i}",
+                device_secret_hash=auth_service.hash_device_secret(f"secret{i}"),
                 gender="woman" if i % 2 == 0 else "man",
+                age=25,
+                city="NYC",
                 is_active=True,
-                is_verified=True,
             )
             test_session.add(user)
             users.append(user)
@@ -401,8 +421,6 @@ class TestSimulationWorkerBenchmark:
         print(f"\nCreated {pair_count} pair scores")
 
         # Add swipes to make some users active (so worker picks up pairs)
-        from freq_app.models.swipe import Swipe, SwipeDirection
-        from datetime import datetime, timezone
         for i in range(10):  # Make first 10 users active
             swipe = Swipe(
                 swiper_id=users[i].id,
@@ -464,10 +482,9 @@ class TestWorkerCoverage:
         self, test_session: AsyncSession
     ):
         """Test that after seeding N users, every user has at least min(K, N-1) scored pairs."""
-        from uuid import uuid4
-        from datetime import date
         from sqlalchemy import select, func
 
+        auth_service = AuthService(test_session)
         profile_service = ProfileService(test_session)
         emotional_service = EmotionalProfileService(test_session)
         matching_service = MatchingService(test_session)
@@ -482,14 +499,12 @@ class TestWorkerCoverage:
         for i in range(N):
             user = User(
                 id=uuid4(),
-                email=f"cov{i}@test.com",
-                password_hash="hash",
-                first_name=f"Cov{i}",
-                date_of_birth=date(1990, 1, 1),
-                city="NYC",
+                display_name=f"Cov{i}",
+                device_secret_hash=auth_service.hash_device_secret(f"secret{i}"),
                 gender="woman" if i % 2 == 0 else "man",
+                age=25,
+                city="NYC",
                 is_active=True,
-                is_verified=True,
             )
             test_session.add(user)
             users.append(user)
@@ -528,8 +543,6 @@ class TestWorkerCoverage:
         config = WorkerConfig(batch_size=50, simulation_runs=10, shortlist_k=K, active_user_days=7)
 
         # Add swipes to make all users active
-        from freq_app.models.swipe import Swipe, SwipeDirection
-        from datetime import datetime, timezone
         for i in range(N):
             swipe = Swipe(
                 swiper_id=users[i].id,

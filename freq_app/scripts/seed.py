@@ -246,9 +246,9 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
     # Create user using quick start (device secret auth)
     user, _, _ = await auth_service.create_user_quick_start(
         display_name=display_name,
+        gender=gender,
         age=age,
         city=city,
-        gender=gender,
         invite_code=settings.APP_INVITE_CODE,
     )
     user.is_verified = True  # Skip verification for demo

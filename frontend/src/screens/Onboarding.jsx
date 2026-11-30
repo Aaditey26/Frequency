@@ -30,12 +30,13 @@ export default function Onboarding() {
   const [error, setError] = useState('')
   const steps = ['about', 'photos', 'tastes', 'emotional']
   const [formData, setFormData] = useState({
-    about: { first_name: user.value?.first_name || '', bio: '' },
+    about: { first_name: '', bio: '' },
     photos: [],
     tastes: {},
     emotional: { easy_situations: [], hard_situations: [] },
   })
   const [tasteInputs, setTasteInputs] = useState({})
+  const [tasteWeights, setTasteWeights] = useState({})
   const [easyInput, setEasyInput] = useState('')
   const [hardSituations, setHardSituations] = useState([{ situation: '', trait_rating: 3, what_helps: '' }])
   const fileInputRef = useRef(null)
@@ -164,49 +165,103 @@ export default function Onboarding() {
     setSaving(true)
     setError('')
     try {
+      console.log('=== saveOnboarding START ===')
+      console.log('onboardingData:', JSON.stringify({
+        about: formData.about,
+        tastes: formData.tastes,
+        emotional: formData.emotional,
+        hardSituations: hardSituations
+      }))
+
       // Update profile (about)
+      console.log('[1] Calling api.profile.create...')
       await api.profile.create({
         first_name: formData.about.first_name.trim(),
         bio: formData.about.bio.trim(),
       })
+      console.log('[2] Profile created')
 
       // Save tastes
-      for (const [category, items] of Object.entries(formData.tastes)) {
-        await api.profile.update({
-          [category]: {
-            items: items.map(i => i.name),
-            weights: Object.fromEntries(items.map(i => [i.name, i.weight])),
+      console.log('[3] Starting taste loop...')
+      const tasteEntries = Object.entries(formData.tastes)
+      console.log('[3a] Taste entries:', tasteEntries.map(e => e[0]))
+      for (const [category, items] of tasteEntries) {
+        console.log(`[4] Saving taste category: ${category}`)
+        try {
+          const updateData = {
+            [category]: {
+              items: items.map(i => i.name),
+              weights: Object.fromEntries(items.map(i => [i.name, i.weight])),
+            }
           }
-        })
+          console.log(`[4x] About to call api.profile.update for ${category}`)
+          const updatePromise = api.profile.update(updateData)
+          console.log(`[4xx] Got promise:`, updatePromise)
+          const result = await updatePromise
+          console.log(`[4y] api.profile.update returned for ${category}:`, result)
+          console.log(`[4a] Saved taste category: ${category}`)
+        } catch (tasteErr) {
+          console.error(`[4b] ERROR saving taste ${category}:`, tasteErr)
+          console.error(`[4b] Error stack:`, tasteErr.stack)
+          throw tasteErr
+        }
       }
+      console.log('[5] All tastes saved - about to save emotional')
 
       // Save emotional
+      console.log('[6] Preparing emotional data...')
       const emotionalData = {
         easy_situations: formData.emotional.easy_situations,
         hard_situations: hardSituations.filter(h => h.situation.trim()).map(h => ({
           situation: h.situation.trim(),
           trait_rating: h.trait_rating,
-          what_helps: h.what_helps.trim(),
+          what_helps: h.what_helps.trim() || 'N/A',
         })),
       }
+      console.log('[6a] Emotional data:', JSON.stringify(emotionalData))
       if (emotionalData.easy_situations.length || emotionalData.hard_situations.length) {
-        await api.emotional.create(emotionalData)
+        console.log('[7] Calling api.emotional.create...')
+        try {
+          await api.emotional.create(emotionalData)
+          console.log('[8] Emotional profile created')
+        } catch (emoErr) {
+          console.error('[7b] ERROR creating emotional:', emoErr)
+          throw emoErr
+        }
+      } else {
+        console.log('[7] No emotional data to save')
       }
+      console.log('[8a] Emotional section done - about to save preferences')
 
       // Update preferences
-      await api.preferences.update({
-        min_age: 18,
-        max_age: 99,
-        genders_of_interest: ['everyone'],
-      })
+      console.log('[9] Calling api.preferences.update...')
+      try {
+        await api.preferences.update({
+          min_age: 18,
+          max_age: 99,
+          genders_of_interest: ['everyone'],
+        })
+        console.log('[10] Preferences updated')
+      } catch (prefErr) {
+        console.error('[9b] ERROR updating preferences:', prefErr)
+        throw prefErr
+      }
+      console.log('[10a] Preferences section done - about to navigate')
 
+      console.log('[11] Showing toast and navigating...')
       window.showToast('Profile saved! Finding your matches...')
+      console.log('[12] Calling setScreen(swipe)...')
       setScreen('swipe')
+      console.log('[13] setScreen called - saveOnboarding complete')
     } catch (err) {
-      setError(err.message)
+      console.error('=== Onboarding save error ===', err)
+      console.error('Error stack:', err.stack)
+      setError(err.message || String(err))
     } finally {
+      console.log('[14] Setting saving to false')
       setSaving(false)
     }
+    console.log('=== saveOnboarding END (after finally) ===')
   }
 
   const renderStep = () => {
@@ -214,7 +269,7 @@ export default function Onboarding() {
     switch (stepId) {
       case 'about':
         return (
-          <div class="onboarding-step active" data-step="0" id="stepAbout">
+          <div class="onboarding-step" data-step="0" id="stepAbout" style={{ display: currentStep === 0 ? 'block' : 'none' }}>
             <h2 class="onboarding-title">About You</h2>
             <p class="onboarding-subtitle">Help others get to know you. You can update this later.</p>
             <form id="aboutForm">
@@ -232,7 +287,7 @@ export default function Onboarding() {
         )
       case 'photos':
         return (
-          <div class="onboarding-step active" data-step="1" id="stepPhotos">
+          <div class="onboarding-step" data-step="1" id="stepPhotos" style={{ display: currentStep === 1 ? 'block' : 'none' }}>
             <h2 class="onboarding-title">Photos</h2>
             <p class="onboarding-subtitle">Add at least one photo. Profiles with photos get 3x more matches.</p>
             <div class="photo-grid" id="photoGrid">
@@ -254,7 +309,7 @@ export default function Onboarding() {
         )
       case 'tastes':
         return (
-          <div class="onboarding-step active" data-step="2" id="stepTastes">
+          <div class="onboarding-step" data-step="2" id="stepTastes" style={{ display: currentStep === 2 ? 'block' : 'none' }}>
             <h2 class="onboarding-title">Your Tastes</h2>
             <p class="onboarding-subtitle">Add things you love. For each, pick how much it matters — this shapes your matches.</p>
             <div id="tasteCategories">
@@ -276,10 +331,10 @@ export default function Onboarding() {
                   </div>
                   <div class="taste-input-row">
                     <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                      <input type="text" class="taste-input-field" placeholder={`Add ${cat.label.toLowerCase()}...`} data-category={cat.key} aria-label={`Add ${cat.label.toLowerCase()}`} value={tasteInputs[cat.key] || ''} onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && (addTasteTag(cat.key, e.target.value.trim(), document.querySelector(`.weight-select[data-category="${cat.key}"]`)?.value || 3))} />
+                      <input type="text" class="taste-input-field" placeholder={`Add ${cat.label.toLowerCase()}...`} data-category={cat.key} aria-label={`Add ${cat.label.toLowerCase()}`} value={tasteInputs[cat.key] || ''} onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)} />
                     </div>
-                    <select class="weight-select input-group" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters">
-                      {WEIGHT_OPTIONS.map(w => <option key={w.value} value={w.value} defaultSelected={w.value === 3}>{w.label}</option>)}
+                    <select class="weight-select input-group" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters" value={tasteWeights[cat.key] || 3} onChange={e => setTasteWeights(prev => ({ ...prev, [cat.key]: parseInt(e.target.value) }))}>
+                      {WEIGHT_OPTIONS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
                     </select>
                   </div>
                 </div>
@@ -289,7 +344,7 @@ export default function Onboarding() {
         )
       case 'emotional':
         return (
-          <div class="onboarding-step active" data-step="3" id="stepEmotional">
+          <div class="onboarding-step" data-step="3" id="stepEmotional" style={{ display: currentStep === 3 ? 'block' : 'none' }}>
             <h2 class="onboarding-title">What Helps You</h2>
             <p class="onboarding-subtitle">Optional — these answers are <strong>private</strong> and <strong>never shown to anyone</strong>. They only improve match quality.</p>
 

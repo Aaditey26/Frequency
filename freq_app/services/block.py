@@ -79,9 +79,9 @@ class BlockService:
             block_id=str(block.id),
             blocked_user=UserProfilePublic(
                 id=str(blocked_user.id),
-                first_name=blocked_user.first_name,
+                display_name=blocked_user.display_name,
                 age=blocked_user.age,
-                city=blocked_user.city,
+                city=blocked_user.city or "",
                 gender=blocked_user.gender,
             ),
             reason=block.reason,
@@ -126,9 +126,9 @@ class BlockService:
                     block_id=str(block.id),
                     blocked_user=UserProfilePublic(
                         id=str(blocked_user.id),
-                        first_name=blocked_user.first_name,
+                        display_name=blocked_user.display_name,
                         age=blocked_user.age,
-                        city=blocked_user.city,
+                        city=blocked_user.city or "",
                         gender=blocked_user.gender,
                     ),
                     reason=block.reason,

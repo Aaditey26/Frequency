@@ -1,20 +1,20 @@
 import { h } from 'preact'
-import { Router } from 'preact-router'
-import { useSignal } from '@preact/signals'
+import { Router, route } from 'preact-router'
+import { signal } from '@preact/signals'
 import { useState, useEffect, useCallback } from 'preact/hooks'
 
 // Styles are in public/styles.css
 
-export const currentScreen = useSignal('welcome')
-export const user = useSignal(null)
-export const screenReady = useSignal(false)
+export const currentScreen = signal('welcome')
+export const user = signal(null)
+export const screenReady = signal(false)
 
 export function setScreen(name) {
   currentScreen.value = name
   screenReady.value = false
-  // Navigate via hash for preact-router
+  // Use preact-router's route function for proper navigation
   if (typeof window !== 'undefined') {
-    window.location.hash = '#' + name
+    route('/' + name, true) // true = replace state (no history entry)
   }
 }
 
@@ -51,23 +51,17 @@ export async function initApp() {
   }
 }
 
-// Screen components (lazy loaded)
-const Welcome = useState(() => import('./screens/Welcome').then(m => m.default))
-const QuickStart = useState(() => import('./screens/QuickStart').then(m => m.default))
-const DeviceSecret = useState(() => import('./screens/DeviceSecret').then(m => m.default))
-const QuickStartResult = useState(() => import('./screens/QuickStartResult').then(m => m.default))
-const Onboarding = useState(() => import('./screens/Onboarding').then(m => m.default))
-const Swipe = useState(() => import('./screens/Swipe').then(m => m.default))
-const Matches = useState(() => import('./screens/Matches').then(m => m.default))
-const MatchDetail = useState(() => import('./screens/MatchDetail').then(m => m.default))
-const Profile = useState(() => import('./screens/Profile').then(m => m.default))
-const Settings = useState(() => import('./screens/Settings').then(m => m.default))
-
-const Suspense = ({ children, fallback }) => {
-  const [Component] = children
-  if (!Component) return fallback
-  return <Component />
-}
+// Screen components (eagerly loaded for stability)
+import Welcome from './screens/Welcome.jsx'
+import QuickStart from './screens/QuickStart.jsx'
+import DeviceSecret from './screens/DeviceSecret.jsx'
+import QuickStartResult from './screens/QuickStartResult.jsx'
+import Onboarding from './screens/Onboarding.jsx'
+import Swipe from './screens/Swipe.jsx'
+import Matches from './screens/Matches.jsx'
+import MatchDetail from './screens/MatchDetail.jsx'
+import Profile from './screens/Profile.jsx'
+import Settings from './screens/Settings.jsx'
 
 export default function App() {
   const [showTabBar, setShowTabBar] = useState(false)
@@ -92,16 +86,17 @@ export default function App() {
 
       <main id="main" role="main">
         <Router>
-          <Welcome path="welcome" />
-          <QuickStart path="quickStart" />
-          <DeviceSecret path="deviceSecret" />
-          <QuickStartResult path="quickStartResult" />
-          <Onboarding path="onboarding" />
-          <Swipe path="swipe" />
-          <Matches path="matches" />
-          <MatchDetail path="matchDetail/:matchId" />
-          <Profile path="profile" />
-          <Settings path="settings" />
+          <Welcome path="/" default />
+          <Welcome path="/welcome" />
+          <QuickStart path="/quickStart" />
+          <DeviceSecret path="/deviceSecret" />
+          <QuickStartResult path="/quickStartResult" />
+          <Onboarding path="/onboarding" />
+          <Swipe path="/swipe" />
+          <Matches path="/matches" />
+          <MatchDetail path="/matchDetail/:matchId" />
+          <Profile path="/profile" />
+          <Settings path="/settings" />
         </Router>
       </main>
 

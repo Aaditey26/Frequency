@@ -14,7 +14,7 @@ class TestMatches:
         assert data["matches"] == []
         assert data["total_count"] == 0
 
-    async def test_get_matches_after_match(self, client: AsyncClient, auth_headers, second_user):
+    async def test_get_matches_after_match(self, client: AsyncClient, auth_headers, second_user_auth_headers, second_user, test_user):
         """Test getting matches after mutual swipe."""
         # Create profiles
         await client.post("/profile", json={
@@ -22,16 +22,10 @@ class TestMatches:
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
 
-        login2 = await client.post("/auth/login", json={
-            "email": "test2@example.com",
-            "password": "TestPass123!",
-        })
-        headers2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
-
         await client.post("/profile", json={
             "user_id": "",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
-        }, headers=headers2)
+        }, headers=second_user_auth_headers)
 
         # Mutual right swipe
         await client.post("/swipe", json={
@@ -40,9 +34,17 @@ class TestMatches:
         }, headers=auth_headers)
 
         await client.post("/swipe", json={
-            "swiped_user_id": str(auth_headers.get("user_id", "")),  # Need actual ID
-        }, headers=headers2)
-        # Complex - skip full integration test for now
+            "swiped_user_id": str(test_user.id),
+            "direction": "right",
+        }, headers=second_user_auth_headers)
+
+        # Get matches
+        response = await client.get("/matches", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["total_count"] >= 1
+        assert len(data["matches"]) >= 1
+        assert data["matches"][0]["user"]["id"] == str(second_user.id)
 
     async def test_unmatch(self, client: AsyncClient, auth_headers):
         """Test unmatching."""

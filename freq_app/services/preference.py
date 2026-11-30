@@ -17,7 +17,7 @@ class PreferenceService:
     async def get_preferences(self, user_id: str) -> Optional[Preference]:
         """Get user's preferences."""
         result = await self.session.execute(
-            select(Preference).where(Preference.user_id == UUID(user_id))
+            select(Preference).where(Preference.user_id == (user_id if isinstance(user_id, UUID) else UUID(user_id)))
         )
         return result.scalar_one_or_none()
 

@@ -1,6 +1,7 @@
 const API_BASE = '';
 
 async function request(path, options = {}) {
+  console.log(`[REQUEST] ENTER request for ${path}`)
   const headers = {
     'Content-Type': 'application/json',
     ...options.headers,
@@ -9,11 +10,13 @@ async function request(path, options = {}) {
   const token = localStorage.getItem('access_token');
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
+  console.log(`[API] ${options.method || 'GET'} ${path} START`, options.body ? JSON.parse(options.body) : '');
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
     credentials: 'include',
   });
+  console.log(`[API] ${options.method || 'GET'} ${path} RESPONSE ${response.status}`);
 
   if (response.status === 401) {
     const refreshed = await refreshToken();
@@ -30,11 +33,44 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+    console.error(`[API] Error ${response.status} for ${path}:`, error);
     throw new Error(error.detail || `HTTP ${response.status}`);
   }
 
   if (response.status === 204) return null;
-  return response.json();
+  const data = await response.json();
+  console.log(`[API] ${options.method || 'GET'} ${path} DATA:`, data);
+  return data;
+}
+
+// Test function to bypass service worker
+async function testDirectFetch(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  const token = localStorage.getItem('access_token');
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  console.log(`[DIRECT FETCH] ${options.method || 'GET'} ${path}`);
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+  console.log(`[DIRECT FETCH] Response ${response.status} for ${path}`);
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+    console.error(`[DIRECT FETCH] Error ${response.status} for ${path}:`, error);
+    throw new Error(error.detail || `HTTP ${response.status}`);
+  }
+
+  if (response.status === 204) return null;
+  const data = await response.json();
+  console.log(`[DIRECT FETCH] Data for ${path}:`, data);
+  return data;
 }
 
 async function refreshToken() {

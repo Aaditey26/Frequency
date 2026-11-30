@@ -68,45 +68,85 @@ async def auth_service(test_session) -> AuthService:
 
 @pytest_asyncio.fixture(scope="function")
 async def test_user(test_session, auth_service) -> User:
-    """Create a test user."""
-    from datetime import date, datetime
-    user = await auth_service.create_user(
-        email="test@example.com",
-        password="TestPass123!",
-        first_name="Test",
-        date_of_birth=date(1990, 1, 1),
-        city="New York",
+    """Create a test user via quick start with known device secret."""
+    # Use a known device secret for testing
+    user = User(
+        display_name="TestUser",
+        device_secret_hash=AuthService(test_session).hash_device_secret("test-device-secret-123"),
+        recovery_code_hash=None,
         gender="woman",
+        age=25,
+        city="New York",
+        is_active=True,
     )
-    user.is_verified = True
+    test_session.add(user)
+    await test_session.flush()
+    await test_session.refresh(user)
+
+    # Create default preferences
+    from freq_app.models.preference import Preference
+    default_prefs = Preference(
+        user_id=user.id,
+        min_age=18,
+        max_age=99,
+        genders_of_interest=["everyone"],
+        cities_of_interest=[],
+        max_distance_km=50,
+    )
+    test_session.add(default_prefs)
     await test_session.commit()
     return user
 
 
 @pytest_asyncio.fixture(scope="function")
 async def auth_headers(client, test_user) -> dict:
-    """Get authentication headers for test user."""
-    response = await client.post("/auth/login", json={
-        "email": "test@example.com",
-        "password": "TestPass123!",
+    """Get authentication headers for test user using device secret."""
+    response = await client.post("/auth/device-secret", json={
+        "device_secret": "test-device-secret-123"
     })
-    assert response.status_code == 200
+    assert response.status_code == 200, f"Auth failed: {response.text}"
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest_asyncio.fixture(scope="function")
-async def second_user(test_session, auth_service) -> User:
-    """Create a second test user."""
-    from datetime import date
-    user = await auth_service.create_user(
-        email="test2@example.com",
-        password="TestPass123!",
-        first_name="Test2",
-        date_of_birth=date(1992, 5, 15),
-        city="Los Angeles",
+async def second_user(test_session) -> User:
+    """Create a second test user with known device secret."""
+    auth_svc = AuthService(test_session)
+    user = User(
+        display_name="TestUser2",
+        device_secret_hash=auth_svc.hash_device_secret("test-device-secret-456"),
+        recovery_code_hash=None,
         gender="man",
+        age=27,
+        city="Los Angeles",
+        is_active=True,
     )
-    user.is_verified = True
+    test_session.add(user)
+    await test_session.flush()
+    await test_session.refresh(user)
+
+    # Create default preferences
+    from freq_app.models.preference import Preference
+    default_prefs = Preference(
+        user_id=user.id,
+        min_age=18,
+        max_age=99,
+        genders_of_interest=["everyone"],
+        cities_of_interest=[],
+        max_distance_km=50,
+    )
+    test_session.add(default_prefs)
     await test_session.commit()
     return user
+
+
+@pytest_asyncio.fixture(scope="function")
+async def second_user_auth_headers(client, second_user) -> dict:
+    """Get authentication headers for second test user."""
+    response = await client.post("/auth/device-secret", json={
+        "device_secret": "test-device-secret-456"
+    })
+    assert response.status_code == 200, f"Auth failed: {response.text}"
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

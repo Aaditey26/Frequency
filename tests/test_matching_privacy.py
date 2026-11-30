@@ -221,20 +221,14 @@ class TestPrivacy:
         assert "attachment" not in str(fields)
 
     async def test_emotional_profile_only_accessible_by_owner(
-        self, client: AsyncClient, auth_headers, second_user
+        self, client: AsyncClient, auth_headers, second_user_auth_headers, second_user
     ):
         """Test that emotional profile can only be accessed by owner."""
         # Create emotional profile for second user
-        login2 = await client.post("/auth/login", json={
-            "email": "test2@example.com",
-            "password": "TestPass123!",
-        })
-        headers2 = {"Authorization": f"Bearer {login2.json()['access_token']}"}
-
         await client.post("/emotional", json={
             "user_id": "",
             "big_five": {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
-        }, headers=headers2)
+        }, headers=second_user_auth_headers)
 
         # First user tries to access second user's emotional profile
         # There's no endpoint for this, but if there were, it should fail
@@ -387,35 +381,48 @@ class TestExclusions:
 class TestRankWeightedSampling:
     """Test rank-weighted feed sampling."""
 
-    async def test_exploration_share(self, test_session: AsyncSession, test_user, second_user):
+    async def test_exploration_share(self, test_session: AsyncSession):
         """Test that feed includes exploration (lower-ranked) candidates."""
         # This is tested via the FeedService._rank_weighted_sample method
         from freq_app.services.feed import FeedService
+        from freq_app.models.user import User
+        from freq_app.models.profile import Profile
+        from freq_app.models.pair_score import PairScore
+        from freq_app.services.auth import AuthService
+        import uuid
+
+        auth_service = AuthService(test_session)
 
         # Create profiles for multiple users
         profile_service = ProfileService(test_session)
-        matching_service = MatchingService(test_session)
 
         users = []
         profiles = []
         scores = []
 
-        from datetime import date
-        import uuid
-
         # Create 20 test users with profiles and scores
-        users = [test_user, second_user]
+        # First user
+        user1 = User(
+            id=uuid.uuid4(),
+            display_name="User1",
+            device_secret_hash=auth_service.hash_device_secret("secret1"),
+            gender="woman",
+            age=25,
+            city="NYC",
+            is_active=True,
+        )
+        test_session.add(user1)
+        users.append(user1)
+
         for i in range(2, 20):
             user = User(
                 id=uuid.uuid4(),
-                email=f"user{i}@test.com",
-                password_hash="hash",
-                first_name=f"User{i}",
-                date_of_birth=date(1990, 1, 1),
-                city="NYC",
+                display_name=f"User{i}",
+                device_secret_hash=auth_service.hash_device_secret(f"secret{i}"),
                 gender="woman",
+                age=25,
+                city="NYC",
                 is_active=True,
-                is_verified=True,
             )
             test_session.add(user)
             users.append(user)
@@ -433,14 +440,14 @@ class TestRankWeightedSampling:
 
         await test_session.commit()
 
-        # Create pair scores for test_user vs all other users
+        # Create pair scores for user1 vs all other users
         scores = []
         for i, user in enumerate(users):
-            if user.id == test_user.id:
+            if user.id == user1.id:
                 continue
             score = PairScore(
-                user_a_id=min(test_user.id, user.id),
-                user_b_id=max(test_user.id, user.id),
+                user_a_id=min(user1.id, user.id),
+                user_b_id=max(user1.id, user.id),
                 profile_a_hash="a",
                 profile_b_hash="b",
                 emotional_a_hash="a",
@@ -456,10 +463,10 @@ class TestRankWeightedSampling:
         # Build candidates list
         candidates = []
         for user in users:
-            if user.id == test_user.id:
+            if user.id == user1.id:
                 continue
             profile = next(p for p in profiles if p.user_id == user.id)
-            score = next(s for s in scores if s.user_a_id == min(test_user.id, user.id) and s.user_b_id == max(test_user.id, user.id))
+            score = next(s for s in scores if s.user_a_id == min(user1.id, user.id) and s.user_b_id == max(user1.id, user.id))
             candidates.append((user, profile, score))
 
         feed_service = FeedService(test_session)

@@ -1,17 +1,10 @@
 import { h } from 'preact'
-import { useState, useEffect } from 'preact/hooks'
-import { setScreen, markScreenReady } from '../app.jsx'
+import { useState, useEffect, useRef } from 'preact/hooks'
+import { setScreen, markScreenReady, setUser } from '../app.jsx'
 import { api } from '../api.js'
 
 export default function QuickStart() {
-  const [formData, setFormData] = useState({
-    display_name: '',
-    gender: '',
-    age: '',
-    city: '',
-    invite_code: 'dev-invite-123',
-    confirmed_adult: false
-  })
+  const formRef = useRef(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -19,38 +12,48 @@ export default function QuickStart() {
     markScreenReady()
   }, [])
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target
-    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
-    setError('')
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (!formData.display_name || !formData.gender || !formData.age || !formData.invite_code || !formData.confirmed_adult) {
+
+    const form = formRef.current
+    if (!form) return
+
+    const formData = new FormData(form)
+    const data = {
+      display_name: formData.get('display_name'),
+      gender: formData.get('gender'),
+      age: formData.get('age'),
+      city: formData.get('city'),
+      invite_code: formData.get('invite_code'),
+      confirmed_adult: formData.get('confirmed_adult') === 'on'
+    }
+
+    if (!data.display_name || !data.gender || !data.age || !data.invite_code || !data.confirmed_adult) {
       setError('Please fill all required fields')
       return
     }
-    if (parseInt(formData.age) < 18) {
+    if (parseInt(data.age) < 18) {
       setError('Must be 18 or older')
       return
     }
 
     setSubmitting(true)
     try {
-      const data = {
-        ...formData,
-        age: parseInt(formData.age),
-        confirmed_adult: formData.confirmed_adult
+      const submitData = {
+        ...data,
+        age: parseInt(data.age),
+        confirmed_adult: data.confirmed_adult
       }
-      const result = await api.auth.quickStart(data)
+      const result = await api.auth.quickStart(submitData)
       localStorage.setItem('access_token', result.access_token)
       localStorage.setItem('refresh_token', result.refresh_token || '')
       localStorage.setItem('device_secret', result.device_secret)
+      localStorage.setItem('user_display_name', result.display_name || data.display_name)
       if (result.recovery_code) {
         localStorage.setItem('recovery_code', result.recovery_code)
       }
+      setUser({ id: result.user_id, first_name: result.display_name || data.display_name })
       setScreen('quickStartResult')
     } catch (err) {
       setError(err.message)
@@ -75,16 +78,16 @@ export default function QuickStart() {
       <h1 class="auth-title">Quick Start</h1>
       <p class="auth-subtitle">Create your profile in seconds. You need an invite code.</p>
       <div class="auth-form">
-        <form id="quickStartForm" novalidate onSubmit={handleSubmit}>
+        <form ref={formRef} id="quickStartForm" novalidate onSubmit={handleSubmit}>
           {error && <p class="input-error">{error}</p>}
           <div class="input-group">
             <label class="input-label" for="displayName">Display Name</label>
-            <input type="text" id="displayName" name="display_name" placeholder="Alex" required maxLength="50" autoComplete="username" value={formData.display_name} onChange={handleChange} />
+            <input type="text" id="displayName" name="display_name" placeholder="Alex" required maxLength="50" autoComplete="username" defaultValue="" />
             <p class="input-hint">This is how others will see you</p>
           </div>
           <div class="input-group">
             <label class="input-label" for="gender">Gender</label>
-            <select id="gender" name="gender" required value={formData.gender} onChange={handleChange}>
+            <select id="gender" name="gender" required defaultValue="">
               <option value="">Select...</option>
               <option value="woman">Woman</option>
               <option value="man">Man</option>
@@ -95,19 +98,19 @@ export default function QuickStart() {
           </div>
           <div class="input-group">
             <label class="input-label" for="age">Age</label>
-            <input type="number" id="age" name="age" placeholder="25" required min="18" max="120" autoComplete="off" value={formData.age} onChange={handleChange} />
+            <input type="number" id="age" name="age" placeholder="25" required min="18" max="120" autoComplete="off" defaultValue="" />
             <p class="input-hint">Must be 18 or older</p>
           </div>
           <div class="input-group">
             <label class="input-label" for="city">City (optional)</label>
-            <input type="text" id="city" name="city" placeholder="San Francisco" maxLength="100" autoComplete="address-level2" value={formData.city} onChange={handleChange} />
+            <input type="text" id="city" name="city" placeholder="San Francisco" maxLength="100" autoComplete="address-level2" defaultValue="" />
           </div>
           <div class="input-group">
             <label class="input-label" for="inviteCode">Invite Code</label>
-            <input type="text" id="inviteCode" name="invite_code" placeholder="dev-invite-123" required maxLength="50" autoComplete="off" value={formData.invite_code} onChange={handleChange} />
+            <input type="text" id="inviteCode" name="invite_code" placeholder="dev-invite-123" required maxLength="50" autoComplete="off" defaultValue="" />
           </div>
           <div class="input-group checkbox-group">
-            <input type="checkbox" id="confirmedAdult" name="confirmed_adult" required checked={formData.confirmed_adult} onChange={handleChange} />
+            <input type="checkbox" id="confirmedAdult" name="confirmed_adult" required defaultChecked={false} />
             <label htmlFor="confirmedAdult">I confirm I am 18 years or older</label>
           </div>
           <button type="submit" class="btn btn-primary btn-block" disabled={submitting}>{submitting ? 'Creating account...' : 'Create Account'}</button>

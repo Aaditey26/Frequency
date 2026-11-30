@@ -8,6 +8,20 @@ async function waitForScreenReady(page, screenId) {
   await page.waitForFunction(() => !window.__screenReady || window.__screenReady(), { timeout: 5000 }).catch(() => {});
 }
 
+// Capture console logs
+function captureConsole(page) {
+  page.on('console', msg => {
+    if (msg.type() === 'error' || msg.type() === 'warning') {
+      console.log(`[BROWSER ${msg.type().toUpperCase()}] ${msg.text()}`);
+    } else {
+      console.log(`[BROWSER ${msg.type().toUpperCase()}] ${msg.text()}`);
+    }
+  });
+  page.on('pageerror', error => {
+    console.log(`[BROWSER ERROR] ${error.message}`);
+  });
+}
+
 async function quickStartUser(page, displayName, age, city, gender, inviteCode = 'dev-invite-123') {
   await page.goto(BASE_URL);
   await waitForScreenReady(page, 'welcomeScreen');
@@ -15,13 +29,13 @@ async function quickStartUser(page, displayName, age, city, gender, inviteCode =
   await page.click('button:has-text("Quick Start")');
   await waitForScreenReady(page, 'quickStartScreen');
 
-  await page.fill('#displayName', displayName);
+  await page.type('#displayName', displayName);
   await page.selectOption('#gender', gender);
-  await page.fill('#age', age.toString());
+  await page.type('#age', age.toString());
   if (city) {
-    await page.fill('#city', city);
+    await page.type('#city', city);
   }
-  await page.fill('#inviteCode', inviteCode);
+  await page.type('#inviteCode', inviteCode);
   await page.check('#confirmedAdult');
 
   await page.click('button:has-text("Create Account")');
@@ -37,8 +51,8 @@ async function quickStartUser(page, displayName, age, city, gender, inviteCode =
 async function completeOnboarding(page, userData) {
   // Step 1: About
   await expect(page.locator('h2:has-text("About You")')).toBeVisible();
-  await page.fill('#firstName', userData.firstName);
-  await page.fill('#bio', userData.bio);
+  await page.type('#firstName', userData.firstName);
+  await page.type('#bio', userData.bio);
   await page.click('button:has-text("Next")');
   await page.waitForTimeout(300);
 
@@ -51,7 +65,7 @@ async function completeOnboarding(page, userData) {
   await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
   for (const taste of userData.tastes) {
     const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
-    await input.fill(taste.name);
+    await input.type(taste.name);
     await page.selectOption(`.weight-select[data-category="${taste.category}"]`, taste.weight.toString());
     await input.press('Enter');
   }
@@ -62,7 +76,7 @@ async function completeOnboarding(page, userData) {
   await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
   if (userData.easySituations?.length) {
     for (const situation of userData.easySituations) {
-      await page.fill('#easyInput', situation);
+      await page.type('#easyInput', situation);
       await page.keyboard.press('Enter');
     }
   }
@@ -109,6 +123,7 @@ async function swipeUntilMatch(page, direction = 'right', maxSwipes = 20) {
 
 test.describe('Frequency PWA E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
+    captureConsole(page);
     await page.goto(BASE_URL);
     await waitForScreenReady(page, 'welcomeScreen');
   });
@@ -266,7 +281,7 @@ test.describe('Frequency PWA E2E Tests', () => {
       ],
     });
 
-    await page.click('[data-screen="settings"]');
+    await page.click('#btnSettings');
     await waitForScreenReady(page, 'settingsScreen');
 
     await expect(page.locator('text=Discovery Preferences')).toBeVisible();
@@ -305,6 +320,9 @@ test.describe('Frequency PWA E2E Tests', () => {
     await quickStartUser(page, displayName, 25, 'Test City', 'woman');
     await waitForScreenReady(page, 'onboardingScreen');
     await expect(page.locator('h2:has-text("About You")')).toBeVisible();
+
+    // Fill first name to pass validation
+    await page.fill('#firstName', displayName);
     await page.click('button:has-text("Next")');
     await page.waitForTimeout(300);
     await expect(page.locator('h2:has-text("Photos")')).toBeVisible();

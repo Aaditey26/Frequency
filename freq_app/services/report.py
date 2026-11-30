@@ -48,9 +48,9 @@ class ReportService:
             report_id=str(report.id),
             reported_user=UserProfilePublic(
                 id=str(reported_user.id),
-                first_name=reported_user.first_name,
+                display_name=reported_user.display_name,
                 age=reported_user.age,
-                city=reported_user.city,
+                city=reported_user.city or "",
                 gender=reported_user.gender,
             ),
             reason=report.reason,
@@ -79,13 +79,13 @@ class ReportService:
                 report_id=str(report.id),
                 reported_user=UserProfilePublic(
                     id=str(reported.id),
-                    first_name=reported.first_name,
+                    display_name=reported.display_name,
                     age=reported.age,
-                    city=reported.city,
+                    city=reported.city or "",
                     gender=reported.gender,
                 ) if reported else UserProfilePublic(
                     id=str(report.reported_id),
-                    first_name="Unknown",
+                    display_name="Unknown",
                     age=0,
                     city="",
                     gender="",

@@ -212,15 +212,13 @@ async def get_me(
     """Get current user's profile."""
     return UserResponse(
         id=str(current_user.id),
-        email=current_user.display_name,  # reuse email field for display_name
-        first_name=current_user.display_name,
-        date_of_birth=None,
-        city=current_user.city or "",
+        display_name=current_user.display_name,
+        age=current_user.age,
+        city=current_user.city,
         gender=current_user.gender,
         is_verified=True,  # quick start users are "verified" by invite code
         is_active=current_user.is_active,
         created_at=current_user.created_at,
-        age=current_user.age,
     )
 
 
