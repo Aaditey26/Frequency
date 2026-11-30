@@ -22,6 +22,11 @@ function captureConsole(page) {
   });
 }
 
+async function getDeviceSecret(page) {
+  return await page.evaluate(() => localStorage.getItem('device_secret'));
+}
+
+
 async function quickStartUser(page, displayName, age, city, gender, inviteCode = 'dev-invite-123') {
   await page.goto(BASE_URL);
   await waitForScreenReady(page, 'welcomeScreen');
@@ -293,14 +298,14 @@ test.describe('Frequency PWA E2E Tests', () => {
   test('Welcome screen renders', async ({ page }) => {
     await expect(page.locator('text=Find people who get you.')).toBeVisible();
     await expect(page.locator('button:has-text("Get Started")')).toBeVisible();
-    await expect(page.locator('button:has-text("Sign in with Device Secret")')).toBeVisible();
+    await expect(page.locator('text=I already have a device secret')).toBeVisible();
     await page.screenshot({ path: 'e2e-screenshots/welcome.png', fullPage: true });
   });
 
   test('Quick start screen renders', async ({ page }) => {
     await page.click('button:has-text("Get Started")');
     await waitForScreenReady(page, 'quickStartScreen');
-    await expect(page.locator('text=Quick Start')).toBeVisible();
+    await expect(page.locator('h1.auth-title:has-text("Create Account")')).toBeVisible();
     await expect(page.locator('#displayName')).toBeVisible();
     await expect(page.locator('#inviteCode')).toBeVisible();
     await expect(page.locator('#confirmedAdult')).toBeVisible();
@@ -308,7 +313,7 @@ test.describe('Frequency PWA E2E Tests', () => {
   });
 
   test('Device secret login screen renders', async ({ page }) => {
-    await page.click('button:has-text("Sign in with Device Secret")');
+    await page.click('text=I already have a device secret');
     await waitForScreenReady(page, 'deviceSecretScreen');
     await expect(page.locator('text=Sign In with Device Secret')).toBeVisible();
     await expect(page.locator('#deviceSecret')).toBeVisible();
@@ -362,4 +367,79 @@ test('Welcome screen is styled (not default browser styles)', async ({ page }) =
   expect(btnBg).not.toBe('rgb(238, 238, 238)');
 
   await page.screenshot({ path: 'e2e-screenshots/welcome-styled.png', fullPage: true });
-});
+  });
+
+// Helper function to create user and complete onboarding
+async function createUserAndOnboard(page, displayName, age, city, gender, userData) {
+  await page.goto(BASE_URL);
+  await waitForScreenReady(page, 'welcomeScreen');
+
+  await page.click('button:has-text("Get Started")');
+  await waitForScreenReady(page, 'quickStartScreen');
+
+  await page.type('#displayName', displayName);
+  await page.selectOption('#gender', gender);
+  await page.type('#age', age.toString());
+  if (city) {
+    await page.type('#city', city);
+  }
+  await page.type('#inviteCode', 'dev-invite-123');
+  await page.check('#confirmedAdult');
+
+  await page.click('button:has-text("Create Account")');
+  await page.waitForLoadState('networkidle');
+  await waitForScreenReady(page, 'quickStartResultScreen');
+
+  await page.click('button:has-text("Continue to Onboarding")');
+  await waitForScreenReady(page, 'onboardingScreen');
+
+  // Step 1: About
+  await expect(page.locator('h2:has-text("About You")')).toBeVisible();
+  await page.type('#firstName', userData.firstName);
+  await page.type('#bio', userData.bio);
+  await page.click('button:has-text("Next")');
+  await page.waitForTimeout(300);
+
+  // Step 2: Photos - skip
+  await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
+  await page.click('button:has-text("Next")');
+  await page.waitForTimeout(300);
+
+  // Step 3: Tastes
+  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
+  for (const taste of userData.tastes) {
+    const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
+    await input.type(taste.name);
+    await page.selectOption(`.weight-select[data-category="${taste.category}"]`, taste.weight.toString());
+    await input.press('Enter');
+  }
+  await page.click('button:has-text("Next")');
+  await page.waitForTimeout(300);
+
+  // Step 4: Emotional
+  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
+  if (userData.easySituations?.length) {
+    for (const situation of userData.easySituations) {
+      await page.type('#easyInput', situation);
+      await page.keyboard.press('Enter');
+    }
+  }
+  if (userData.hardSituations?.length) {
+    for (const hs of userData.hardSituations) {
+      await page.click('#addHardBtn');
+      await page.waitForTimeout(100);
+      const hardInputs = page.locator('.hard-situation');
+      const count = await hardInputs.count();
+      const last = hardInputs.nth(count - 1);
+      await last.locator('.hard-situation-input').fill(hs.situation);
+      await last.locator('.hard-trait-input').fill(hs.trait.toString());
+      await last.locator('.hard-helps-input').fill(hs.helps);
+    }
+  }
+  await page.click('button:has-text("Finish")');
+  await waitForScreenReady(page, 'swipeScreen');
+
+  // Get device secret for later sign-in
+  const deviceSecret = await getDeviceSecret(page);
+  return deviceSecret;
+}

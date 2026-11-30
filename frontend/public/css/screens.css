@@ -15,17 +15,35 @@
 .welcome-screen {
   position: relative;
   overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: max(var(--safe-top), var(--space-8));
+  padding-bottom: max(var(--safe-bottom), var(--space-8));
+}
+
+.welcome-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  z-index: 1;
 }
 
 .welcome-orb {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
+  mix-blend-mode: screen;
+  filter: blur(60px);
   background:
-    radial-gradient(ellipse 60% 50% at var(--orb-x, 30%) var(--orb-y, 20%), rgba(232,108,94,0.12) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 40% at var(--orb2-x, 70%) var(--orb2-y, 80%), rgba(180,160,255,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(232,108,94,0.05) 0%, transparent 80%);
+    radial-gradient(ellipse 520px 520px at var(--orb-x, 50%) var(--orb-y, 40%), rgba(240,112,95,0.6) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 400px at var(--orb2-x, 65%) var(--orb2-y, 55%), rgba(124,107,255,0.55) 0%, transparent 65%);
   transition: background 0.1s linear;
   will-change: background;
 }
@@ -33,11 +51,19 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome-orb {
     background:
-      radial-gradient(ellipse 60% 50% at 30% 20%, rgba(232,108,94,0.12) 0%, transparent 70%),
-      radial-gradient(ellipse 50% 40% at 70% 80%, rgba(180,160,255,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(232,108,94,0.05) 0%, transparent 80%);
+      radial-gradient(ellipse 520px 520px at 50% 40%, rgba(240,112,95,0.6) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 65% 55%, rgba(124,107,255,0.55) 0%, transparent 65%);
   }
 }
+
+.auth-footer {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.auth-footer a { color: var(--color-accent); font-weight: 500; }
 
 /* Entrance animations */
 @keyframes fadeInUp {

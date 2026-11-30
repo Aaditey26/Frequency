@@ -2,6 +2,7 @@ import { h } from 'preact'
 import { useState, useEffect, useRef, useCallback } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
+import { Logo } from '../components/Logo.jsx'
 
 export default function Swipe() {
   const [candidate, setCandidate] = useState(null)
@@ -96,7 +97,6 @@ export default function Swipe() {
     const shouldSwipe = Math.abs(currentX) > threshold || velocity > 0.5
     if (shouldSwipe && Math.abs(currentX) > 60) {
       const direction = currentX > 0 ? 'right' : 'left'
-      // Animate then swipe
       if (cardRef.current) {
         cardRef.current.classList.add(`swiping-${direction}`)
         setTimeout(() => handleSwipe(direction), 250)
@@ -167,63 +167,115 @@ export default function Swipe() {
   return (
     <div class="screen active" id="swipeScreen">
       <div class="page" style={{ paddingBottom: 'calc(var(--space-8) + 80px)' }}>
-        <div id="cardContainer">
+        <div id="cardContainer" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           {candidate && (
             <div
               ref={cardRef}
-              class="swipe-card"
+              class="swipe-card card"
               id="swipeCard"
               role="button"
               tabIndex={0}
               aria-label={`${candidate.user.first_name}, ${candidate.user.age}, ${Math.round(score)}% match`}
               onMouseDown={(e) => handleDragStart(e.clientX)}
               onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
+              style={{ width: '100%', maxWidth: '100%' }}
             >
-              <div class="swipe-card-image" style={{ background: 'linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-bg-muted) 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-muted)', fontSize: '64px', fontWeight: 700 }}>{initials}</div>
-              <div class="swipe-card-content">
-                <div class="swipe-card-header">
+              <div class="swipe-card-image" style={{
+                background: 'linear-gradient(135deg, var(--color-accent-soft) 0%, var(--color-bg-muted) 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--color-accent)',
+                fontSize: '64px',
+                fontWeight: 700,
+                aspectRatio: '1 / 1.2',
+                borderRadius: 'var(--radius-xl) var(--radius-xl) 0 0',
+              }}>{initials}</div>
+              <div class="swipe-card-content card-body">
+                <div class="swipe-card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
                   <div>
-                    <h2 class="swipe-card-name">{candidate.user.first_name}<span class="swipe-card-age">{candidate.user.age}</span></h2>
+                    <h2 class="swipe-card-name" style={{ fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
+                      {candidate.user.first_name}
+                      <span class="swipe-card-age" style={{ fontSize: 'var(--text-xl)', fontWeight: 400, color: 'var(--color-text-muted)', marginLeft: 'var(--space-2)' }}>{candidate.user.age}</span>
+                    </h2>
                     <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)', marginTop: '4px' }}>{candidate.user.city} · {candidate.user.gender}</div>
                   </div>
-                  <span class="swipe-card-match">{Math.round(score)}% match</span>
+                  <span class="badge badge-match" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>{Math.round(score)}% match</span>
                 </div>
-                {candidate.profile.bio && <p class="swipe-card-bio">{candidate.profile.bio}</p>}
-                {sharedHtml && <div class="swipe-card-chips">{sharedHtml}</div>}
-                <div class="swipe-card-starter">💬 {starter}</div>
+                {candidate.profile.bio && <p class="swipe-card-bio" style={{ color: 'var(--color-text)', lineHeight: 'var(--leading-relaxed)', marginBottom: 'var(--space-4)' }}>{candidate.profile.bio}</p>}
+                {sharedHtml && <div class="swipe-card-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>{sharedHtml}</div>}
+                <div class="swipe-card-starter" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)', fontStyle: 'italic', padding: 'var(--space-3)', background: 'var(--color-bg-muted)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>💬 {starter}</div>
               </div>
             </div>
           )}
         </div>
 
-        <div class="empty-state" id="emptyState" style={{ display: empty ? 'flex' : 'none' }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <div class="empty-state" id="emptyState" style={{ display: empty ? 'flex' : 'none', flex: 1 }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} style={{ width: 64, height: 64, color: 'var(--color-text-subtle)' }}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           <h3>No one new right now</h3>
-          <p>You've seen everyone available. Check back later or invite friends!</p>
-          <button class="btn btn-primary" id="btnSeed" style={{ marginTop: '16px', width: 'auto' }} onClick={async () => { try { await api.seed(30); window.showToast('Added demo users!'); loadFeed(); } catch { window.showToast('Failed to add users', 'error'); } }}>Add Demo Users</button>
+          <p style={{ color: 'var(--color-text-muted)' }}>You've seen everyone available. Check back later or invite friends!</p>
+          <button class="btn btn-primary" id="btnSeed" style={{ marginTop: 'var(--space-4)', width: 'auto' }} onClick={async () => { try { await api.seed(30); window.showToast('Added demo users!'); loadFeed(); } catch { window.showToast('Failed to add users', 'error'); } }}>Add Demo Users</button>
         </div>
 
-        <div class="loading" id="loading" style={{ display: loading ? 'flex' : 'none' }}>
+        <div class="loading" id="loading" style={{ display: loading ? 'flex' : 'none', flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-3)' }}>
           <div class="loading-spinner"></div>
           <p>Loading...</p>
         </div>
-
-        <div class="swipe-actions" id="swipeActions" style={{ display: candidate && !swiping ? 'flex' : 'none' }}>
-          <button class="swipe-btn swipe-btn-left" id="btnLeft" aria-label="Pass (Left arrow)" onClick={() => handleSwipe('left')} disabled={swiping}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-          </button>
-          <button class="swipe-btn swipe-btn-super" id="btnSuper" aria-label="Super Like (Up arrow)" title="Super Like" onClick={() => handleSwipe('super')} disabled={swiping}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M12 2v20M17 7l-5 5-5-5"></path></svg>
-          </button>
-          <button class="swipe-btn swipe-btn-right" id="btnRight" aria-label="Like (Right arrow)" onClick={() => handleSwipe('right')} disabled={swiping}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </button>
-        </div>
-
-        <div class="keyboard-hint" id="keyboardHint">← Pass · → Like · ↑ Super Like</div>
       </div>
 
-      <div class="super-like-tooltip" id="superLikeTooltip" role="tooltip">Super Like — they'll see you first</div>
+      <div class="swipe-actions" id="swipeActions" style={{
+        display: candidate && !swiping ? 'flex' : 'none',
+        position: 'fixed',
+        bottom: 'calc(var(--tab-bar-height) + var(--safe-bottom) + var(--space-4))',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        gap: 'var(--space-3)',
+        zIndex: 50,
+        maxWidth: 'var(--max-content-width)',
+        padding: '0 var(--space-4)',
+        width: '100%',
+        boxSizing: 'border-box',
+        justifyContent: 'center',
+      }}>
+        <button class="swipe-btn swipe-btn-left btn btn-secondary btn-lg" id="btnLeft" aria-label="Pass (Left arrow)" onClick={() => handleSwipe('left')} disabled={swiping} style={{ width: '60px', height: '60px', padding: 0, borderRadius: 'var(--radius-full)', minHeight: '60px', minWidth: '60px' }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ width: '24px', height: '24px' }}><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        <button class="swipe-btn swipe-btn-super btn btn-primary btn-lg" id="btnSuper" aria-label="Super Like (Up arrow)" title="Super Like" onClick={() => handleSwipe('super')} disabled={swiping} style={{ width: '72px', height: '72px', padding: 0, borderRadius: 'var(--radius-full)', minHeight: '72px', minWidth: '72px', boxShadow: 'var(--shadow-lg)' }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ width: '28px', height: '28px' }}><path d="M12 2v20M17 7l-5 5-5-5"></path></svg>
+        </button>
+        <button class="swipe-btn swipe-btn-right btn btn-primary btn-lg" id="btnRight" aria-label="Like (Right arrow)" onClick={() => handleSwipe('right')} disabled={swiping} style={{ width: '60px', height: '60px', padding: 0, borderRadius: 'var(--radius-full)', minHeight: '60px', minWidth: '60px' }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ width: '24px', height: '24px' }}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="keyboard-hint" id="keyboardHint" style={{
+        position: 'fixed',
+        bottom: 'calc(var(--tab-bar-height) + var(--safe-bottom) + 140px)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        fontSize: 'var(--text-xs)',
+        color: 'var(--color-text-subtle)',
+        whiteSpace: 'nowrap',
+        zIndex: 40,
+      }}>← Pass · → Like · ↑ Super Like</div>
+
+      <div class="super-like-tooltip" id="superLikeTooltip" role="tooltip" style={{
+        position: 'fixed',
+        bottom: 'calc(var(--tab-bar-height) + var(--safe-bottom) + 200px)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        fontSize: 'var(--text-xs)',
+        color: 'var(--color-accent)',
+        background: 'var(--color-accent-soft)',
+        padding: 'var(--space-1) var(--space-3)',
+        borderRadius: 'var(--radius-full)',
+        border: '1px solid var(--color-accent)',
+        whiteSpace: 'nowrap',
+        zIndex: 40,
+        opacity: 0,
+        pointerEvents: 'none',
+        transition: 'opacity 0.2s ease-out',
+      }}>Super Like — they'll see you first</div>
     </div>
   )
 }

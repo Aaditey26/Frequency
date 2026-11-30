@@ -2,20 +2,7 @@ import { h } from 'preact'
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
-
-const LOGO_SVG = (
-  <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 48, height: 48}}>
-    <rect width="128" height="128" rx="28" fill="var(--color-accent)"/>
-    <path d="M32 64 Q32 40 56 40 Q80 40 80 64 Q80 88 56 88 Q32 88 32 64 Z" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
-    <path d="M72 64 Q72 48 88 48 Q104 48 104 64 Q104 80 88 80 Q72 80 72 64 Z" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
-    <path d="M56 40 Q56 24 72 24 Q88 24 88 40" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
-    <path d="M72 88 Q72 104 88 104 Q104 104 104 88" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
-    <circle cx="44" cy="52" r="3" fill="white" opacity="0.9"/>
-    <circle cx="44" cy="76" r="3" fill="white" opacity="0.9"/>
-    <circle cx="96" cy="52" r="3" fill="white" opacity="0.9"/>
-    <circle cx="96" cy="76" r="3" fill="white" opacity="0.9"/>
-  </svg>
-)
+import { Logo } from '../components/Logo.jsx'
 
 const TASTE_CATEGORIES = [
   { key: 'music', label: 'Music', hint: 'Artists, genres, albums, songs' },
@@ -42,6 +29,8 @@ export default function Onboarding() {
   const [currentStep, setCurrentStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [isTransitioning, setIsTransitioning] = useState(false)
+  const [transitionDirection, setTransitionDirection] = useState('forward')
   const steps = ['about', 'photos', 'tastes', 'emotional']
   const [formData, setFormData] = useState({
     about: { first_name: '', bio: '' },
@@ -57,7 +46,6 @@ export default function Onboarding() {
 
   useEffect(() => {
     markScreenReady()
-    // Load existing profile data
     loadProfile()
   }, [])
 
@@ -103,15 +91,28 @@ export default function Onboarding() {
       return
     }
     if (currentStep < steps.length - 1) {
-      setCurrentStep(currentStep + 1)
-      setError('')
+      setTransitionDirection('forward')
+      setIsTransitioning(true)
+      setTimeout(() => {
+        setCurrentStep(currentStep + 1)
+        setError('')
+        setTimeout(() => setIsTransitioning(false), 150)
+      }, 150)
     } else {
       await saveOnboarding()
     }
   }
 
   const handleBack = () => {
-    if (currentStep > 0) setCurrentStep(currentStep - 1)
+    if (currentStep > 0) {
+      setTransitionDirection('backward')
+      setIsTransitioning(true)
+      setTimeout(() => {
+        setCurrentStep(currentStep - 1)
+        setError('')
+        setTimeout(() => setIsTransitioning(false), 150)
+      }, 150)
+    }
   }
 
   const addTasteTag = (category, name, weight) => {
@@ -278,22 +279,49 @@ export default function Onboarding() {
     console.log('=== saveOnboarding END (after finally) ===')
   }
 
-  const renderStep = () => {
-    const stepId = steps[currentStep]
+  const stepTitles = ['About You', 'Photos', 'Your Tastes', 'What Helps You']
+  const stepSubtitles = [
+    'Help others get to know you. You can update this later.',
+    'Add at least one photo. Profiles with photos get 3x more matches.',
+    'Add things you love. For each, pick how much it matters — this shapes your matches.',
+    'Optional — these answers are <strong>private</strong> and <strong>never shown to anyone</strong>. They only improve match quality.',
+  ]
+
+  const getStepContent = (stepIndex) => {
+    const stepId = steps[stepIndex]
     switch (stepId) {
       case 'about':
         return (
-          <div class="onboarding-step" data-step="0" id="stepAbout" style={{ display: currentStep === 0 ? 'block' : 'none' }}>
-            <h2 class="onboarding-title">About You</h2>
-            <p class="onboarding-subtitle">Help others get to know you. You can update this later.</p>
+          <div class="onboarding-step" data-step="0" id="stepAbout">
+            <h2 class="onboarding-title">{stepTitles[0]}</h2>
+            <p class="onboarding-subtitle">{stepSubtitles[0]}</p>
             <form id="aboutForm">
               <div class="input-group">
                 <label class="input-label" for="firstName">First Name</label>
-                <input type="text" id="firstName" name="first_name" class="input-field" value={formData.about.first_name} maxLength="50" required autoComplete="given-name" onChange={e => updateFormData('about', { first_name: e.target.value })} />
+                <input
+                  type="text"
+                  id="firstName"
+                  name="first_name"
+                  class="input-field"
+                  value={formData.about.first_name}
+                  maxLength="50"
+                  required
+                  autoComplete="given-name"
+                  onChange={e => updateFormData('about', { first_name: e.target.value })}
+                />
               </div>
               <div class="input-group">
                 <label class="input-label" for="bio">Short Bio</label>
-                <textarea id="bio" name="bio" class="input-field" rows="4" placeholder="A few words about yourself..." maxLength="300" autoComplete="off" value={formData.about.bio} onChange={e => updateFormData('about', { bio: e.target.value })}></textarea>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  class="input-field"
+                  rows="4"
+                  placeholder="A few words about yourself..."
+                  maxLength="300"
+                  autoComplete="off"
+                  value={formData.about.bio}
+                  onChange={e => updateFormData('about', { bio: e.target.value })}></textarea>
                 <p class="input-hint"><span id="bioCount">{formData.about.bio.length}</span>/300 characters</p>
               </div>
             </form>
@@ -301,9 +329,9 @@ export default function Onboarding() {
         )
       case 'photos':
         return (
-          <div class="onboarding-step" data-step="1" id="stepPhotos" style={{ display: currentStep === 1 ? 'block' : 'none' }}>
-            <h2 class="onboarding-title">Photos</h2>
-            <p class="onboarding-subtitle">Add at least one photo. Profiles with photos get 3x more matches.</p>
+          <div class="onboarding-step" data-step="1" id="stepPhotos">
+            <h2 class="onboarding-title">{stepTitles[1]}</h2>
+            <p class="onboarding-subtitle">{stepSubtitles[1]}</p>
             <div class="photo-grid" id="photoGrid">
               {formData.photos.map((photo, i) => (
                 <div class="photo-slot" key={i}>
@@ -323,9 +351,9 @@ export default function Onboarding() {
         )
       case 'tastes':
         return (
-          <div class="onboarding-step" data-step="2" id="stepTastes" style={{ display: currentStep === 2 ? 'block' : 'none' }}>
-            <h2 class="onboarding-title">Your Tastes</h2>
-            <p class="onboarding-subtitle">Add things you love. For each, pick how much it matters — this shapes your matches.</p>
+          <div class="onboarding-step" data-step="2" id="stepTastes">
+            <h2 class="onboarding-title">{stepTitles[2]}</h2>
+            <p class="onboarding-subtitle">{stepSubtitles[2]}</p>
             <div id="tasteCategories">
               {TASTE_CATEGORIES.map(cat => (
                 <div class="taste-category" key={cat.key} data-category={cat.key}>
@@ -345,7 +373,16 @@ export default function Onboarding() {
                   </div>
                   <div class="taste-input-row">
                     <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                      <input type="text" class="taste-input-field input-field" placeholder={`Add ${cat.label.toLowerCase()}...`} data-category={cat.key} aria-label={`Add ${cat.label.toLowerCase()}`} value={tasteInputs[cat.key] || ''} onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)} />
+                      <input
+                        type="text"
+                        class="taste-input-field input-field"
+                        placeholder={`Add ${cat.label.toLowerCase()}...`}
+                        data-category={cat.key}
+                        aria-label={`Add ${cat.label.toLowerCase()}`}
+                        value={tasteInputs[cat.key] || ''}
+                        onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))}
+                        onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)}
+                      />
                     </div>
                     <select class="weight-select input-field" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters" value={tasteWeights[cat.key] || 3} onChange={e => setTasteWeights(prev => ({ ...prev, [cat.key]: parseInt(e.target.value) }))}>
                       {WEIGHT_OPTIONS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
@@ -358,9 +395,9 @@ export default function Onboarding() {
         )
       case 'emotional':
         return (
-          <div class="onboarding-step" data-step="3" id="stepEmotional" style={{ display: currentStep === 3 ? 'block' : 'none' }}>
-            <h2 class="onboarding-title">What Helps You</h2>
-            <p class="onboarding-subtitle">Optional — these answers are <strong>private</strong> and <strong>never shown to anyone</strong>. They only improve match quality.</p>
+          <div class="onboarding-step" data-step="3" id="stepEmotional">
+            <h2 class="onboarding-title">{stepTitles[3]}</h2>
+            <p class="onboarding-subtitle">{stepSubtitles[3]}</p>
 
             <div class="privacy-note" role="note">
               <svg class="privacy-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -377,7 +414,16 @@ export default function Onboarding() {
               </div>
               <div class="taste-input-row">
                 <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                  <input type="text" class="taste-input-field input-field" id="easyInput" placeholder="Add an easy situation..." aria-label="Add an easy situation" value={easyInput} onChange={e => setEasyInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addEasyTag(e.target.value.trim())} />
+                  <input
+                    type="text"
+                    class="taste-input-field input-field"
+                    id="easyInput"
+                    placeholder="Add an easy situation..."
+                    aria-label="Add an easy situation"
+                    value={easyInput}
+                    onChange={e => setEasyInput(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addEasyTag(e.target.value.trim())}
+                  />
                 </div>
               </div>
             </div>
@@ -389,21 +435,47 @@ export default function Onboarding() {
                 {hardSituations.map((hs, idx) => (
                   <div class="hard-situation" key={idx} data-index={idx}>
                     <div class="hard-situation-header">
-                      <input type="text" class="hard-situation-input input-group" style={{ marginBottom: 0, flex: 1 }} placeholder="Situation (e.g., Large parties)" aria-label="Hard situation" value={hs.situation} onChange={e => updateHardSituation(idx, 'situation', e.target.value)} />
-                      <button type="button" class="hard-situation-remove" data-index={idx} aria-label="Remove this situation" onClick={() => removeHardSituation(idx)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                      <input
+                        type="text"
+                        class="hard-situation-input input-field"
+                        style={{ marginBottom: 0, flex: 1 }}
+                        placeholder="Situation (e.g., Large parties)"
+                        aria-label="Hard situation"
+                        value={hs.situation}
+                        onChange={e => updateHardSituation(idx, 'situation', e.target.value)}
+                      />
+                      <button type="button" class="hard-situation-remove" data-index={idx} aria-label="Remove this situation" onClick={() => removeHardSituation(idx)}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                      </button>
                     </div>
                     <div class="hard-situation-row">
                       <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                        <input type="number" class="hard-trait-input input-field" min="1" max="5" value={hs.trait_rating} placeholder="How hard (1–5)" aria-label="How hard (1-5)" onChange={e => updateHardSituation(idx, 'trait_rating', parseInt(e.target.value) || 3)} />
+                        <input
+                          type="number"
+                          class="hard-trait-input input-field"
+                          min="1"
+                          max="5"
+                          value={hs.trait_rating}
+                          placeholder="How hard (1–5)"
+                          aria-label="How hard (1-5)"
+                          onChange={e => updateHardSituation(idx, 'trait_rating', parseInt(e.target.value) || 3)}
+                        />
                       </div>
                       <div class="taste-input input-group" style={{ marginBottom: 0, flex: 2 }}>
-                        <input type="text" class="hard-helps-input input-field" placeholder="What helps (e.g., Having a quiet corner)" aria-label="What helps" value={hs.what_helps} onChange={e => updateHardSituation(idx, 'what_helps', e.target.value)} />
+                        <input
+                          type="text"
+                          class="hard-helps-input input-field"
+                          placeholder="What helps (e.g., Having a quiet corner)"
+                          aria-label="What helps"
+                          value={hs.what_helps}
+                          onChange={e => updateHardSituation(idx, 'what_helps', e.target.value)}
+                        />
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-              <button type="button" class="btn btn-secondary" id="addHardBtn" style={{ width: 'auto' }} onClick={addHardSituation}>+ Add another</button>
+              <button type="button" class="btn btn-secondary" id="addHardBtn" style={{ width: 'auto', marginTop: 'var(--space-3)' }} onClick={addHardSituation}>+ Add another</button>
             </div>
           </div>
         )
@@ -414,7 +486,7 @@ export default function Onboarding() {
     <div class="screen active" id="onboardingScreen">
       <div class="page">
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-4)' }}>
-          {LOGO_SVG}
+          <Logo size={48} />
         </div>
         <div class="onboarding-progress" role="progressbar" aria-valuenow={currentStep + 1} aria-valuemin="1" aria-valuemax={steps.length} aria-label="Onboarding progress">
           {steps.map((_, i) => (
@@ -424,11 +496,35 @@ export default function Onboarding() {
           ))}
         </div>
 
-        {renderStep()}
+        <div class="onboarding-step-wrapper" style={{
+          position: 'relative',
+          minHeight: '300px',
+          overflow: 'hidden',
+        }}>
+          <div
+            class="onboarding-step-content"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              opacity: isTransitioning ? 0 : 1,
+              transform: isTransitioning
+                ? (transitionDirection === 'forward' ? 'translateX(-20px)' : 'translateX(20px)')
+                : 'translateX(0)',
+              transition: 'opacity 150ms ease-out, transform 150ms ease-out',
+              width: '100%',
+            }}
+          >
+            {getStepContent(currentStep)}
+          </div>
+        </div>
 
         <div style={{ display: 'flex', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--color-border)' }}>
-          <button type="button" class="btn btn-secondary" id="btnBack" style={{ flex: 1 }} onClick={handleBack} disabled={currentStep === 0}>Back</button>
-          <button type="button" class="btn btn-primary" id="btnNext" style={{ flex: 1 }} onClick={handleNext} disabled={saving}>
+          <button type="button" class="btn btn-secondary" id="btnBack" style={{ flex: 1 }} onClick={handleBack} disabled={currentStep === 0 || isTransitioning || saving}>Back</button>
+          <button type="button" class="btn btn-primary" id="btnNext" style={{ flex: 1 }} onClick={handleNext} disabled={isTransitioning || saving}>
             {saving ? 'Saving...' : currentStep === steps.length - 1 ? 'Finish' : 'Next'}
           </button>
         </div>

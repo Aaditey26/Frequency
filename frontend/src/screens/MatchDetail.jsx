@@ -2,6 +2,7 @@ import { h } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import { setScreen, markScreenReady } from '../app.jsx'
 import { api } from '../api.js'
+import { Logo } from '../components/Logo.jsx'
 
 export default function MatchDetail({ matchId }) {
   const [match, setMatch] = useState(null)
@@ -115,21 +116,21 @@ export default function MatchDetail({ matchId }) {
   return (
     <div class="screen active" id="matchDetailScreen">
       <div class="page">
-        <button class="btn btn-ghost" style={{ marginBottom: 'var(--space-4)', justifyContent: 'flex-start' }} onClick={() => setScreen('matches')}>
+        <button class="btn btn-ghost" style={{ marginBottom: 'var(--space-4)', justifyContent: 'flex-start', width: 'auto' }} onClick={() => setScreen('matches')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           Back
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'var(--space-6)' }}>
-          <div class="avatar-xl" style={{ background: 'linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-bg-muted) 100%)', marginRight: 'var(--space-4)' }}>{initials}</div>
+          <div class="avatar-xl" style={{ background: 'linear-gradient(135deg, var(--color-accent-soft) 0%, var(--color-bg-muted) 100%)', color: 'var(--color-accent)', marginRight: 'var(--space-4)' }}>{initials}</div>
           <div>
             <h2 style={{ fontSize: 'var(--text-2xl)', fontWeight: 700 }}>{other_user?.first_name || 'Someone'}</h2>
             <p style={{ color: 'var(--color-text-muted)' }}>{other_user?.age}, {other_user?.gender}, {other_user?.city}</p>
           </div>
         </div>
 
-        <div class="badge badge-match" style={{ display: 'inline-flex', marginBottom: 'var(--space-6)' }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <div class="badge badge-match" style={{ display: 'inline-flex', marginBottom: 'var(--space-6)', fontSize: 'var(--text-sm)', fontWeight: 600, padding: 'var(--space-2) var(--space-4)' }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ marginRight: 'var(--space-1)' }}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
           {Math.round(matchScore)}% Compatibility
         </div>
 

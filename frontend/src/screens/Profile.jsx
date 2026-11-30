@@ -2,6 +2,7 @@ import { h } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
+import { Logo } from '../components/Logo.jsx'
 
 export default function Profile() {
   const [profile, setProfile] = useState(null)
@@ -51,9 +52,10 @@ export default function Profile() {
 
   const renderTasteSection = (category, data) => {
     if (!data?.items?.length) return null
+    const label = category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
     return (
       <div style={{ marginBottom: 'var(--space-5)' }}>
-        <h4 class="profile-section-title">{category.replace('_', ' ')}</h4>
+        <h4 class="profile-section-title">{label}</h4>
         <div class="taste-tags">
           {data.items.map(item => (
             <span class="chip chip-primary" key={item}>
@@ -86,7 +88,7 @@ export default function Profile() {
         <div class="card" style={{ marginBottom: 'var(--space-5)' }}>
           <div class="card-body">
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
-              <div class="avatar-xl" style={{ background: 'linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-bg-muted) 100%)' }}>{profile?.first_name?.charAt(0).toUpperCase() || '?'}</div>
+              <div class="avatar-xl" style={{ background: 'linear-gradient(135deg, var(--color-accent-soft) 0%, var(--color-bg-muted) 100%)', color: 'var(--color-accent)' }}>{profile?.first_name?.charAt(0).toUpperCase() || '?'}</div>
               <div>
                 <h2 style={{ fontSize: 'var(--text-2xl)', fontWeight: 700 }}>{profile?.first_name || '—'}</h2>
                 <p style={{ color: 'var(--color-text-muted)' }}>{profile?.age}, {profile?.gender}, {profile?.city}</p>
@@ -158,24 +160,25 @@ export default function Profile() {
             </button>
           </div>
         </div>
+
+        <style jsx>{`
+          .taste-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+          }
+          .chip-primary {
+            background: var(--color-accent-soft);
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+          }
+          .chip-success {
+            background: var(--color-success-soft);
+            border-color: var(--color-success);
+            color: var(--color-success);
+          }
+        `}</style>
       </div>
-      <style jsx>{`
-        .taste-tags {
-          display: flex;
-          flex-wrap: wrap;
-          gap: var(--space-2);
-        }
-        .chip-primary {
-          background: var(--color-accent-soft);
-          border-color: var(--color-accent);
-          color: var(--color-accent);
-        }
-        .chip-success {
-          background: var(--color-success-soft);
-          border-color: var(--color-success);
-          color: var(--color-success);
-        }
-      `}</style>
     </div>
   )
 }

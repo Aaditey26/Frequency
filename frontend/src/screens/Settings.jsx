@@ -3,6 +3,7 @@ import { useState, useEffect } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
 import { getDeferredInstallPrompt, promptInstall } from '../sw-register.js'
+import { Logo } from '../components/Logo.jsx'
 
 export default function Settings() {
   const [preferences, setPreferences] = useState({
@@ -132,11 +133,11 @@ export default function Settings() {
               <label class="input-label">Age Range</label>
               <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-end' }}>
                 <div class="input-group" style={{ flex: 1, marginBottom: 0 }}>
-                  <input type="number" min="18" max="99" value={preferences.min_age} onChange={e => setPreferences(prev => ({ ...prev, min_age: Math.min(parseInt(e.target.value) || 18, preferences.max_age) }))} placeholder="Min" />
+                  <input type="number" class="input-field" min="18" max="99" value={preferences.min_age} onChange={e => setPreferences(prev => ({ ...prev, min_age: Math.min(parseInt(e.target.value) || 18, preferences.max_age) }))} placeholder="Min" />
                 </div>
                 <span style={{ color: 'var(--color-text-muted)' }}>to</span>
                 <div class="input-group" style={{ flex: 1, marginBottom: 0 }}>
-                  <input type="number" min="18" max="99" value={preferences.max_age} onChange={e => setPreferences(prev => ({ ...prev, max_age: Math.max(parseInt(e.target.value) || 99, preferences.min_age) }))} placeholder="Max" />
+                  <input type="number" class="input-field" min="18" max="99" value={preferences.max_age} onChange={e => setPreferences(prev => ({ ...prev, max_age: Math.max(parseInt(e.target.value) || 99, preferences.min_age) }))} placeholder="Max" />
                 </div>
               </div>
             </div>
@@ -164,7 +165,7 @@ export default function Settings() {
 
             <div class="input-group">
               <label class="input-label">Cities (optional, comma-separated)</label>
-              <input type="text" value={preferences.cities_of_interest.join(', ')} onChange={e => setPreferences(prev => ({ ...prev, cities_of_interest: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="San Francisco, New York, Austin" />
+              <input type="text" class="input-field" value={preferences.cities_of_interest.join(', ')} onChange={e => setPreferences(prev => ({ ...prev, cities_of_interest: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="San Francisco, New York, Austin" />
               <p class="input-hint">Leave empty for all cities</p>
             </div>
 
@@ -201,6 +202,13 @@ export default function Settings() {
                   <div class="quick-result-value" style={{ flex: 1 }}>{recoveryCode}</div>
                   <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(recoveryCode, 'Recovery code')}>Copy</button>
                 </div>
+              </div>
+            )}
+
+            {!showDeviceSecret && !showRecoveryCode && (
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                <button class="btn btn-secondary" onClick={() => { setShowDeviceSecret(true); setShowRecoveryCode(false); }}>Show Device Secret</button>
+                {recoveryCode && <button class="btn btn-secondary" onClick={() => { setShowRecoveryCode(true); setShowDeviceSecret(false); }}>Show Recovery Code</button>}
               </div>
             )}
           </div>
