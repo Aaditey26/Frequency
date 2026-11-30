@@ -1,0 +1,81 @@
+/* Header */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background: rgba(var(--color-bg-elevated), 0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  z-index: var(--z-sticky);
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+}
+
+.header-title { font-weight: 700; font-size: var(--text-lg); color: var(--color-text); }
+
+.header-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.icon-btn:hover { background: var(--color-bg-muted); color: var(--color-text); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 22px; height: 22px; stroke-width: 2.5; }
+
+/* Tab bar - frosted glass */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tab-bar-height) + var(--safe-bottom));
+  background: rgba(var(--color-bg-elevated), 0.7);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: var(--safe-bottom);
+  z-index: var(--z-sticky);
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--tab-bar-height);
+  color: var(--color-text-subtle);
+  transition: color var(--transition-fast), background var(--transition-fast);
+  border-radius: var(--radius-lg);
+  margin: 0 var(--space-1);
+}
+
+.tab-btn:hover { background: var(--color-bg-muted); }
+.tab-btn.active { color: var(--color-accent); background: var(--color-accent-soft); }
+.tab-btn svg { width: 24px; height: 24px; stroke-width: 2.5; }
+.tab-btn span { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em; }
+
+@media (min-width: 600px) {
+  header { border-radius: 0 0 var(--radius-xl) var(--radius-xl); box-shadow: var(--shadow-md); }
+  .tab-bar { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); }
+}

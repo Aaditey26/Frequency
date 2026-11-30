@@ -107,6 +107,14 @@ if os.path.exists(static_dir):
             return FileResponse(icon_file)
         return JSONResponse({"detail": "Not found"}, status_code=404)
 
+    # Stylesheet at root path
+    @app.get("/styles.css")
+    async def stylesheet():
+        css_path = os.path.join(static_dir, "styles.css")
+        if os.path.exists(css_path):
+            return FileResponse(css_path, media_type="text/css")
+        return JSONResponse({"detail": "Not found"}, status_code=404)
+
     # SPA catch-all for client-side routes (must be last)
     @app.get("/{path:path}")
     async def serve_spa(path: str):
@@ -117,7 +125,7 @@ if os.path.exists(static_dir):
            path.startswith("swipe/") or path.startswith("matches/") or path.startswith("block/") or \
            path.startswith("report/") or path.startswith("health") or path.startswith("static/") or \
            path.startswith("assets/") or path.startswith("sw.js") or path.startswith("manifest.json") or \
-           path.startswith("icons/"):
+           path.startswith("icons/") or path.startswith("styles.css"):
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Not found"}, status_code=404)
 

@@ -26,7 +26,7 @@ async function quickStartUser(page, displayName, age, city, gender, inviteCode =
   await page.goto(BASE_URL);
   await waitForScreenReady(page, 'welcomeScreen');
 
-  await page.click('button:has-text("Quick Start")');
+  await page.click('button:has-text("Get Started")');
   await waitForScreenReady(page, 'quickStartScreen');
 
   await page.type('#displayName', displayName);
@@ -291,14 +291,14 @@ test.describe('Frequency PWA E2E Tests', () => {
   });
 
   test('Welcome screen renders', async ({ page }) => {
-    await expect(page.locator('text=Welcome to Frequency')).toBeVisible();
-    await expect(page.locator('button:has-text("Quick Start")')).toBeVisible();
+    await expect(page.locator('text=Find people who get you.')).toBeVisible();
+    await expect(page.locator('button:has-text("Get Started")')).toBeVisible();
     await expect(page.locator('button:has-text("Sign in with Device Secret")')).toBeVisible();
     await page.screenshot({ path: 'e2e-screenshots/welcome.png', fullPage: true });
   });
 
   test('Quick start screen renders', async ({ page }) => {
-    await page.click('button:has-text("Quick Start")');
+    await page.click('button:has-text("Get Started")');
     await waitForScreenReady(page, 'quickStartScreen');
     await expect(page.locator('text=Quick Start')).toBeVisible();
     await expect(page.locator('#displayName')).toBeVisible();
@@ -334,4 +334,32 @@ test.describe('Frequency PWA E2E Tests', () => {
     await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible();
     await page.screenshot({ path: 'e2e-screenshots/onboarding-emotional.png', fullPage: true });
   });
+});
+test('Welcome screen is styled (not default browser styles)', async ({ page }) => {
+  await page.goto(BASE_URL);
+  await waitForScreenReady(page, 'welcomeScreen');
+  await expect(page.locator('text=Find people who get you.')).toBeVisible();
+
+  // Check that body has custom font-family (system stack - not browser default Times/serif)
+  const bodyFontFamily = await page.evaluate(() => {
+    return getComputedStyle(document.body).fontFamily;
+  });
+  // Should use our design system fonts (SF Pro, Inter, system-ui), not browser default Times/serif
+  expect(bodyFontFamily.toLowerCase()).toMatch(/-apple-system|sf pro|inter|system-ui/);
+
+  // Check that logo is not wider than viewport (responsive)
+  const logo = page.locator('svg[viewBox="0 0 64 64"]').first();
+  await expect(logo).toBeVisible();
+  const logoBox = await logo.boundingBox();
+  const viewport = page.viewportSize();
+  expect(logoBox.width).toBeLessThanOrEqual(viewport.width * 0.9); // logo should fit within 90% of viewport
+
+  // Check that button has custom styling (not default browser button)
+  const btn = page.locator('button:has-text("Get Started")');
+  await expect(btn).toBeVisible();
+  const btnBg = await btn.evaluate(el => getComputedStyle(el).backgroundColor);
+  // Should not be default browser button gray (rgb(238, 238, 238) or similar)
+  expect(btnBg).not.toBe('rgb(238, 238, 238)');
+
+  await page.screenshot({ path: 'e2e-screenshots/welcome-styled.png', fullPage: true });
 });

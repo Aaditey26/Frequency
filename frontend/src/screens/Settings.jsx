@@ -2,6 +2,7 @@ import { h } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
+import { getDeferredInstallPrompt, promptInstall } from '../sw-register.js'
 
 export default function Settings() {
   const [preferences, setPreferences] = useState({
@@ -16,6 +17,7 @@ export default function Settings() {
   const [showDeviceSecret, setShowDeviceSecret] = useState(false)
   const [recoveryCode, setRecoveryCode] = useState('')
   const [showRecoveryCode, setShowRecoveryCode] = useState(false)
+  const [showInstall, setShowInstall] = useState(false)
 
   const GENDER_OPTIONS = [
     { value: 'everyone', label: 'Everyone' },
@@ -30,7 +32,26 @@ export default function Settings() {
     markScreenReady()
     loadPreferences()
     loadCredentials()
+    checkInstallPrompt()
+    window.addEventListener('appinstalled', handleAppInstalled)
+    return () => window.removeEventListener('appinstalled', handleAppInstalled)
   }, [])
+
+  const checkInstallPrompt = () => {
+    const deferredPrompt = getDeferredInstallPrompt()
+    // Only show on mobile (narrow viewport)
+    if (deferredPrompt && window.innerWidth < 600) {
+      setShowInstall(true)
+    }
+  }
+
+  const handleAppInstalled = () => {
+    setShowInstall(false)
+  }
+
+  const handleInstallClick = () => {
+    promptInstall()
+  }
 
   const loadPreferences = async () => {
     try {
@@ -88,7 +109,7 @@ export default function Settings() {
     return (
       <div class="screen active" id="settingsScreen">
         <div class="page">
-          <div class="loading" style={{ display: 'flex' }}>
+          <div class="loading" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-12)' }}>
             <div class="loading-spinner"></div>
             <p>Loading...</p>
           </div>
@@ -100,82 +121,109 @@ export default function Settings() {
   return (
     <div class="screen active" id="settingsScreen">
       <div class="page">
-        <h1 style={{ marginBottom: 'var(--space-6)' }}>Settings</h1>
+        <h1 class="page-title">Settings</h1>
 
-        <div style={{ background: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-6)', marginBottom: 'var(--space-6)', border: '1px solid var(--color-border)' }}>
-          <h2 style={{ marginBottom: 'var(--space-4)' }}>Discovery Preferences</h2>
-
-          <div style={{ marginBottom: 'var(--space-4)' }}>
-            <label class="input-label" style={{ display: 'block', marginBottom: 'var(--space-2)' }}>Age Range</label>
-            <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-end' }}>
-              <div class="input-group" style={{ flex: 1 }}>
-                <input type="number" min="18" max="99" value={preferences.min_age} onChange={e => setPreferences(prev => ({ ...prev, min_age: Math.min(parseInt(e.target.value) || 18, preferences.max_age) }))} placeholder="Min" />
-              </div>
-              <span style={{ color: 'var(--color-text-muted)' }}>to</span>
-              <div class="input-group" style={{ flex: 1 }}>
-                <input type="number" min="18" max="99" value={preferences.max_age} onChange={e => setPreferences(prev => ({ ...prev, max_age: Math.max(parseInt(e.target.value) || 99, preferences.min_age) }))} placeholder="Max" />
+        <div class="card" style={{ marginBottom: 'var(--space-5)' }}>
+          <div class="card-header">
+            <h3 class="profile-section-title">Discovery Preferences</h3>
+          </div>
+          <div class="card-body">
+            <div class="input-group">
+              <label class="input-label">Age Range</label>
+              <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-end' }}>
+                <div class="input-group" style={{ flex: 1, marginBottom: 0 }}>
+                  <input type="number" min="18" max="99" value={preferences.min_age} onChange={e => setPreferences(prev => ({ ...prev, min_age: Math.min(parseInt(e.target.value) || 18, preferences.max_age) }))} placeholder="Min" />
+                </div>
+                <span style={{ color: 'var(--color-text-muted)' }}>to</span>
+                <div class="input-group" style={{ flex: 1, marginBottom: 0 }}>
+                  <input type="number" min="18" max="99" value={preferences.max_age} onChange={e => setPreferences(prev => ({ ...prev, max_age: Math.max(parseInt(e.target.value) || 99, preferences.min_age) }))} placeholder="Max" />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div style={{ marginBottom: 'var(--space-4)' }}>
-            <label class="input-label" style={{ display: 'block', marginBottom: 'var(--space-2)' }}>Genders of Interest</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-              {GENDER_OPTIONS.map(opt => (
-                <label key={opt.value} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', cursor: 'pointer' }}>
-                  <input type="checkbox" value={opt.value} checked={preferences.genders_of_interest.includes(opt.value)} onChange={e => setPreferences(prev => {
-                    const arr = [...prev.genders_of_interest]
-                    if (e.target.checked) {
-                      if (opt.value === 'everyone') return { ...prev, genders_of_interest: ['everyone'] }
-                      arr.push(opt.value)
-                      return { ...prev, genders_of_interest: arr.filter(g => g !== 'everyone') }
-                    } else {
-                      return { ...prev, genders_of_interest: arr.filter(g => g !== opt.value) || ['everyone'] }
-                    }
-                  })} />
-                  <span style={{ fontSize: 'var(--text-sm)' }}>{opt.label}</span>
-                </label>
-              ))}
+            <div class="input-group">
+              <label class="input-label">Genders of Interest</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                {GENDER_OPTIONS.map(opt => (
+                  <label key={opt.value} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', cursor: 'pointer' }}>
+                    <input type="checkbox" value={opt.value} checked={preferences.genders_of_interest.includes(opt.value)} onChange={e => setPreferences(prev => {
+                      const arr = [...prev.genders_of_interest]
+                      if (e.target.checked) {
+                        if (opt.value === 'everyone') return { ...prev, genders_of_interest: ['everyone'] }
+                        arr.push(opt.value)
+                        return { ...prev, genders_of_interest: arr.filter(g => g !== 'everyone') }
+                      } else {
+                        return { ...prev, genders_of_interest: arr.filter(g => g !== opt.value) || ['everyone'] }
+                      }
+                    })} />
+                    <span style={{ fontSize: 'var(--text-sm)' }}>{opt.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label class="input-label" style={{ display: 'block', marginBottom: 'var(--space-2)' }}>Cities (optional, comma-separated)</label>
-            <input type="text" class="input-group" value={preferences.cities_of_interest.join(', ')} onChange={e => setPreferences(prev => ({ ...prev, cities_of_interest: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="San Francisco, New York, Austin" />
-            <p class="input-hint">Leave empty for all cities</p>
-          </div>
+            <div class="input-group">
+              <label class="input-label">Cities (optional, comma-separated)</label>
+              <input type="text" value={preferences.cities_of_interest.join(', ')} onChange={e => setPreferences(prev => ({ ...prev, cities_of_interest: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="San Francisco, New York, Austin" />
+              <p class="input-hint">Leave empty for all cities</p>
+            </div>
 
-          <button class="btn btn-primary" style={{ marginTop: 'var(--space-4)' }} onClick={handleSavePreferences} disabled={saving}>
-            {saving ? 'Saving...' : 'Save Preferences'}
-          </button>
+            <button class="btn btn-primary btn-block" onClick={handleSavePreferences} disabled={saving}>
+              {saving ? 'Saving...' : 'Save Preferences'}
+            </button>
+          </div>
         </div>
 
-        <div style={{ background: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-6)', marginBottom: 'var(--space-6)', border: '1px solid var(--color-border)' }}>
-          <h2 style={{ marginBottom: 'var(--space-4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            Device Credentials
-            <button class="btn btn-secondary btn-sm" onClick={() => { setShowDeviceSecret(!showDeviceSecret); setShowRecoveryCode(false); }}>Show / Hide</button>
-          </h2>
-          <p class="input-hint" style={{ marginBottom: 'var(--space-4)' }}>Your device secret authenticates all requests. Save it in a password manager. The recovery code lets you regain access on a new device (one-time use).</p>
-
-          {showDeviceSecret && deviceSecret && (
-            <div class="credential-box" style={{ marginBottom: 'var(--space-4)' }}>
-              <h3>Device Secret</h3>
-              <code id="deviceSecretDisplay">{deviceSecret}</code>
-              <button type="button" class="btn btn-secondary btn-sm" onClick={() => copyToClipboard(deviceSecret, 'Device secret')}>Copy</button>
+        <div class="card" style={{ marginBottom: 'var(--space-5)' }}>
+          <div class="card-header">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h3 class="profile-section-title">Device Credentials</h3>
+              <button class="btn btn-secondary btn-sm" onClick={() => { setShowDeviceSecret(!showDeviceSecret); setShowRecoveryCode(false); }}>Show / Hide</button>
             </div>
-          )}
+          </div>
+          <div class="card-body">
+            <p class="input-hint" style={{ marginBottom: 'var(--space-4)' }}>Your device secret authenticates all requests. Save it in a password manager. The recovery code lets you regain access on a new device (one-time use).</p>
 
-          {showRecoveryCode && recoveryCode && (
-            <div class="credential-box" style={{ marginBottom: 'var(--space-4)' }}>
-              <h3>Recovery Code</h3>
-              <code id="recoveryCodeDisplay">{recoveryCode}</code>
-              <button type="button" class="btn btn-secondary btn-sm" onClick={() => copyToClipboard(recoveryCode, 'Recovery code')}>Copy</button>
-            </div>
-          )}
+            {showDeviceSecret && deviceSecret && (
+              <div class="quick-result-card" style={{ marginBottom: 'var(--space-4)' }}>
+                <div class="quick-result-label">Device Secret</div>
+                <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                  <div class="quick-result-value" style={{ flex: 1 }}>{deviceSecret}</div>
+                  <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(deviceSecret, 'Device secret')}>Copy</button>
+                </div>
+              </div>
+            )}
+
+            {showRecoveryCode && recoveryCode && (
+              <div class="quick-result-card" style={{ marginBottom: 'var(--space-4)' }}>
+                <div class="quick-result-label">Recovery Code</div>
+                <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                  <div class="quick-result-value" style={{ flex: 1 }}>{recoveryCode}</div>
+                  <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(recoveryCode, 'Recovery code')}>Copy</button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div style={{ background: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-xl)', padding: 'var(--space-6)', border: '1px solid var(--color-border)' }}>
-          <button class="btn" style={{ background: 'var(--color-error)', color: 'white', width: '100%' }} onClick={handleLogout}>Log Out</button>
+        {showInstall && (
+          <div class="card" style={{ marginBottom: 'var(--space-5)' }}>
+            <div class="card-body" style={{ padding: 'var(--space-4) var(--space-5)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-4)' }}>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 'var(--text-base)', color: 'var(--color-text)' }}>Install Frequency</div>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>Add to home screen for quick access</div>
+                </div>
+                <button class="btn btn-primary" onClick={handleInstallClick} style={{ minWidth: '120px' }}>Install</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div class="card">
+          <div class="card-body">
+            <button class="btn btn-danger btn-block" onClick={handleLogout}>Log Out</button>
+          </div>
         </div>
       </div>
     </div>

@@ -65,7 +65,7 @@ export default function MatchDetail({ matchId }) {
     return (
       <div class="screen active" id="matchDetailScreen">
         <div class="page">
-          <div class="loading" style={{ display: 'flex' }}>
+          <div class="loading" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-12)' }}>
             <div class="loading-spinner"></div>
             <p>Loading...</p>
           </div>
@@ -78,7 +78,7 @@ export default function MatchDetail({ matchId }) {
     return (
       <div class="screen active" id="matchDetailScreen">
         <div class="page">
-          <div class="empty-state" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'var(--space-12)' }}>
+          <div class="empty-state">
             <h3>Match not found</h3>
             <button class="btn btn-primary" style={{ marginTop: 'var(--space-4)' }} onClick={() => setScreen('matches')}>Back to Matches</button>
           </div>
@@ -100,44 +100,55 @@ export default function MatchDetail({ matchId }) {
 
   const matchReasonsHtml = match_reasons && match_reasons.length > 0 ? (
     <div style={{ marginTop: 'var(--space-6)' }}>
-      <h3 style={{ marginBottom: 'var(--space-3)' }}>Why you matched</h3>
+      <h3 class="profile-section-title">Why you matched</h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         {match_reasons.map((reason, i) => (
-          <span class="chip" key={i} style={{ background: 'var(--color-success-bg)', color: 'var(--color-success)' }}>{reason}</span>
+          <span class="chip chip-success" key={i}>{reason}</span>
         ))}
       </div>
     </div>
   ) : null
 
+  const initials = other_user?.first_name?.charAt(0).toUpperCase() || '?'
+  const matchScore = profile?.simulation_score ?? profile?.taste_score ?? 0
+
   return (
     <div class="screen active" id="matchDetailScreen">
       <div class="page">
-        <button class="btn btn-secondary" style={{ marginBottom: 'var(--space-4)' }} onClick={() => setScreen('matches')}>← Back</button>
+        <button class="btn btn-ghost" style={{ marginBottom: 'var(--space-4)', justifyContent: 'flex-start' }} onClick={() => setScreen('matches')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Back
+        </button>
 
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'var(--space-6)' }}>
-          <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-bg-muted) 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-muted)', fontSize: 36, fontWeight: 700, marginRight: 'var(--space-4)' }}>{other_user?.first_name?.charAt(0).toUpperCase() || '?'}</div>
+          <div class="avatar-xl" style={{ background: 'linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-bg-muted) 100%)', marginRight: 'var(--space-4)' }}>{initials}</div>
           <div>
             <h2 style={{ fontSize: 'var(--text-2xl)', fontWeight: 700 }}>{other_user?.first_name || 'Someone'}</h2>
             <p style={{ color: 'var(--color-text-muted)' }}>{other_user?.age}, {other_user?.gender}, {other_user?.city}</p>
           </div>
         </div>
 
+        <div class="badge badge-match" style={{ display: 'inline-flex', marginBottom: 'var(--space-6)' }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          {Math.round(matchScore)}% Compatibility
+        </div>
+
         {profile?.bio && <p style={{ marginBottom: 'var(--space-4)', lineHeight: 'var(--leading-relaxed)' }}>{profile.bio}</p>}
 
         {sharedHtml && (
           <div style={{ marginBottom: 'var(--space-6)' }}>
-            <h3 style={{ marginBottom: 'var(--space-3)', fontSize: 'var(--text-base)' }}>Shared interests</h3>
+            <h3 class="profile-section-title">Shared interests</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>{sharedHtml}</div>
           </div>
         )}
 
         {matchReasonsHtml}
 
-        <div style={{ marginTop: 'var(--space-8)', paddingTop: 'var(--space-6)', borderTop: '1px solid var(--color-border)', display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          <button class="btn btn-primary" style={{ flex: 1, minWidth: 140 }}>Start Chat</button>
-          <button class="btn btn-secondary" style={{ flex: 1, minWidth: 140 }} onClick={handleUnmatch}>Unmatch</button>
-          <button class="btn btn-secondary" style={{ flex: 1, minWidth: 140 }} onClick={handleBlock}>Block</button>
-          <button class="btn btn-secondary" style={{ flex: 1, minWidth: 140 }} onClick={handleReport} disabled={reporting}>{reporting ? 'Reporting...' : 'Report'}</button>
+        <div style={{ marginTop: 'var(--space-8)', paddingTop: 'var(--space-6)', borderTop: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <button class="btn btn-primary btn-lg" style={{ width: '100%' }}>Start Chat</button>
+          <button class="btn btn-outline" style={{ width: '100%' }} onClick={handleUnmatch}>Unmatch</button>
+          <button class="btn btn-outline" style={{ width: '100%', color: 'var(--color-error)', borderColor: 'var(--color-error)' }} onClick={handleBlock}>Block</button>
+          <button class="btn btn-outline" style={{ width: '100%', color: 'var(--color-warning)', borderColor: 'var(--color-warning)' }} onClick={handleReport} disabled={reporting}>{reporting ? 'Reporting...' : 'Report'}</button>
         </div>
       </div>
     </div>

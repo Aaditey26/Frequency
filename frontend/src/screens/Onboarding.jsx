@@ -3,6 +3,20 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { setScreen, markScreenReady, user } from '../app.jsx'
 import { api } from '../api.js'
 
+const LOGO_SVG = (
+  <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width: 48, height: 48}}>
+    <rect width="128" height="128" rx="28" fill="var(--color-accent)"/>
+    <path d="M32 64 Q32 40 56 40 Q80 40 80 64 Q80 88 56 88 Q32 88 32 64 Z" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
+    <path d="M72 64 Q72 48 88 48 Q104 48 104 64 Q104 80 88 80 Q72 80 72 64 Z" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
+    <path d="M56 40 Q56 24 72 24 Q88 24 88 40" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
+    <path d="M72 88 Q72 104 88 104 Q104 104 104 88" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
+    <circle cx="44" cy="52" r="3" fill="white" opacity="0.9"/>
+    <circle cx="44" cy="76" r="3" fill="white" opacity="0.9"/>
+    <circle cx="96" cy="52" r="3" fill="white" opacity="0.9"/>
+    <circle cx="96" cy="76" r="3" fill="white" opacity="0.9"/>
+  </svg>
+)
+
 const TASTE_CATEGORIES = [
   { key: 'music', label: 'Music', hint: 'Artists, genres, albums, songs' },
   { key: 'movies', label: 'Movies', hint: 'Films, directors, franchises' },
@@ -275,11 +289,11 @@ export default function Onboarding() {
             <form id="aboutForm">
               <div class="input-group">
                 <label class="input-label" for="firstName">First Name</label>
-                <input type="text" id="firstName" name="first_name" value={formData.about.first_name} maxLength="50" required autoComplete="given-name" onChange={e => updateFormData('about', { first_name: e.target.value })} />
+                <input type="text" id="firstName" name="first_name" class="input-field" value={formData.about.first_name} maxLength="50" required autoComplete="given-name" onChange={e => updateFormData('about', { first_name: e.target.value })} />
               </div>
               <div class="input-group">
                 <label class="input-label" for="bio">Short Bio</label>
-                <textarea id="bio" name="bio" rows="4" placeholder="A few words about yourself..." maxLength="300" autoComplete="off" value={formData.about.bio} onChange={e => updateFormData('about', { bio: e.target.value })}></textarea>
+                <textarea id="bio" name="bio" class="input-field" rows="4" placeholder="A few words about yourself..." maxLength="300" autoComplete="off" value={formData.about.bio} onChange={e => updateFormData('about', { bio: e.target.value })}></textarea>
                 <p class="input-hint"><span id="bioCount">{formData.about.bio.length}</span>/300 characters</p>
               </div>
             </form>
@@ -331,9 +345,9 @@ export default function Onboarding() {
                   </div>
                   <div class="taste-input-row">
                     <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                      <input type="text" class="taste-input-field" placeholder={`Add ${cat.label.toLowerCase()}...`} data-category={cat.key} aria-label={`Add ${cat.label.toLowerCase()}`} value={tasteInputs[cat.key] || ''} onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)} />
+                      <input type="text" class="taste-input-field input-field" placeholder={`Add ${cat.label.toLowerCase()}...`} data-category={cat.key} aria-label={`Add ${cat.label.toLowerCase()}`} value={tasteInputs[cat.key] || ''} onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)} />
                     </div>
-                    <select class="weight-select input-group" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters" value={tasteWeights[cat.key] || 3} onChange={e => setTasteWeights(prev => ({ ...prev, [cat.key]: parseInt(e.target.value) }))}>
+                    <select class="weight-select input-field" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters" value={tasteWeights[cat.key] || 3} onChange={e => setTasteWeights(prev => ({ ...prev, [cat.key]: parseInt(e.target.value) }))}>
                       {WEIGHT_OPTIONS.map(w => <option key={w.value} value={w.value}>{w.label}</option>)}
                     </select>
                   </div>
@@ -363,7 +377,7 @@ export default function Onboarding() {
               </div>
               <div class="taste-input-row">
                 <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                  <input type="text" class="taste-input-field" id="easyInput" placeholder="Add an easy situation..." aria-label="Add an easy situation" value={easyInput} onChange={e => setEasyInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addEasyTag(e.target.value.trim())} />
+                  <input type="text" class="taste-input-field input-field" id="easyInput" placeholder="Add an easy situation..." aria-label="Add an easy situation" value={easyInput} onChange={e => setEasyInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addEasyTag(e.target.value.trim())} />
                 </div>
               </div>
             </div>
@@ -380,10 +394,10 @@ export default function Onboarding() {
                     </div>
                     <div class="hard-situation-row">
                       <div class="taste-input input-group" style={{ marginBottom: 0, flex: 1 }}>
-                        <input type="number" class="hard-trait-input" min="1" max="5" value={hs.trait_rating} placeholder="How hard (1–5)" aria-label="How hard (1-5)" onChange={e => updateHardSituation(idx, 'trait_rating', parseInt(e.target.value) || 3)} />
+                        <input type="number" class="hard-trait-input input-field" min="1" max="5" value={hs.trait_rating} placeholder="How hard (1–5)" aria-label="How hard (1-5)" onChange={e => updateHardSituation(idx, 'trait_rating', parseInt(e.target.value) || 3)} />
                       </div>
                       <div class="taste-input input-group" style={{ marginBottom: 0, flex: 2 }}>
-                        <input type="text" class="hard-helps-input" placeholder="What helps (e.g., Having a quiet corner)" aria-label="What helps" value={hs.what_helps} onChange={e => updateHardSituation(idx, 'what_helps', e.target.value)} />
+                        <input type="text" class="hard-helps-input input-field" placeholder="What helps (e.g., Having a quiet corner)" aria-label="What helps" value={hs.what_helps} onChange={e => updateHardSituation(idx, 'what_helps', e.target.value)} />
                       </div>
                     </div>
                   </div>
@@ -399,6 +413,9 @@ export default function Onboarding() {
   return (
     <div class="screen active" id="onboardingScreen">
       <div class="page">
+        <div style={{ textAlign: 'center', marginBottom: 'var(--space-4)' }}>
+          {LOGO_SVG}
+        </div>
         <div class="onboarding-progress" role="progressbar" aria-valuenow={currentStep + 1} aria-valuemin="1" aria-valuemax={steps.length} aria-label="Onboarding progress">
           {steps.map((_, i) => (
             <div key={i} class="onboarding-progress-step" data-step={i}>
