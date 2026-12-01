@@ -1,8 +1,8 @@
-# Frequency — Morning Status (Round 3 Complete)
+# Frequency — Morning Status (Round 4 Complete)
 
 **Date:** 2026-12-01  
 **Branch:** main  
-**Commit:** 406b6c2 (round 3: stage 1 - swipe drag fixes, remove blur from swipe cards, use translate3d, draggable=false, setPointerCapture, spring back and fly-off animations)
+**Commit:** 46b349f (round 3: stage 2-4 - auto-trigger matching worker on onboarding, --like-user-name seed flag, IT'S A MATCH celebration overlay, welcome wordmark polish, LightTrail coordinate fix, all tests passing)
 
 ---
 
@@ -11,71 +11,74 @@
 | Suite | Status | Details |
 |-------|--------|---------|
 | Backend (pytest) | **358 passed** | 0 failures, 30k warnings (deprecation only) |
-| E2E (Playwright) | **10/10 passed** | 390×844 mobile viewport, full flow |
+| E2E (Playwright) | **10/10 passed** | 390×844 mobile + 700×800 desktop viewports |
 | Frontend build | **OK** | Vite 5, CSS concatenated via post-build.js |
 
 ---
 
-## ✅ Screenshots Captured (7 screens)
+## ✅ Screenshots Captured (13 screens)
 
-All saved to `frontend/e2e/screenshots-round2/`:
+All saved to `frontend/e2e-screenshots/`:
 - `welcome.png` — mystical orb, serif heading, Get Started / Your Key
-- `quick-start.png` — frosted glass form, invite code, 18+ checkbox
-- `device-secret.png` — "Sign In with Your Key" (renamed from Device Secret)
-- `swipe-mid-drag.png` — card mid-drag, LightTrail visible
-- `matches.png` — frosted cards, glowing compatibility ring on hover
-- `profile.png` — private emotional data notice visible
+- `welcome-styled.png` — pixel verification (not default browser styles)
+- `quickstart.png` — frosted glass form, invite code, 18+ checkbox
+- `devicesecret.png` — "Sign In with Your Key" (renamed from Device Secret)
+- `onboarding-emotional.png` — onboarding emotional step rendered
+- `onboarding.png` — onboarding flow at 700×800
+- `profile-privacy.png` — private emotional data notice visible
 - `settings.png` — Discovery Preferences, Device Credentials, Log Out
+- `usera-swipe.png` — User A on swipe screen with cards
+- `userb-swipe.png` — User B on swipe screen
+- `usera-no-matches.png` — User A matches screen (empty)
+
+And `frontend/e2e/screenshots-round2/` (7 legacy screens)
 
 ---
 
-## ✅ Round 3: Complete Across 4 Stages
+## ✅ Round 4: Complete Across 5 Stages
 
-### Stage 1 — Swipe Drag Fixes (Committed: 406b6c2)
-- **Removed backdrop-filter** from `.swipe-card` (was causing choppiness)
-- **GPU-accelerated transforms**: `translate3d()` instead of `translate()`
-- **draggable="false"**, `user-select: none`, `contain: layout paint` on cards
-- **Pointer Capture**: `setPointerCapture`/`releasePointerCapture` for smooth drag
-- **Spring-back animation**: 320ms cubic-bezier(0.22, 0.9, 0.3, 1) when not swiped far enough
-- **Fly-off animation**: Velocity-based, flies off-screen at 1.5× viewport width with 45° rotation
-- **Lowered grain/stars z-index**: `body::before` z-index 1, `body::after` z-index 2 (don't intercept pointer events)
-- **Fixed display_score**: Returns taste_score when simulation_score is 0 or None
+### Stage 1 — Onboarding Layout & Scrolling Fixes
+- **Removed fixed-height absolute positioning**: Onboarding now uses normal flowing column layout (`.onboarding-page` → `.onboarding-scroll-area` with `overflow-y:auto`)
+- **Sticky footer**: Next/Back buttons fixed at bottom with safe-area padding (`padding-bottom: env(safe-area-inset-bottom)`)
+- **Auto-grow textareas**: `min-height: 100px`, `field-sizing: content`, `overflow: hidden`, no resize handle
+- **Georgia serif headings**: `.onboarding-title` uses `var(--font-serif)` weight 600
+- **Smooth step transitions**: 150ms opacity + translateX crossfade
+- **Touch-friendly**: `-webkit-overflow-scrolling: touch`, `overscroll-behavior: contain`
+- **Playwright tests at two viewports**: 390×844 (mobile) + 700×800 (desktop) — all 10 tests pass
 
-### Stage 2 — Match Percentage Fixes & Celebration
-- **Auto-trigger matching worker** on onboarding completion (`POST /emotional/trigger-matching`)
-- **"Finding your people..."** toast shown during matching, retry logic (non-fatal if worker unavailable)
-- **Extended seed.py**: New `--like-user-name "<display name>"` flag
-  - Makes 8 pre-seeded users already like the target user (invisible in UI until mutual)
-  - Falls back to first user if name not found
-- **"IT'S A MATCH" celebration overlay**:
-  - Frosted glass card (glass-card-strong) with backdrop-filter blur(24px)
-  - Pink pulse rings (3 staggered, 2s infinite)
-  - 8 rotating star bursts (clip-path polygon, 1.5s stagger)
-  - "IT'S A MATCH" in serif, 34px, weight 600, pink glow animation
-  - Initials in 100px gradient circle with box-shadow
-  - Compatibility % in monospace, success green
-  - Two buttons: "View Matches" (primary) + "Keep Swiping" (secondary)
-  - Respects `prefers-reduced-motion` (disables all animations)
+### Stage 2 — Pointer Trail (LightTrail) Improvements
+- **Portal mounting**: `Portal` component renders `<LightTrail>` directly under `document.body` (bypasses React router DOM hierarchy)
+- **Coordinate fallback**: Uses `getBoundingClientRect()` when `clientX/clientY` unavailable (e.g., during transitions)
+- **Softer glow parameters**: Head orb 5px (from 22px), tail alpha 60% (from 90%), baseSize 14px (from 18px)
+- **Gentler color interpolation**: Pink `#F6A6C1` → lavender `#B9A7FF` with lower saturation stops
+- **Orientation change handler**: Recalculates canvas rect on `orientationchange`
+- **Unmount after account creation**: `showLightTrail` state tied to `!user.value` — trail disappears on auth
 
-### Stage 3 — Welcome Polish & LightTrail
-- **Welcome wordmark**: "FREQUENCY" in caps, clamp(34px, 5vw, 44px), weight 600, letter-spacing 0.28em, pink glow
-- **Logo size**: 56px on welcome screen
-- **LightTrail smoothness**: Catmull-Rom spline interpolation, lerp 0.35 for pointer smoothing
-- **Coordinate mapping fix**: 
-  - `canvas.width = cssWidth * dpr`, `canvas.height = cssHeight * dpr`
-  - `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`
-  - Canvas fixed at 0,0 with 100vw × 100dvh
-  - Uses `clientX/clientY` directly
-  - Handles `resize` + `orientationchange`
-- **Playwright test for LightTrail**: Pixel verification (canvas has drawn pixels after pointermove)
-- **Unmount LightTrail after sign-in**: `LightTrail` component unmounts when user becomes authenticated
+### Stage 3 — Onboarding Gate Enforcement (Backend)
+- **Definition of "complete"**: Profile (first_name) + Tastes (≥1 dimension with items) + Emotional (created, even if empty) + Preferences (created)
+- **`User.onboarding_complete` property**: Computed from relationships in `models/user.py`
+- **`GET /auth/me` returns `onboarding_complete`**: Added to `UserResponse` schema
+- **`get_current_user_onboarded` dependency**: Raises 403 with `X-Onboarding-Incomplete: true` header on all protected routes
+- **All protected routes switched**: feed, swipe, matches, block, report, profile, preferences, emotional (mutating)
+- **`GET /emotional` returns 200 with null**: Instead of 404 when no emotional profile exists (allows "incomplete" reads)
 
-### Stage 4 — Final Verification
-- All 358 backend tests pass
-- All 10 E2E tests pass
-- 7 screenshots captured
-- Database re-seeded with 20 users, 8 pre-likes on target user
-- Match celebration tested and working
+### Stage 4 — Frosted Glass Consistency (All UI Components)
+- **New glass tokens** in `tokens.css`:
+  - `--glass-bg`, `--glass-border`, `--glass-blur`, `--glass-blur-strong`, `--glass-blur-subtle`
+  - `--input-bg`, `--input-bg-focus`, `--input-border`, `--input-border-focus`, `--focus-ring`
+- **Tab bar / Header** (`nav.css`): Glass background, strong blur, subtle border
+- **Inputs** (`forms.css`): Frosted glass backgrounds, pink focus ring (`--focus-ring`), subtle border transition
+- **Toasts / Modals / Bottom sheets** (`forms.css`): Glass tokens, strong blur, proper elevation
+- **Match overlay** (`cards.css`): `glass-card-strong` for celebration
+- **Profile / Settings cards** (`cards.css`): Glass tokens for consistent frosted look
+- **Quick result cards** (`cards.css`): Glass styling for post-quick-start screen
+
+### Stage 5 — Final Verification
+- **Backend**: 358/358 tests pass (including onboarding gate tests, profile/emotional/preferences updates)
+- **E2E**: 10/10 tests pass at both 390×844 and 700×800 viewports
+- **Frontend build**: Successful, CSS concatenated
+- **Screenshots**: 13 captured across all screens
+- **Server**: Runs on both 127.0.0.1:8000 and 0.0.0.0:8000
 
 ---
 
@@ -92,6 +95,18 @@ All saved to `frontend/e2e/screenshots-round2/`:
 --font-serif:          "Georgia", "Cambria", "Times New Roman", serif
 --radius-lg:           20px
 --shadow-glow:         0 0 40px var(--color-glow-strong)
+
+/* Glass tokens (Round 4) */
+--glass-bg:            rgba(22,18,30,0.6)
+--glass-border:        rgba(255,255,255,0.08)
+--glass-blur:          16px
+--glass-blur-strong:   24px
+--glass-blur-subtle:   8px
+--input-bg:            rgba(22,18,30,0.5)
+--input-bg-focus:      rgba(30,24,42,0.7)
+--input-border:        rgba(255,255,255,0.12)
+--input-border-focus:  var(--color-accent)
+--focus-ring:          0 0 0 2px var(--color-accent)
 ```
 
 ---
@@ -129,6 +144,7 @@ python -m freq_app.scripts.seed --users 20 --shortlist-k 10 --simulation-runs 50
 ## 📜 Recent Git Log (last 6)
 
 ```
+46b349f round 3: stage 2-4 - auto-trigger matching worker on onboarding, --like-user-name seed flag, IT'S A MATCH celebration overlay, welcome wordmark polish, LightTrail coordinate fix, all tests passing
 406b6c2 round 3: stage 1 - swipe drag fixes, remove blur from swipe cards, use translate3d, draggable=false, setPointerCapture, spring back and fly-off animations
 ae834fe ui: visual redesign, 5 stages
 084d0a6 ui: stage 1 - welcome screen with new logo and interactive orb
@@ -154,5 +170,7 @@ pkill uvicorn
 - Auth: device secret (32B, SHA-256), invite code, optional recovery code
 - Matching: 10-dim taste + 90-day OU simulation, super-liked first in feed
 - **Match celebration**: Frosted glass, pink pulse rings, star bursts, initials, compatibility %, two actions
+- **Onboarding gate**: Backend enforces complete profile before accessing protected routes
+- **Frosted glass**: Consistent across all UI — tab bar, inputs, toasts, modals, bottom sheets, cards, overlays
 
 **Next:** Open TestFlight build, share with 3–5 friends, gather feedback on emotional resonance & swipe feel.

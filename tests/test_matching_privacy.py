@@ -64,11 +64,13 @@ class TestMatching:
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
@@ -93,11 +95,13 @@ class TestMatching:
         # Create initial profiles
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
@@ -139,6 +143,7 @@ class TestMatching:
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
@@ -166,11 +171,13 @@ class TestMatching:
         # Create taste profiles only
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
@@ -275,12 +282,23 @@ class TestExclusions:
         profile_service = ProfileService(test_session)
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
+        ))
+
+        # Create emotional profiles for onboarding_complete
+        emotional_service = EmotionalProfileService(test_session)
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(test_user.id),
+        ))
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(second_user.id),
         ))
 
         # Swipe on second user
@@ -304,12 +322,23 @@ class TestExclusions:
         profile_service = ProfileService(test_session)
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
+        ))
+
+        # Create emotional profiles for onboarding_complete
+        emotional_service = EmotionalProfileService(test_session)
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(test_user.id),
+        ))
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(second_user.id),
         ))
 
         # Create match
@@ -320,6 +349,7 @@ class TestExclusions:
 
         # Get feed
         response = await client.get("/feed", headers=auth_headers)
+        assert response.status_code == 200
         data = response.json()
 
         user_ids = [item["user"]["id"] for item in data["items"]]
@@ -332,12 +362,23 @@ class TestExclusions:
         profile_service = ProfileService(test_session)
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
+        ))
+
+        # Create emotional profiles for onboarding_complete
+        emotional_service = EmotionalProfileService(test_session)
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(test_user.id),
+        ))
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(second_user.id),
         ))
 
         # Block second user
@@ -346,6 +387,7 @@ class TestExclusions:
         await test_session.commit()
 
         response = await client.get("/feed", headers=auth_headers)
+        assert response.status_code == 200
         data = response.json()
 
         user_ids = [item["user"]["id"] for item in data["items"]]
@@ -358,12 +400,23 @@ class TestExclusions:
         profile_service = ProfileService(test_session)
         await profile_service.create_profile(ProfileCreate(
             user_id=str(test_user.id),
+            first_name="TestUser",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         ))
 
         await profile_service.create_profile(ProfileCreate(
             user_id=str(second_user.id),
+            first_name="TestUser2",
             music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
+        ))
+
+        # Create emotional profiles for onboarding_complete
+        emotional_service = EmotionalProfileService(test_session)
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(test_user.id),
+        ))
+        await emotional_service.create_emotional_profile(EmotionalProfileCreate(
+            user_id=str(second_user.id),
         ))
 
         # Second user blocks first user
@@ -372,6 +425,7 @@ class TestExclusions:
         await test_session.commit()
 
         response = await client.get("/feed", headers=auth_headers)
+        assert response.status_code == 200
         data = response.json()
 
         user_ids = [item["user"]["id"] for item in data["items"]]

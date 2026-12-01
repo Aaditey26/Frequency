@@ -8,6 +8,14 @@ class TestMatches:
 
     async def test_get_matches_empty(self, client: AsyncClient, auth_headers):
         """Test getting matches when none exist."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.get("/matches", headers=auth_headers)
         assert response.status_code == 200
         data = response.json()
@@ -19,13 +27,17 @@ class TestMatches:
         # Create profiles
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         # Mutual right swipe
         await client.post("/swipe", json={
@@ -48,6 +60,14 @@ class TestMatches:
 
     async def test_unmatch(self, client: AsyncClient, auth_headers):
         """Test unmatching."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         # Would need a match first
         response = await client.post("/matches/unmatch", json={
             "match_id": "00000000-0000-0000-0000-000000000000",
@@ -60,6 +80,14 @@ class TestBlock:
 
     async def test_block_user(self, client: AsyncClient, auth_headers, second_user):
         """Test blocking a user."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/block", json={
             "blocked_user_id": str(second_user.id),
             "reason": "Inappropriate behavior",
@@ -73,6 +101,14 @@ class TestBlock:
 
     async def test_block_self_fails(self, client: AsyncClient, auth_headers, test_user):
         """Test blocking self fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/block", json={
             "blocked_user_id": str(test_user.id),
             "reason": "Test",
@@ -82,6 +118,14 @@ class TestBlock:
 
     async def test_block_duplicate_fails(self, client: AsyncClient, auth_headers, second_user):
         """Test blocking same user twice fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         await client.post("/block", json={
             "blocked_user_id": str(second_user.id),
             "reason": "Test",
@@ -97,6 +141,14 @@ class TestBlock:
 
     async def test_unblock_user(self, client: AsyncClient, auth_headers, second_user):
         """Test unblocking a user."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         # First block
         await client.post("/block", json={
             "blocked_user_id": str(second_user.id),
@@ -116,6 +168,14 @@ class TestBlock:
 
     async def test_get_blocked_users(self, client: AsyncClient, auth_headers, second_user):
         """Test getting list of blocked users."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         await client.post("/block", json={
             "blocked_user_id": str(second_user.id),
             "reason": "Test",
@@ -140,6 +200,14 @@ class TestReport:
 
     async def test_create_report(self, client: AsyncClient, auth_headers, second_user):
         """Test reporting a user."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/report", json={
             "reported_user_id": str(second_user.id),
             "reason": "harassment",
@@ -156,6 +224,14 @@ class TestReport:
 
     async def test_report_self_fails(self, client: AsyncClient, auth_headers, test_user):
         """Test reporting self fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/report", json={
             "reported_user_id": str(test_user.id),
             "reason": "harassment",
@@ -165,6 +241,14 @@ class TestReport:
 
     async def test_invalid_report_reason(self, client: AsyncClient, auth_headers, second_user):
         """Test invalid report reason fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/report", json={
             "reported_user_id": str(second_user.id),
             "reason": "invalid_reason",
@@ -174,6 +258,14 @@ class TestReport:
 
     async def test_get_reports(self, client: AsyncClient, auth_headers, second_user):
         """Test getting reports (admin endpoint)."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         # Create a report first
         await client.post("/report", json={
             "reported_user_id": str(second_user.id),

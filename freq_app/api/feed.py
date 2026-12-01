@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from freq_app.core.database import get_db as get_session
 from freq_app.services.feed import FeedService
 from freq_app.schemas.feed import FeedResponse, FeedItem
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -17,10 +17,10 @@ router = APIRouter(prefix="/feed", tags=["feed"])
 async def get_feed(
     limit: int = Query(20, ge=1, le=50),
     cursor: str | None = Query(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get personalized feed of potential matches."""
+    """Get personalized feed of potential matches (requires onboarding complete)."""
     # Check if user has a taste profile
     from freq_app.services.profile import ProfileService
     profile_service = ProfileService(session)
@@ -44,7 +44,7 @@ async def get_feed(
 @router.get("/{user_id}/preview", response_model=FeedItem)
 async def get_profile_preview(
     user_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
     """Get a single profile preview with compatibility score."""

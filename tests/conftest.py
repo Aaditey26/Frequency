@@ -83,7 +83,7 @@ async def test_user(test_session, auth_service) -> User:
     await test_session.flush()
     await test_session.refresh(user)
 
-    # Create default preferences
+    # Create default preferences only - tests will create profile/emotional as needed
     from freq_app.models.preference import Preference
     default_prefs = Preference(
         user_id=user.id,
@@ -126,7 +126,7 @@ async def second_user(test_session) -> User:
     await test_session.flush()
     await test_session.refresh(user)
 
-    # Create default preferences
+    # Create default preferences only - tests will create profile/emotional as needed
     from freq_app.models.preference import Preference
     default_prefs = Preference(
         user_id=user.id,

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from freq_app.core.database import get_db as get_session
 from freq_app.services.report import ReportService
 from freq_app.schemas.report import ReportRequest, ReportResponse, ReportListResponse
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -15,10 +15,10 @@ router = APIRouter(prefix="/report", tags=["report"])
 @router.post("", response_model=ReportResponse)
 async def create_report(
     request: ReportRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Report a user."""
+    """Report a user (requires onboarding complete)."""
     if str(current_user.id) == request.reported_user_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -41,10 +41,10 @@ async def create_report(
 async def get_reports(
     status: str | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get reports (admin only - placeholder for now)."""
+    """Get reports (admin only - placeholder for now, requires onboarding complete)."""
     # In production, add admin check here
     # For now, allow any authenticated user to see reports (for demo)
 

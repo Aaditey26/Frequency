@@ -6,6 +6,7 @@ from typing import Optional, Tuple
 
 from jose import jwt, JWTError
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from freq_app.core.config import settings
@@ -96,18 +97,59 @@ class AuthService:
         return result.scalar_one_or_none()
 
     async def get_user_by_device_secret(self, device_secret: str) -> Optional[User]:
-        """Get user by device secret."""
+        """Get user by device secret with relationships needed for onboarding_complete.
+
+        Uses populate_existing=True and expire to ensure relationships are refreshed
+        even if the user is already in the session's identity map.
+        """
         device_secret_hash = self.hash_device_secret(device_secret)
+        # First, get the user ID to expire if exists
+        from uuid import UUID
+        from sqlalchemy import select as sa_select
+        id_result = await self.session.execute(
+            sa_select(User.id).where(User.device_secret_hash == device_secret_hash)
+        )
+        user_id = id_result.scalar_one_or_none()
+        if user_id:
+            from sqlalchemy import inspect
+            existing = await self.session.get(User, user_id)
+            if existing:
+                self.session.expire(existing, attribute_names=["profile", "emotional_profile", "preferences"])
+
         result = await self.session.execute(
-            select(User).where(User.device_secret_hash == device_secret_hash)
+            select(User)
+            .options(
+                selectinload(User.profile),
+                selectinload(User.emotional_profile),
+                selectinload(User.preferences),
+            )
+            .execution_options(populate_existing=True)
+            .where(User.device_secret_hash == device_secret_hash)
         )
         return result.scalar_one_or_none()
 
     async def get_user_by_id(self, user_id: str) -> Optional[User]:
-        """Get user by ID."""
+        """Get user by ID with relationships needed for onboarding_complete.
+
+        Uses populate_existing=True and expire to ensure relationships are refreshed
+        even if the user is already in the session's identity map.
+        """
         from uuid import UUID
+        # First, expire any existing user in the session to force reload
+        from sqlalchemy import inspect
+        existing = await self.session.get(User, UUID(user_id))
+        if existing:
+            self.session.expire(existing, attribute_names=["profile", "emotional_profile", "preferences"])
+
         result = await self.session.execute(
-            select(User).where(User.id == UUID(user_id))
+            select(User)
+            .options(
+                selectinload(User.profile),
+                selectinload(User.emotional_profile),
+                selectinload(User.preferences),
+            )
+            .execution_options(populate_existing=True)
+            .where(User.id == UUID(user_id))
         )
         return result.scalar_one_or_none()
 

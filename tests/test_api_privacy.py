@@ -64,6 +64,7 @@ async def privacy_users(test_session, auth_service):
 
     await profile_service.create_profile(ProfileCreate(
         user_id=str(user_a.id),
+        first_name=USER_A_PUBLIC["display_name"],
         music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         movies=TasteDimension(items=["Sci-Fi"], weights={"Sci-Fi": 5}),
     ))
@@ -94,6 +95,7 @@ async def privacy_users(test_session, auth_service):
 
     await profile_service.create_profile(ProfileCreate(
         user_id=str(user_b.id),
+        first_name=USER_B_PUBLIC["display_name"],
         music=TasteDimension(items=["Rock"], weights={"Rock": 5}),
         movies=TasteDimension(items=["Sci-Fi"], weights={"Sci-Fi": 5}),
     ))

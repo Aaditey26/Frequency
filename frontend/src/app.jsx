@@ -1,7 +1,7 @@
 import { h } from 'preact'
 import { Router, route } from 'preact-router'
 import { signal } from '@preact/signals'
-import { useState, useEffect, useCallback } from 'preact/hooks'
+import { useState, useEffect, useCallback, useRef } from 'preact/hooks'
 import { LightTrail } from './components/LightTrail.jsx'
 
 // Styles are in public/styles.css
@@ -52,6 +52,26 @@ export async function initApp() {
   }
 }
 
+// Portal component - renders children directly under document.body
+function Portal({ children }) {
+  const elRef = useRef(null)
+
+  useEffect(() => {
+    if (!elRef.current) {
+      elRef.current = document.createElement('div')
+      document.body.appendChild(elRef.current)
+    }
+    return () => {
+      if (elRef.current && elRef.current.parentNode === document.body) {
+        document.body.removeChild(elRef.current)
+      }
+    }
+  }, [])
+
+  if (!elRef.current) return null
+  return h('div', { ref: elRef }, children)
+}
+
 // Screen components (eagerly loaded for stability)
 import Welcome from './screens/Welcome.jsx'
 import QuickStart from './screens/QuickStart.jsx'
@@ -66,14 +86,17 @@ import Settings from './screens/Settings.jsx'
 
 export default function App() {
   const [showTabBar, setShowTabBar] = useState(false)
+  const [showLightTrail, setShowLightTrail] = useState(false)
 
   useEffect(() => {
     setShowTabBar(!!user.value)
+    // Show LightTrail only when NOT authenticated (welcome, quickstart, device secret, onboarding)
+    setShowLightTrail(!user.value)
   }, [user.value])
 
   return (
     <div class="app" id="app">
-      <LightTrail />
+      {showLightTrail && <Portal><LightTrail /></Portal>}
       <header class="header" id="header" role="banner" style={{ display: user.value ? 'flex' : 'none' }}>
         <div class="header-title" id="headerTitle">Frequency</div>
         <div class="header-actions" id="headerActions">

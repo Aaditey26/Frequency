@@ -7,7 +7,7 @@ from freq_app.services.preference import PreferenceService
 from freq_app.schemas.preference import (
     PreferenceResponse, PreferenceCreate, PreferenceUpdate,
 )
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user, get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -19,7 +19,7 @@ async def get_my_preferences(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get current user's matching preferences."""
+    """Get current user's matching preferences (allows incomplete during onboarding)."""
     service = PreferenceService(session)
     prefs = await service.get_preferences(str(current_user.id))
     if not prefs:
@@ -47,7 +47,7 @@ async def create_preferences(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    """Create matching preferences for current user."""
+    """Create matching preferences for current user (allows incomplete during onboarding)."""
     # Use current user's ID (ignore any user_id in request)
     from freq_app.schemas.preference import PreferenceCreate as PreferenceCreateSchema
     from uuid import UUID
@@ -90,10 +90,10 @@ async def create_preferences(
 @router.patch("", response_model=PreferenceResponse)
 async def update_preferences(
     request: PreferenceUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Update matching preferences."""
+    """Update matching preferences (requires onboarding complete)."""
     # Validate age range if both provided
     if request.min_age is not None and request.max_age is not None:
         if request.min_age > request.max_age:

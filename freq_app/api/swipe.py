@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from freq_app.core.database import get_db as get_session
 from freq_app.services.swipe import SwipeService
 from freq_app.schemas.feed import SwipeRequest, SwipeResponse
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -16,10 +16,10 @@ router = APIRouter(prefix="/swipe", tags=["swipe"])
 @router.post("", response_model=SwipeResponse)
 async def swipe(
     request: SwipeRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Swipe left (pass) or right (like) on a user."""
+    """Swipe left (pass) or right (like) on a user (requires onboarding complete)."""
     target_uid = UUID(request.swiped_user_id)
     # Validate target user exists and is active
     target_user = await session.get(User, target_uid)
@@ -83,10 +83,10 @@ async def swipe(
 async def get_swipe_history(
     direction: str | None = None,
     limit: int = 50,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get current user's swipe history."""
+    """Get current user's swipe history (requires onboarding complete)."""
     swipe_service = SwipeService(session)
     swipes = await swipe_service.get_swipe_history(
         str(current_user.id),

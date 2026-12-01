@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from freq_app.core.database import get_db as get_session
 from freq_app.services.match_service import MatchService
 from freq_app.schemas.match import MatchListResponse, UnmatchRequest
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -14,10 +14,10 @@ router = APIRouter(prefix="/matches", tags=["matches"])
 
 @router.get("", response_model=MatchListResponse)
 async def get_matches(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get all active matches for current user."""
+    """Get all active matches for current user (requires onboarding complete)."""
     match_service = MatchService(session)
     matches = await match_service.get_matches(str(current_user.id))
     return matches
@@ -26,10 +26,10 @@ async def get_matches(
 @router.post("/unmatch")
 async def unmatch(
     request: UnmatchRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Unmatch from a user."""
+    """Unmatch from a user (requires onboarding complete)."""
     match_service = MatchService(session)
     success = await match_service.unmatch(str(current_user.id), request.match_id)
     if not success:
@@ -45,10 +45,10 @@ async def unmatch(
 @router.get("/{match_id}")
 async def get_match(
     match_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get match details."""
+    """Get match details (requires onboarding complete)."""
     match_service = MatchService(session)
     match = await match_service.get_match(match_id)
     if not match:

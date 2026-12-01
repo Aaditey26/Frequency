@@ -60,6 +60,22 @@ async def get_current_user_optional(
         return None
 
 
+async def get_current_user_onboarded(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """Get current user, ensuring onboarding is complete.
+
+    Raises 403 if onboarding is incomplete.
+    """
+    if not current_user.onboarding_complete:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Onboarding incomplete. Please complete your profile first.",
+            headers={"X-Onboarding-Incomplete": "true"},
+        )
+    return current_user
+
+
 @router.post("/quick-start", response_model=QuickStartResponse, status_code=status.HTTP_201_CREATED)
 async def quick_start(
     request: QuickStartRequest,
@@ -219,6 +235,7 @@ async def get_me(
         is_verified=True,  # quick start users are "verified" by invite code
         is_active=current_user.is_active,
         created_at=current_user.created_at,
+        onboarding_complete=current_user.onboarding_complete,
     )
 
 

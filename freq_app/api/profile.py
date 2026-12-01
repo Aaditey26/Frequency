@@ -7,7 +7,7 @@ from freq_app.services.profile import ProfileService
 from freq_app.schemas.profile import (
     ProfileResponse, ProfileCreate, ProfileUpdate, ProfileWithScore,
 )
-from freq_app.api.auth import get_current_user
+from freq_app.api.auth import get_current_user, get_current_user_onboarded
 from freq_app.models.user import User
 
 
@@ -19,7 +19,7 @@ async def get_my_profile(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get current user's taste profile."""
+    """Get current user's taste profile (allows incomplete during onboarding)."""
     profile_service = ProfileService(session)
     profile = await profile_service.get_profile(str(current_user.id))
     if not profile:
@@ -55,7 +55,7 @@ async def create_profile(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    """Create taste profile for current user."""
+    """Create taste profile for current user (allows incomplete during onboarding)."""
     # Validate user_id if provided (ignore empty string)
     if request.user_id and request.user_id != str(current_user.id):
         raise HTTPException(
@@ -112,7 +112,7 @@ async def update_profile(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
 ):
-    """Update taste profile."""
+    """Update taste profile (allows incomplete during onboarding)."""
     profile_service = ProfileService(session)
     profile = await profile_service.update_profile(str(current_user.id), request)
     if not profile:
@@ -151,10 +151,10 @@ async def update_profile(
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_profile(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Delete taste profile."""
+    """Delete taste profile (requires onboarding complete)."""
     profile_service = ProfileService(session)
     deleted = await profile_service.delete_profile(str(current_user.id))
     if not deleted:
@@ -168,10 +168,10 @@ async def delete_profile(
 @router.get("/{user_id}", response_model=ProfileWithScore)
 async def get_user_profile_with_score(
     user_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_onboarded),
     session: AsyncSession = Depends(get_session),
 ):
-    """Get another user's profile with compatibility score (for matches)."""
+    """Get another user's profile with compatibility score (for matches, requires onboarding complete)."""
     from uuid import UUID
     # Check if users are matched
     from freq_app.models.match import Match

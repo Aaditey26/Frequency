@@ -36,6 +36,7 @@ class UserResponse(UserBase):
     is_verified: bool
     is_active: bool
     created_at: datetime
+    onboarding_complete: bool = False
     model_config = ConfigDict(from_attributes=True)
 
 

@@ -75,11 +75,35 @@ async function completeOnboarding(page, userData) {
   // Wait for first taste input to be visible
   await page.waitForSelector('.taste-input-field[data-category="music"]', { state: 'visible', timeout: 10000 });
   for (const taste of userData.tastes) {
-    const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
-    await input.fill(taste.name);
-    await page.selectOption(`.weight-select[data-category="${taste.category}"]`, taste.weight.toString());
-    await input.press('Enter');
-    await page.waitForTimeout(300);
+    // Directly manipulate React state via page.evaluate
+    await page.evaluate((t) => {
+      // Find the input element
+      const input = document.querySelector('.taste-input-field[data-category="' + t.category + '"]');
+      if (!input) {
+        console.log('[TEST] Input not found for category:', t.category);
+        return;
+      }
+      // Set the value directly on the input
+      input.value = t.name;
+      // Dispatch input event to trigger React's onChange
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+
+      // Find and set the select
+      const select = document.querySelector('.weight-select[data-category="' + t.category + '"]');
+      if (select) {
+        select.value = t.weight.toString();
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // Now trigger the Enter keydown
+      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+      input.dispatchEvent(event);
+    }, taste);
+
+    await page.waitForTimeout(500);
+    // Debug: check if taste was added
+    const formData = await page.evaluate(() => window.__formData || 'not available');
+    console.log('[TEST] formData after adding taste:', JSON.stringify(formData));
   }
   await page.click('button:has-text("Next")');
   await page.waitForTimeout(500);

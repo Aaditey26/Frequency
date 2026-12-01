@@ -49,6 +49,13 @@ export default function Onboarding() {
     loadProfile()
   }, [])
 
+  // Debug: expose formData to window for E2E tests
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.__formData = formData
+    }
+  }, [formData])
+
   const loadProfile = async () => {
     try {
       const profile = await api.profile.get()
@@ -116,6 +123,7 @@ export default function Onboarding() {
   }
 
   const addTasteTag = (category, name, weight) => {
+    console.log('[Onboarding] addTasteTag called:', { category, name, weight })
     setFormData(prev => {
       const catItems = prev.tastes[category] || []
       if (catItems.find(t => t.name === name)) return prev
@@ -326,13 +334,13 @@ export default function Onboarding() {
                 <textarea
                   id="bio"
                   name="bio"
-                  class="input-field"
-                  rows="4"
+                  class="input-field textarea-auto-grow"
                   placeholder="A few words about yourself..."
                   maxLength="300"
                   autoComplete="off"
                   value={formData.about.bio}
-                  onChange={e => updateFormData('about', { bio: e.target.value })}></textarea>
+                  onChange={e => updateFormData('about', { bio: e.target.value })}
+                  style={{ minHeight: '100px', resize: 'none', overflow: 'hidden' }}></textarea>
                 <p class="input-hint"><span id="bioCount">{formData.about.bio.length}</span>/300 characters</p>
               </div>
             </form>
@@ -392,7 +400,12 @@ export default function Onboarding() {
                         aria-label={`Add ${cat.label.toLowerCase()}`}
                         value={tasteInputs[cat.key] || ''}
                         onChange={e => setTasteInputs(prev => ({ ...prev, [cat.key]: e.target.value }))}
-                        onKeyDown={e => e.key === 'Enter' && e.target.value.trim() && addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)}
+                        onKeyDown={e => {
+                      console.log('[Onboarding] onKeyDown:', { key: e.key, value: e.target.value, tasteInputs: tasteInputs[cat.key], tasteWeights: tasteWeights[cat.key] })
+                      if (e.key === 'Enter' && e.target.value.trim()) {
+                        addTasteTag(cat.key, e.target.value.trim(), tasteWeights[cat.key] || 3)
+                      }
+                    }}
                       />
                     </div>
                     <select class="weight-select input-field" style={{ marginBottom: 0 }} data-category={cat.key} aria-label="How much this matters" value={tasteWeights[cat.key] || 3} onChange={e => setTasteWeights(prev => ({ ...prev, [cat.key]: parseInt(e.target.value) }))}>
@@ -495,45 +508,33 @@ export default function Onboarding() {
 
   return (
     <div class="screen active" id="onboardingScreen">
-      <div class="page">
-        <div style={{ textAlign: 'center', marginBottom: 'var(--space-4)' }}>
-          <Logo size={48} />
-        </div>
-        <div class="onboarding-progress" role="progressbar" aria-valuenow={currentStep + 1} aria-valuemin="1" aria-valuemax={steps.length} aria-label="Onboarding progress">
-          {steps.map((_, i) => (
-            <div key={i} class="onboarding-progress-step" data-step={i}>
-              {i < currentStep && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>}
-            </div>
-          ))}
+      <div class="onboarding-page">
+        <div class="onboarding-header">
+          <div style={{ textAlign: 'center' }}>
+            <Logo size={48} />
+          </div>
+          <div class="onboarding-progress" role="progressbar" aria-valuenow={currentStep + 1} aria-valuemin="1" aria-valuemax={steps.length} aria-label="Onboarding progress">
+            {steps.map((_, i) => (
+              <div key={i} class="onboarding-progress-step" data-step={i}>
+                {i < currentStep && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>}
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div class="onboarding-step-wrapper" style={{
-          position: 'relative',
-          minHeight: '300px',
-          overflow: 'hidden',
-        }}>
-          <div
-            class="onboarding-step-content"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              opacity: isTransitioning ? 0 : 1,
-              transform: isTransitioning
-                ? (transitionDirection === 'forward' ? 'translateX(-20px)' : 'translateX(20px)')
-                : 'translateX(0)',
-              transition: 'opacity 150ms ease-out, transform 150ms ease-out',
-              width: '100%',
-            }}
-          >
+        <div class="onboarding-scroll-area" id="onboardingScrollArea">
+          <div class="onboarding-step-content" style={{
+            opacity: isTransitioning ? 0 : 1,
+            transform: isTransitioning
+              ? (transitionDirection === 'forward' ? 'translateX(-20px)' : 'translateX(20px)')
+              : 'translateX(0)',
+            transition: 'opacity 150ms ease-out, transform 150ms ease-out',
+          }}>
             {getStepContent(currentStep)}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--color-border)' }}>
+        <div class="onboarding-footer">
           <button type="button" class="btn btn-secondary" id="btnBack" style={{ flex: 1 }} onClick={handleBack} disabled={currentStep === 0 || isTransitioning || saving}>Back</button>
           <button type="button" class="btn btn-primary" id="btnNext" style={{ flex: 1 }} onClick={handleNext} disabled={isTransitioning || saving}>
             {saving ? 'Saving...' : currentStep === steps.length - 1 ? 'Finish' : 'Next'}

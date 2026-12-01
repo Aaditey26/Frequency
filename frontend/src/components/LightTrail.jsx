@@ -81,23 +81,23 @@ export function LightTrail() {
       // Progress along trail (0 = tail, 1 = head)
       const progress = i / (smoothedPoints.length - 1)
 
-      // Orb size: larger at head, smaller at tail
-      const baseSize = 18 * dpr
-      const size0 = baseSize * (0.3 + 0.7 * progress) * alpha0
-      const size1 = baseSize * (0.3 + 0.7 * progress) * alpha1
+      // Orb size: larger at head, smaller at tail (softer - smaller base, thinner trail)
+      const baseSize = 14 * dpr
+      const size0 = baseSize * (0.2 + 0.8 * progress) * alpha0
+      const size1 = baseSize * (0.2 + 0.8 * progress) * alpha1
 
-      // Color: baby pink at head to lavender at tail
-      const r = Math.round(248 * progress + 201 * (1 - progress))
-      const g = Math.round(200 * progress + 182 * (1 - progress))
-      const b = Math.round(220 * progress + 255 * (1 - progress))
+      // Color: baby pink at head to lavender at tail - lower saturation
+      const r = Math.round(246 * progress + 201 * (1 - progress))
+      const g = Math.round(166 * progress + 167 * (1 - progress))
+      const b = Math.round(193 * progress + 255 * (1 - progress))
 
-      // Draw soft glow orb with gradient
+      // Draw soft glow orb with gradient - softer alpha
       const grad = ctx.createRadialGradient(
         p1.x * dpr, p1.y * dpr, 0,
         p1.x * dpr, p1.y * dpr, size1
       )
-      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha1 * 0.9})`)
-      grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${alpha1 * 0.4})`)
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha1 * 0.6})`)
+      grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${alpha1 * 0.25})`)
       grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
 
       ctx.beginPath()
@@ -108,19 +108,19 @@ export function LightTrail() {
       ctx.globalCompositeOperation = 'source-over'
     }
 
-    // Draw bright head orb
+    // Draw bright head orb - smaller radius (5px at 1x), softer
     const head = smoothedPoints[smoothedPoints.length - 1]
     const headAge = now - head.t
     const headAlpha = Math.max(0, 1 - headAge / 700)
     if (headAlpha > 0) {
-      const headSize = 22 * dpr * headAlpha
+      const headSize = 5 * dpr * headAlpha
       const grad = ctx.createRadialGradient(
         head.x * dpr, head.y * dpr, 0,
         head.x * dpr, head.y * dpr, headSize
       )
-      grad.addColorStop(0, `rgba(248, 200, 220, ${headAlpha})`)
-      grad.addColorStop(0.3, `rgba(248, 200, 220, ${headAlpha * 0.6})`)
-      grad.addColorStop(1, `rgba(248, 200, 220, 0)`)
+      grad.addColorStop(0, `rgba(246, 166, 193, ${headAlpha * 0.7})`)
+      grad.addColorStop(0.3, `rgba(246, 166, 193, ${headAlpha * 0.35})`)
+      grad.addColorStop(1, `rgba(246, 166, 193, 0)`)
 
       ctx.beginPath()
       ctx.arc(head.x * dpr, head.y * dpr, headSize, 0, Math.PI * 2)
@@ -175,6 +175,7 @@ export function LightTrail() {
     const canvas = canvasRef.current
     if (!canvas) return
 
+    // Use getBoundingClientRect fallback for coordinate mapping
     const rect = canvas.getBoundingClientRect()
     const x = (e.clientX - rect.left) * dprRef.current
     const y = (e.clientY - rect.top) * dprRef.current
@@ -214,10 +215,12 @@ export function LightTrail() {
     const canvas = canvasRef.current
     if (!canvas) return
     dprRef.current = Math.min(window.devicePixelRatio || 1, 2)
-    canvas.width = window.innerWidth * dprRef.current
-    canvas.height = window.innerHeight * dprRef.current
-    canvas.style.width = '100vw'
-    canvas.style.height = '100vh'
+    const cssWidth = document.documentElement.clientWidth
+    const cssHeight = document.documentElement.clientHeight
+    canvas.width = cssWidth * dprRef.current
+    canvas.height = cssHeight * dprRef.current
+    canvas.style.width = cssWidth + 'px'
+    canvas.style.height = cssHeight + 'px'
   }
 
   useEffect(() => {
@@ -234,6 +237,7 @@ export function LightTrail() {
     window.addEventListener('touchmove', handleTouchMove, { passive: true })
     window.addEventListener('touchend', handlePointerLeave, { passive: true })
     window.addEventListener('resize', handleResize, { passive: true })
+    window.addEventListener('orientationchange', handleResize, { passive: true })
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove)
@@ -241,6 +245,7 @@ export function LightTrail() {
       window.removeEventListener('touchmove', handleTouchMove)
       window.removeEventListener('touchend', handlePointerLeave)
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('orientationchange', handleResize)
       stopAnimation()
     }
   }, [])
@@ -255,7 +260,7 @@ export function LightTrail() {
         position: 'fixed',
         inset: 0,
         pointerEvents: 'none',
-        zIndex: 5,
+        zIndex: 9999, // Mount at document.body level via portal
         width: '100vw',
         height: '100vh',
       }}

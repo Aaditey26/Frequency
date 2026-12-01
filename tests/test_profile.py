@@ -39,11 +39,13 @@ class TestProfile:
 
     async def test_update_profile(self, client: AsyncClient, auth_headers):
         """Test updating a taste profile."""
-        # First create a profile
+        # First create a profile and complete onboarding
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         # Update it
         response = await client.patch("/profile", json={
@@ -58,11 +60,13 @@ class TestProfile:
 
     async def test_delete_profile(self, client: AsyncClient, auth_headers):
         """Test deleting a taste profile."""
-        # First create a profile
+        # First create a profile and complete onboarding
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         # Delete it
         response = await client.delete("/profile", headers=auth_headers)
@@ -151,6 +155,12 @@ class TestEmotionalProfile:
 
     async def test_update_emotional_profile(self, client: AsyncClient, auth_headers):
         """Test updating emotional profile."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
         await client.post("/emotional", json={
             "user_id": "",
             "big_five": {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
@@ -166,6 +176,12 @@ class TestEmotionalProfile:
 
     async def test_delete_emotional_profile(self, client: AsyncClient, auth_headers):
         """Test deleting emotional profile."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
         await client.post("/emotional", json={
             "user_id": "",
             "big_five": {"openness": 0.5, "conscientiousness": 0.5, "extraversion": 0.5, "agreeableness": 0.5, "neuroticism": 0.5},
@@ -175,7 +191,8 @@ class TestEmotionalProfile:
         assert response.status_code == 204
 
         response = await client.get("/emotional", headers=auth_headers)
-        assert response.status_code == 404
+        assert response.status_code == 200
+        assert response.json() is None
 
 
 class TestPreferences:
@@ -192,6 +209,14 @@ class TestPreferences:
 
     async def test_update_preferences(self, client: AsyncClient, auth_headers):
         """Test updating preferences."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.patch("/preferences", json={
             "min_age": 25,
             "max_age": 40,
@@ -208,6 +233,14 @@ class TestPreferences:
 
     async def test_invalid_age_range(self, client: AsyncClient, auth_headers):
         """Test invalid age range fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.patch("/preferences", json={
             "min_age": 40,
             "max_age": 25,

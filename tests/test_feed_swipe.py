@@ -9,14 +9,15 @@ class TestFeed:
     async def test_feed_requires_profile(self, client: AsyncClient, auth_headers):
         """Test feed requires taste profile."""
         response = await client.get("/feed", headers=auth_headers)
-        assert response.status_code == 400
-        assert "taste profile" in response.json()["detail"].lower()
+        assert response.status_code == 403
+        assert "onboarding" in response.json()["detail"].lower()
 
     async def test_feed_with_profile(self, client: AsyncClient, auth_headers, second_user_auth_headers, second_user):
         """Test feed returns candidates after profile creation."""
         # Create profile for current user
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
             "movies": {"items": ["Sci-Fi"], "weights": {"Sci-Fi": 5}},
         }, headers=auth_headers)
@@ -24,8 +25,17 @@ class TestFeed:
         # Create profile for second user
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
             "movies": {"items": ["Sci-Fi"], "weights": {"Sci-Fi": 5}},
+        }, headers=second_user_auth_headers)
+
+        # Create emotional profiles for onboarding_complete
+        await client.post("/emotional", json={
+            "user_id": "",
+        }, headers=auth_headers)
+        await client.post("/emotional", json={
+            "user_id": "",
         }, headers=second_user_auth_headers)
 
         # Get feed
@@ -48,8 +58,10 @@ class TestFeed:
         """Test feed pagination with cursor."""
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         response = await client.get("/feed?limit=5", headers=auth_headers)
         assert response.status_code == 200
@@ -62,13 +74,17 @@ class TestFeed:
         # Create profiles
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         # Get preview
         response = await client.get(f"/feed/{second_user.id}/preview", headers=auth_headers)
@@ -87,13 +103,17 @@ class TestSwipe:
         # Create profiles for both
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         # First user swipes right
         response = await client.post("/swipe", json={
@@ -123,13 +143,17 @@ class TestSwipe:
         """Test left swipe doesn't create match."""
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         response = await client.post("/swipe", json={
             "swiped_user_id": str(second_user.id),
@@ -143,6 +167,13 @@ class TestSwipe:
 
     async def test_swipe_self_fails(self, client: AsyncClient, auth_headers, test_user):
         """Test swiping on self fails."""
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         response = await client.post("/swipe", json={
             "swiped_user_id": str(test_user.id),
             "direction": "right",
@@ -152,6 +183,14 @@ class TestSwipe:
 
     async def test_swipe_blocked_user_fails(self, client: AsyncClient, auth_headers, second_user):
         """Test swiping on blocked user fails."""
+        # Complete onboarding first
+        await client.post("/profile", json={
+            "user_id": "",
+            "first_name": "TestUser",
+            "music": {"items": ["Rock"], "weights": {"Rock": 5}},
+        }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
+
         # Block second user
         await client.post("/block", json={
             "blocked_user_id": str(second_user.id),
@@ -172,13 +211,17 @@ class TestSwipe:
         # Create profiles
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         # First swipes right
         await client.post("/swipe", json={
@@ -205,13 +248,17 @@ class TestSwipe:
         """Test swiping same user twice updates direction."""
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser2",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=second_user_auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=second_user_auth_headers)
 
         # Swipe left
         await client.post("/swipe", json={
@@ -232,8 +279,10 @@ class TestSwipe:
         """Test getting swipe history."""
         await client.post("/profile", json={
             "user_id": "",
+            "first_name": "TestUser",
             "music": {"items": ["Rock"], "weights": {"Rock": 5}},
         }, headers=auth_headers)
+        await client.post("/emotional", json={"user_id": ""}, headers=auth_headers)
 
         await client.post("/swipe", json={
             "swiped_user_id": str(second_user.id),

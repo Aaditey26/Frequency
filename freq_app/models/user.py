@@ -89,3 +89,36 @@ class User(Base):
     def is_adult(self) -> bool:
         """Check if user is 18+."""
         return self.age >= 18
+
+    @property
+    def onboarding_complete(self) -> bool:
+        """Check if user has completed onboarding.
+
+        Complete = profile (first_name) + tastes (at least 1 dimension with items)
+        + emotional (created, even if empty) + preferences (created).
+        """
+        # Check profile exists with first_name
+        if not self.profile or not self.profile.first_name:
+            return False
+
+        # Check at least one taste dimension has items
+        taste_dims = [
+            "music", "movies", "books", "tv_shows", "podcasts",
+            "games", "food", "travel", "hobbies", "values"
+        ]
+        has_tastes = any(
+            getattr(self.profile, dim, None) and getattr(self.profile, dim).get("items")
+            for dim in taste_dims
+        )
+        if not has_tastes:
+            return False
+
+        # Check emotional profile exists
+        if not self.emotional_profile:
+            return False
+
+        # Check preferences exist
+        if not self.preferences:
+            return False
+
+        return True

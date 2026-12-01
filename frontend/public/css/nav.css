@@ -1,13 +1,14 @@
-/* Header */
+/* Header - strong frosted glass */
 header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: var(--header-height);
-  background: rgba(var(--color-bg-elevated), 0.9);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border-bottom: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,16 +37,17 @@ header {
 .icon-btn:active { transform: scale(0.94); }
 .icon-btn svg { width: 22px; height: 22px; stroke-width: 2.5; }
 
-/* Tab bar - frosted glass */
+/* Tab bar - strong frosted glass */
 .tab-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   height: calc(var(--tab-bar-height) + var(--safe-bottom));
-  background: rgba(var(--color-bg-elevated), 0.7);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border-top: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
   justify-content: space-around;
