@@ -261,19 +261,30 @@ export default function Onboarding() {
         console.error('[9b] ERROR updating preferences:', prefErr)
         throw prefErr
       }
-      console.log('[10a] Preferences section done - about to navigate')
+      console.log('[10a] Preferences section done - about to trigger matching')
 
-      console.log('[11] Showing toast and navigating...')
+      // Trigger background matching worker
+      console.log('[11] Triggering matching worker...')
+      window.showToast('Finding your people...')
+      try {
+        await api.emotional.triggerMatching()
+        console.log('[12] Matching worker triggered successfully')
+      } catch (matchErr) {
+        console.warn('[12b] Matching worker trigger failed (non-fatal):', matchErr)
+        // Non-fatal - worker may not be running in dev
+      }
+
+      console.log('[13] Showing toast and navigating...')
       window.showToast('Profile saved! Finding your matches...')
-      console.log('[12] Calling setScreen(swipe)...')
+      console.log('[14] Calling setScreen(swipe)...')
       setScreen('swipe')
-      console.log('[13] setScreen called - saveOnboarding complete')
+      console.log('[15] setScreen called - saveOnboarding complete')
     } catch (err) {
       console.error('=== Onboarding save error ===', err)
       console.error('Error stack:', err.stack)
       setError(err.message || String(err))
     } finally {
-      console.log('[14] Setting saving to false')
+      console.log('[16] Setting saving to false')
       setSaving(false)
     }
     console.log('=== saveOnboarding END (after finally) ===')

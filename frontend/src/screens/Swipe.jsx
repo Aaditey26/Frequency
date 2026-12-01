@@ -9,6 +9,7 @@ export default function Swipe() {
   const [loading, setLoading] = useState(false)
   const [empty, setEmpty] = useState(false)
   const [swiping, setSwiping] = useState(false)
+  const [matchCelebration, setMatchCelebration] = useState(null)
   const cardRef = useRef(null)
 
   // Pointer-based drag state (refs for rAF access)
@@ -56,8 +57,19 @@ export default function Swipe() {
         direction,
       })
       if (result.is_match) {
-        window.showToast(`🎉 It's a match with ${result.match?.other_user?.first_name || 'someone'}!`, 'success')
-        setTimeout(() => setScreen('matches'), 1500)
+        // Show match celebration overlay
+        const otherUser = result.match?.other_user
+        const score = result.match?.profile?.simulation_score ?? result.match?.profile?.taste_score ?? 0
+        setMatchCelebration({
+          name: otherUser?.first_name || 'Someone',
+          initials: otherUser?.first_name?.charAt(0).toUpperCase() || '?',
+          score: Math.round(score),
+        })
+        // Auto-dismiss after 3 seconds and navigate to matches
+        setTimeout(() => {
+          setMatchCelebration(null)
+          setScreen('matches')
+        }, 3000)
       } else {
         loadFeed()
       }
@@ -377,6 +389,203 @@ export default function Swipe() {
         pointerEvents: 'none',
         transition: 'opacity 0.2s ease-out',
       }}>Super Like — they'll see you first</div>
+
+      {/* IT'S A MATCH Celebration Overlay */}
+      {matchCelebration && (
+        <div
+          class="match-celebration"
+          id="matchCelebration"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="matchCelebrationTitle"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 200,
+            background: 'rgba(0, 0, 0, 0.6)',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)',
+            animation: 'fadeIn 0.3s ease-out',
+          }}
+        >
+          <div
+            class="glass-card-strong"
+            style={{
+              textAlign: 'center',
+              padding: 'var(--space-10) var(--space-8)',
+              maxWidth: '320px',
+              width: '90%',
+              animation: 'scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Pink pulse ring animation */}
+            <div
+              class="match-pulse-ring"
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '280px',
+                height: '280px',
+                borderRadius: '50%',
+                border: '3px solid #F6A6C1',
+                opacity: 0,
+                animation: 'pulseRing 2s ease-out infinite',
+                pointerEvents: 'none',
+              }}
+            />
+            <div
+              class="match-pulse-ring"
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '280px',
+                height: '280px',
+                borderRadius: '50%',
+                border: '3px solid #F6A6C1',
+                opacity: 0,
+                animation: 'pulseRing 2s ease-out infinite 0.5s',
+                pointerEvents: 'none',
+              }}
+            />
+            <div
+              class="match-pulse-ring"
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: '280px',
+                height: '280px',
+                borderRadius: '50%',
+                border: '3px solid #F6A6C1',
+                opacity: 0,
+                animation: 'pulseRing 2s ease-out infinite 1s',
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* Stars */}
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((_, i) => (
+              <div
+                key={i}
+                class="match-star"
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '12px',
+                  height: '12px',
+                  background: 'linear-gradient(135deg, #F6A6C1, #F5D06A)',
+                  clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+                  transform: `translate(-50%, -50%) rotate(${i * 45}deg) translateY(-130px) rotate(-${i * 45}deg)`,
+                  opacity: 0,
+                  animation: `starBurst 1.5s ease-out ${0.2 + i * 0.1}s forwards`,
+                  pointerEvents: 'none',
+                }}
+              />
+            ))}
+
+            <h2
+              id="matchCelebrationTitle"
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                fontFamily: 'var(--font-serif)',
+                fontSize: 'var(--text-4xl)',
+                fontWeight: 700,
+                color: '#F6A6C1',
+                textShadow: '0 0 30px rgba(246, 166, 193, 0.8), 0 0 60px rgba(246, 166, 193, 0.4)',
+                margin: 0,
+                letterSpacing: '0.02em',
+                animation: 'textGlow 2s ease-in-out infinite alternate',
+              }}
+            >
+              IT&apos;S A MATCH
+            </h2>
+
+            <div
+              class="match-initials"
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                width: '100px',
+                height: '100px',
+                margin: 'var(--space-6) auto',
+                borderRadius: 'var(--radius-full)',
+                background: 'linear-gradient(135deg, var(--color-accent-soft) 0%, var(--color-lavender-soft) 100%)',
+                border: '3px solid var(--color-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '48px',
+                fontWeight: 700,
+                color: 'var(--color-accent)',
+                boxShadow: 'var(--shadow-lg), 0 0 40px rgba(246, 166, 193, 0.3)',
+                animation: 'initialsPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both',
+              }}
+            >
+              {matchCelebration.initials}
+            </div>
+
+            <div
+              class="match-score"
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                fontSize: 'var(--text-3xl)',
+                fontWeight: 700,
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--color-success)',
+                marginBottom: 'var(--space-2)',
+                textShadow: '0 0 20px rgba(16, 185, 129, 0.5)',
+              }}
+            >
+              {matchCelebration.score}% Compatibility
+            </div>
+
+            <p
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                color: 'var(--color-text-muted)',
+                marginBottom: 'var(--space-8)',
+                fontSize: 'var(--text-base)',
+              }}
+            >
+              You and {matchCelebration.name} liked each other!
+            </p>
+
+            <div style={{ position: 'relative', zIndex: 10, display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                class="btn btn-primary btn-lg"
+                onClick={() => {
+                  setMatchCelebration(null)
+                  setScreen('matches')
+                }}
+                style={{ minWidth: '140px' }}
+              >
+                View Matches
+              </button>
+              <button
+                class="btn btn-secondary btn-lg"
+                onClick={() => setMatchCelebration(null)}
+                style={{ minWidth: '140px' }}
+              >
+                Keep Swiping
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

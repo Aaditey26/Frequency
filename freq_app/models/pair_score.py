@@ -72,4 +72,8 @@ class PairScore(Base):
     @property
     def display_score(self) -> float:
         """Return the best available score for display."""
-        return self.simulation_score if self.simulation_score is not None else self.taste_score
+        # If we have a meaningful simulation score (> 0), use it
+        # Otherwise fall back to taste score
+        if self.simulation_score is not None and self.simulation_score > 0:
+            return self.simulation_score
+        return self.taste_score

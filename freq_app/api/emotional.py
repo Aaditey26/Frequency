@@ -145,3 +145,31 @@ async def delete_emotional_profile(
             detail="Emotional profile not found",
         )
     await session.commit()
+
+
+@router.post("/trigger-matching")
+async def trigger_matching_worker(
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Trigger background matching worker for current user's pairs.
+
+    Runs one batch of Stage 2 simulations for pairs involving the current user.
+    """
+    from freq_app.workers.simulation_worker import run_simulation_worker_once, WorkerConfig
+    from freq_app.services.matching import MatchingService
+
+    matching_service = MatchingService(session)
+
+    # First, ensure all pair scores exist for this user (taste scores)
+    await matching_service.recompute_all_scores_for_user(str(current_user.id))
+    await session.commit()
+
+    # Then run one batch of simulations
+    config = WorkerConfig(batch_size=10, simulation_runs=50)
+    processed = await run_simulation_worker_once(session, config)
+
+    return {
+        "message": f"Matching worker triggered, processed {processed} pairs",
+        "pairs_processed": processed,
+    }

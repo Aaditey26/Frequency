@@ -296,7 +296,7 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
     return user
 
 
-async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50, like_user: bool = False):
+async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50, like_user: bool = False, like_user_name: str = None):
     """Seed the database with demo users."""
     print(f"Seeding {count} demo users...")
 
@@ -324,23 +324,51 @@ async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: in
         await session.commit()
         print(f"Successfully created {len(users)} demo users!")
 
-        # If --like-user flag is set, create a mutual right swipe between first two users
-        if like_user and len(users) >= 2:
+        # If --like-user flag is set (without name), create a mutual right swipe between first two users
+        # If --like-user "<display name>" is provided, make 8 pre-seeded users already like that user
+        if like_user or like_user_name:
             from freq_app.models.swipe import Swipe, SwipeDirection
             from freq_app.models.match import Match
-            user1, user2 = users[0], users[1]
 
-            # Create mutual right swipes
-            swipe1 = Swipe(swiper_id=user1.id, swiped_id=user2.id, direction=SwipeDirection.RIGHT)
-            swipe2 = Swipe(swiper_id=user2.id, swiped_id=user1.id, direction=SwipeDirection.RIGHT)
-            session.add(swipe1)
-            session.add(swipe2)
+            # Find target user
+            target_user = None
+            if like_user_name:
+                for u in users:
+                    if u.display_name == like_user_name:
+                        target_user = u
+                        break
+                if not target_user:
+                    print(f"User with display_name '{like_user_name}' not found, using first user instead.")
+                    target_user = users[0] if users else None
+            else:
+                target_user = users[0] if users else None
 
-            # Create match
-            match = Match(user_a_id=user1.id, user_b_id=user2.id)
-            session.add(match)
-            await session.commit()
-            print(f"Created mutual match between {user1.display_name} and {user2.display_name}")
+            if target_user and len(users) >= 2:
+                if like_user_name:
+                    # Make 8 other users like the target user (invisible until mutual)
+                    print(f"Making 8 users like {target_user.display_name}...")
+                    like_count = 0
+                    for user in users:
+                        if user.id == target_user.id:
+                            continue
+                        if like_count >= 8:
+                            break
+                        # Create right swipe from other user to target (target hasn't swiped yet)
+                        swipe = Swipe(swiper_id=user.id, swiped_id=target_user.id, direction=SwipeDirection.RIGHT)
+                        session.add(swipe)
+                        like_count += 1
+                    print(f"Created {like_count} right swipes towards {target_user.display_name}")
+                else:
+                    # Original behavior: mutual like between first two users
+                    user1, user2 = users[0], users[1]
+                    swipe1 = Swipe(swiper_id=user1.id, swiped_id=user2.id, direction=SwipeDirection.RIGHT)
+                    swipe2 = Swipe(swiper_id=user2.id, swiped_id=user1.id, direction=SwipeDirection.RIGHT)
+                    session.add(swipe1)
+                    session.add(swipe2)
+                    match = Match(user_a_id=user1.id, user_b_id=user2.id)
+                    session.add(match)
+                    await session.commit()
+                    print(f"Created mutual match between {user1.display_name} and {user2.display_name}")
 
         # Precompute pair scores using shortlist (top K per user by taste score)
         print(f"Precomputing pair scores with shortlist K={shortlist_k}...")
@@ -397,6 +425,19 @@ async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: in
         await session.commit()
         print("Done!")
 
+        # Print demo user commands for testing
+        print("\n" + "="*60)
+        print("DEMO USER COMMANDS FOR TESTING:")
+        print("="*60)
+        for i, u in enumerate(users[:3]):
+            print(f"  User {i+1}: {u.display_name} (age {u.age}, {u.city}, {u.gender})")
+            print(f"    Device secret: python -c \"import base64; from freq_app.services.auth import AuthService; from freq_app.core.database import get_db; import asyncio; print(base64.b64encode(open('.device_secret','wb').write(AuthService.generate_device_secret())).decode())\"")
+        print("="*60)
+        print("Seed commands:")
+        print(f"  python -m freq_app.scripts.seed --users 20 --shortlist-k 10 --simulation-runs 50")
+        print(f"  python -m freq_app.scripts.seed --users 20 --shortlist-k 10 --simulation-runs 50 --like-user \"{users[0].display_name if users else 'USERNAME'}\"")
+        print("="*60)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Seed demo users")
@@ -404,7 +445,8 @@ if __name__ == "__main__":
     parser.add_argument("--shortlist-k", type=int, default=10, help="Shortlist K for worker (default: 10)")
     parser.add_argument("--simulation-runs", type=int, default=50, help="Simulation runs for Stage 2 (default: 50)")
     parser.add_argument("--like-user", action="store_true", help="Create a mutual like between first two demo users for testing")
+    parser.add_argument("--like-user-name", type=str, help="Make 8 pre-seeded users like this display name (invisible until mutual)")
     args = parser.parse_args()
 
     asyncio.run(init_db())
-    asyncio.run(seed_users(args.users, args.shortlist_k, args.simulation_runs, args.like_user))
+    asyncio.run(seed_users(args.users, args.shortlist_k, args.simulation_runs, args.like_user, args.like_user_name))

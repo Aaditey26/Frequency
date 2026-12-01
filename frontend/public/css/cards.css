@@ -105,6 +105,50 @@
   font-size: var(--text-sm);
 }
 
+/* Match Celebration Overlay Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulseRing {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; }
+  50% { opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+
+@keyframes starBurst {
+  0% { transform: translate(-50%, -50%) rotate(0deg) translateY(-130px) rotate(0deg) scale(0); opacity: 0; }
+  50% { transform: translate(-50%, -50%) rotate(180deg) translateY(-130px) rotate(-180deg) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(360deg) translateY(-180px) rotate(-360deg) scale(0); opacity: 0; }
+}
+
+@keyframes textGlow {
+  0% { text-shadow: 0 0 20px rgba(246, 166, 193, 0.6), 0 0 40px rgba(246, 166, 193, 0.3); }
+  100% { text-shadow: 0 0 40px rgba(246, 166, 193, 0.9), 0 0 80px rgba(246, 166, 193, 0.5); }
+}
+
+@keyframes initialsPop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-celebration { animation: none; }
+  .match-celebration > div { animation: none; }
+  .match-pulse-ring { animation: none; display: none; }
+  .match-star { animation: none; display: none; }
+  #matchCelebrationTitle { animation: none; }
+  .match-initials { animation: none; }
+}
+}
+
 /* Taste tags container */
 .taste-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
@@ -287,4 +331,48 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
+}
+
+/* Match Celebration Overlay Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulseRing {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; }
+  50% { opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+
+@keyframes starBurst {
+  0% { transform: translate(-50%, -50%) rotate(0deg) translateY(-130px) rotate(0deg) scale(0); opacity: 0; }
+  50% { transform: translate(-50%, -50%) rotate(180deg) translateY(-130px) rotate(-180deg) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(360deg) translateY(-180px) rotate(-360deg) scale(0); opacity: 0; }
+}
+
+@keyframes textGlow {
+  0% { text-shadow: 0 0 20px rgba(246, 166, 193, 0.6), 0 0 40px rgba(246, 166, 193, 0.3); }
+  100% { text-shadow: 0 0 40px rgba(246, 166, 193, 0.9), 0 0 80px rgba(246, 166, 193, 0.5); }
+}
+
+@keyframes initialsPop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-celebration { animation: none; }
+  .match-celebration > div { animation: none; }
+  .match-pulse-ring { animation: none; display: none; }
+  .match-star { animation: none; display: none; }
+  #matchCelebrationTitle { animation: none; }
+  .match-initials { animation: none; }
+}
 }

@@ -113,6 +113,7 @@ export const api = {
     create: (data) => request('/emotional', { method: 'POST', body: JSON.stringify(data) }),
     update: (data) => request('/emotional', { method: 'PATCH', body: JSON.stringify(data) }),
     delete: () => request('/emotional', { method: 'DELETE' }),
+    triggerMatching: () => request('/emotional/trigger-matching', { method: 'POST' }),
   },
   preferences: {
     get: () => request('/preferences'),
