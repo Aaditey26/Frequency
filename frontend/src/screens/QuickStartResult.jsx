@@ -50,10 +50,10 @@ export default function QuickStartResult() {
         <p class="auth-subtitle">Welcome, {displayName}! Save these credentials securely.</p>
         <div class="auth-form">
           <div class="quick-result-card">
-            <div class="quick-result-label">Device Secret (save this!)</div>
+            <div class="quick-result-label">Your key (save this!)</div>
             <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
               <div class="quick-result-value" id="deviceSecretDisplay" style={{ flex: 1 }}>{deviceSecret}</div>
-              <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(deviceSecret, 'Device secret')}>Copy</button>
+              <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(deviceSecret, 'Your key')}>Copy</button>
             </div>
           </div>
           <div class="quick-result-card">
@@ -63,7 +63,7 @@ export default function QuickStartResult() {
               <button type="button" class="btn btn-secondary" onClick={() => copyToClipboard(recoveryCode, 'Recovery code')}>Copy</button>
             </div>
           </div>
-          <p class="input-hint" style={{ marginTop: 'var(--space-4)' }}><strong>Important:</strong> These are shown only once. Save them in a password manager or secure location. You'll need the device secret to sign in on this or any device.</p>
+          <p class="input-hint" style={{ marginTop: 'var(--space-4)' }}><strong>Important:</strong> These are shown only once. Save them in a password manager or secure location. You'll need your key to sign in on this or any device.</p>
           <button type="button" class="btn btn-primary btn-block btn-lg" id="btnContinueOnboarding" onClick={() => setScreen('onboarding')}>Continue to Onboarding</button>
         </div>
       </div>

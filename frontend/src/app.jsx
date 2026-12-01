@@ -2,6 +2,7 @@ import { h } from 'preact'
 import { Router, route } from 'preact-router'
 import { signal } from '@preact/signals'
 import { useState, useEffect, useCallback } from 'preact/hooks'
+import { LightTrail } from './components/LightTrail.jsx'
 
 // Styles are in public/styles.css
 
@@ -72,6 +73,7 @@ export default function App() {
 
   return (
     <div class="app" id="app">
+      <LightTrail />
       <header class="header" id="header" role="banner" style={{ display: user.value ? 'flex' : 'none' }}>
         <div class="header-title" id="headerTitle">Frequency</div>
         <div class="header-actions" id="headerActions">

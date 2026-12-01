@@ -29,12 +29,12 @@ export default function DeviceSecret() {
     e.preventDefault()
     setError('')
     if (!deviceSecret.trim()) {
-      setError('Please enter your device secret')
+      setError('Please enter your key')
       return
     }
 
     if (!secretSaved) {
-      setError('Please confirm you have saved your device secret')
+      setError('Please confirm you have saved your key')
       return
     }
 
@@ -58,8 +58,8 @@ export default function DeviceSecret() {
           <Logo size={64} />
           <span style={{ fontSize: 'var(--text-3xl)', fontWeight: 600, letterSpacing: '-0.02em' }}>frequency</span>
         </div>
-        <h1 class="auth-title">Sign In with Device Secret</h1>
-        <p class="auth-subtitle">Enter your device secret to access your account.</p>
+        <h1 class="auth-title">Sign In with Your Key</h1>
+        <p class="auth-subtitle">Enter your key to access your account.</p>
         <div class="auth-form">
           {error && (
             <p class="input-error" style={{
@@ -74,24 +74,37 @@ export default function DeviceSecret() {
             </p>
           )}
           <div class="input-group">
-            <label class="input-label" for="deviceSecret">Device Secret</label>
+            <label class="input-label" for="deviceSecret">Your key</label>
             <div class="secret-card" style={{
               background: 'var(--color-bg-muted)',
               border: '1px solid var(--color-border)',
               borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-4)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 'var(--text-sm)',
-              letterSpacing: '0.5px',
-              color: 'var(--color-text)',
-              wordBreak: 'break-all',
-              minHeight: '48px',
+              padding: 'var(--space-3)',
               display: 'flex',
               alignItems: 'center',
               gap: 'var(--space-3)',
-              position: 'relative'
             }}>
-              <span style={{ flex: 1, userSelect: 'all' }}>{deviceSecret || <span style={{ color: 'var(--color-text-subtle)' }}>Paste your device secret here</span>}</span>
+              <input
+                type="text"
+                id="deviceSecret"
+                name="device_secret"
+                class="input-field"
+                placeholder="Paste your key here"
+                style={{
+                  flex: 1,
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 'var(--text-sm)',
+                  letterSpacing: '0.5px',
+                  background: 'transparent',
+                  border: 'none',
+                  outline: 'none',
+                  color: 'var(--color-text)',
+                  minHeight: '40px',
+                }}
+                value={deviceSecret}
+                onChange={e => setDeviceSecret(e.target.value)}
+                autoComplete="off"
+              />
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
@@ -108,7 +121,7 @@ export default function DeviceSecret() {
                 {copied ? '✓ Copied' : 'Copy'}
               </button>
             </div>
-            <p class="input-hint">Your 32-byte device secret (looks like: abc123...xyz)</p>
+            <p class="input-hint">Your 32-byte key (looks like: abc123...xyz)</p>
           </div>
           <div class="input-group checkbox-row" style={{ marginTop: 'var(--space-4)' }}>
             <input
@@ -118,7 +131,7 @@ export default function DeviceSecret() {
               defaultChecked={false}
               onChange={(e) => setSecretSaved(e.target.checked)}
             />
-            <label htmlFor="secretSaved">I have saved this secret in a secure place (password manager, notes, etc.)</label>
+            <label htmlFor="secretSaved">I have saved this key in a secure place (password manager, notes, etc.)</label>
           </div>
           <div style={{
             padding: 'var(--space-4)',
@@ -130,7 +143,7 @@ export default function DeviceSecret() {
             color: 'var(--color-accent)',
             lineHeight: 'var(--leading-relaxed)'
           }}>
-            This secret is the only key to your account on this device. Keep it safe — anyone with it can sign in as you. <strong>You will not be able to recover it if lost.</strong>
+            This key is the only way to access your account on this device. Keep it safe — anyone with it can sign in as you. <strong>You will not be able to recover it if lost.</strong>
           </div>
           <button
             type="button"

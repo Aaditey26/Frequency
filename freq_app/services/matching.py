@@ -247,6 +247,7 @@ class MatchingService:
         """Get candidate users for feed with precomputed scores.
 
         Returns users ordered by simulation_score (desc), then taste_score.
+        Super-liked users by the current user are boosted to the top.
         Excludes: already swiped, blocked, matched, self.
         """
         if exclude_ids is None:
@@ -292,13 +293,21 @@ class MatchingService:
         # Get candidates with scores
         # Join users -> profiles -> pair_scores
         query = (
-            select(User, Profile, PairScore)
+            select(User, Profile, PairScore, Swipe.direction)
             .join(Profile, Profile.user_id == User.id)
             .join(
                 PairScore,
                 or_(
                     and_(PairScore.user_a_id == uid, PairScore.user_b_id == User.id),
                     and_(PairScore.user_b_id == uid, PairScore.user_a_id == User.id),
+                )
+            )
+            .outerjoin(
+                Swipe,
+                and_(
+                    Swipe.swiper_id == uid,
+                    Swipe.swiped_id == User.id,
+                    Swipe.direction == SwipeDirection.SUPER,
                 )
             )
             .where(User.id.notin_(excluded))
@@ -315,11 +324,13 @@ class MatchingService:
             if prefs.cities_of_interest:
                 query = query.where(User.city.in_(prefs.cities_of_interest))
 
-        # Order by best score (simulation if available, else taste)
+        # Order by: super liked first (Swipe.direction is not null), then best score
         query = query.order_by(
+            Swipe.direction.desc().nullslast(),  # Super likes at top
             PairScore.simulation_score.desc().nullslast(),
             PairScore.taste_score.desc(),
         ).limit(limit * 3)  # Get extra for exploration sampling
 
         result = await self.session.execute(query)
-        return list(result.all())
+        # Return User, Profile, PairScore, is_super_liked
+        return [(row[0], row[1], row[2], row[3] is not None) for row in result.all()]

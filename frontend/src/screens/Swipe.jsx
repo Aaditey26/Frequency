@@ -10,7 +10,17 @@ export default function Swipe() {
   const [empty, setEmpty] = useState(false)
   const [swiping, setSwiping] = useState(false)
   const cardRef = useRef(null)
-  const [dragState, setDragState] = useState({ isDragging: false, startX: 0, currentX: 0, startTime: 0 })
+
+  // Pointer-based drag state (refs for rAF access)
+  const dragRef = useRef({
+    isDragging: false,
+    startX: 0,
+    currentX: 0,
+    startTime: 0,
+    pointerId: null,
+  })
+  const rafRef = useRef(null)
+  const dragAnimatingRef = useRef(false)
 
   useEffect(() => {
     markScreenReady()
@@ -58,77 +68,153 @@ export default function Swipe() {
     }
   }, [candidate, swiping])
 
-  const handleDragStart = (clientX) => {
-    if (swiping) return
-    setDragState({ isDragging: true, startX: clientX, currentX: 0, startTime: Date.now() })
+  // rAF animation loop for smooth drag
+  const animateDrag = useCallback(() => {
+    const d = dragRef.current
+    if (!d.isDragging || !cardRef.current) {
+      dragAnimatingRef.current = false
+      return
+    }
+
+    const maxSwipe = window.innerWidth * 0.4
+    const clampedX = Math.max(-maxSwipe, Math.min(maxSwipe, d.currentX))
+    const rotation = clampedX / maxSwipe * 25
+
+    // Use translate3d for GPU acceleration
+    cardRef.current.style.transform = `translate3d(${clampedX}px, 0, 0) rotate(${rotation}deg)`
+    cardRef.current.style.willChange = 'transform'
+
+    if (Math.abs(clampedX) > 60) {
+      cardRef.current.style.boxShadow = clampedX > 0
+        ? '0 12px 40px rgba(16, 185, 129, 0.3)'
+        : '0 12px 40px rgba(239, 68, 68, 0.3)'
+    } else {
+      cardRef.current.style.boxShadow = ''
+    }
+
+    dragAnimatingRef.current = true
+    rafRef.current = requestAnimationFrame(animateDrag)
+  }, [])
+
+  const startDrag = useCallback((clientX, pointerId) => {
+    if (swiping || dragRef.current.isDragging) return
+    dragRef.current = {
+      isDragging: true,
+      startX: clientX,
+      currentX: 0,
+      startTime: performance.now(),
+      pointerId,
+    }
     if (cardRef.current) {
       cardRef.current.style.transition = 'none'
       cardRef.current.style.willChange = 'transform'
     }
-  }
-
-  const handleDragMove = (clientX) => {
-    if (!dragState.isDragging || swiping) return
-    const currentX = clientX - dragState.startX
-    const maxSwipe = window.innerWidth * 0.4
-    const clampedX = Math.max(-maxSwipe, Math.min(maxSwipe, currentX))
-    const rotation = clampedX / maxSwipe * 25
-    setDragState(prev => ({ ...prev, currentX: clampedX }))
-    if (cardRef.current) {
-      cardRef.current.style.transform = `translateX(${clampedX}px) rotate(${rotation}deg)`
-      if (Math.abs(clampedX) > 60) {
-        cardRef.current.style.boxShadow = clampedX > 0 ? '0 12px 40px rgba(16, 185, 129, 0.3)' : '0 12px 40px rgba(239, 68, 68, 0.3)'
-      }
+    if (!dragAnimatingRef.current) {
+      animateDrag()
     }
-  }
+  }, [swiping, animateDrag])
 
-  const handleDragEnd = () => {
-    if (!dragState.isDragging || swiping) return
-    const { currentX, startTime } = dragState
-    setDragState(prev => ({ ...prev, isDragging: false }))
-    if (cardRef.current) {
-      cardRef.current.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-      cardRef.current.style.willChange = 'auto'
-      cardRef.current.style.transform = ''
-      cardRef.current.style.boxShadow = ''
+  const moveDrag = useCallback((clientX) => {
+    const d = dragRef.current
+    if (!d.isDragging || swiping) return
+    d.currentX = clientX - d.startX
+  }, [swiping])
+
+  const endDrag = useCallback(() => {
+    const d = dragRef.current
+    if (!d.isDragging || swiping) return
+
+    const { currentX, startTime } = d
+    d.isDragging = false
+    d.pointerId = null
+
+    const card = cardRef.current
+    if (card) {
+      card.style.willChange = 'auto'
     }
+
     const threshold = window.innerWidth * 0.25
-    const velocity = Math.abs(currentX) / (Date.now() - startTime)
+    const velocity = Math.abs(currentX) / (performance.now() - startTime)
     const shouldSwipe = Math.abs(currentX) > threshold || velocity > 0.5
+
     if (shouldSwipe && Math.abs(currentX) > 60) {
       const direction = currentX > 0 ? 'right' : 'left'
-      if (cardRef.current) {
-        cardRef.current.classList.add(`swiping-${direction}`)
-        setTimeout(() => handleSwipe(direction), 250)
+      if (card) {
+        // Fly off with velocity-based animation
+        const flyX = direction === 'right' ? window.innerWidth * 1.5 : -window.innerWidth * 1.5
+        const flyRotation = direction === 'right' ? 45 : -45
+        card.style.transition = 'transform 320ms cubic-bezier(0.22, 0.9, 0.3, 1)'
+        card.style.transform = `translate3d(${flyX}px, 0, 0) rotate(${flyRotation}deg)`
+        setTimeout(() => handleSwipe(direction), 320)
       } else {
         handleSwipe(direction)
       }
+    } else {
+      // Spring back
+      if (card) {
+        card.style.transition = 'transform 320ms cubic-bezier(0.22, 0.9, 0.3, 1)'
+        card.style.transform = ''
+        card.style.boxShadow = ''
+      }
     }
-  }
+  }, [swiping, handleSwipe])
 
-  // Mouse events
+  // Pointer events (handles both mouse and touch)
   useEffect(() => {
-    const handleMouseMove = (e) => handleDragMove(e.clientX)
-    const handleMouseUp = () => handleDragEnd()
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseup', handleMouseUp)
+    const handlePointerDown = (e) => {
+      if (e.target.closest('.swipe-actions') || e.target.closest('button')) return
+      if (swiping) return
+      startDrag(e.clientX, e.pointerId)
+      if (cardRef.current) {
+        cardRef.current.setPointerCapture(e.pointerId)
+      }
     }
-  }, [dragState.isDragging, swiping])
 
-  // Touch events
-  useEffect(() => {
-    const handleTouchMove = (e) => handleDragMove(e.touches[0].clientX)
-    const handleTouchEnd = () => handleDragEnd()
-    window.addEventListener('touchmove', handleTouchMove, { passive: true })
-    window.addEventListener('touchend', handleTouchEnd)
-    return () => {
-      window.removeEventListener('touchmove', handleTouchMove)
-      window.removeEventListener('touchend', handleTouchEnd)
+    const handlePointerMove = (e) => {
+      moveDrag(e.clientX)
     }
-  }, [dragState.isDragging, swiping])
+
+    const handlePointerUp = (e) => {
+      if (dragRef.current.pointerId !== e.pointerId) return
+      if (cardRef.current && dragRef.current.pointerId !== null) {
+        try {
+          cardRef.current.releasePointerCapture(e.pointerId)
+        } catch (_) {}
+      }
+      endDrag()
+    }
+
+    const handlePointerCancel = (e) => {
+      if (dragRef.current.pointerId !== e.pointerId) return
+      if (cardRef.current && dragRef.current.pointerId !== null) {
+        try {
+          cardRef.current.releasePointerCapture(e.pointerId)
+        } catch (_) {}
+      }
+      endDrag()
+    }
+
+    const handlePointerLeave = (e) => {
+      // Don't end drag on leave - pointer capture keeps it going
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('pointermove', handlePointerMove)
+    document.addEventListener('pointerup', handlePointerUp)
+    document.addEventListener('pointercancel', handlePointerCancel)
+    document.addEventListener('pointerleave', handlePointerLeave)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('pointermove', handlePointerMove)
+      document.removeEventListener('pointerup', handlePointerUp)
+      document.removeEventListener('pointercancel', handlePointerCancel)
+      document.removeEventListener('pointerleave', handlePointerLeave)
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current)
+      }
+    }
+  }, [swiping, startDrag, moveDrag, endDrag])
 
   // Keyboard support
   useEffect(() => {
@@ -141,7 +227,7 @@ export default function Swipe() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [swiping])
+  }, [swiping, handleSwipe])
 
   const sharedHtml = candidate?.profile ? (
     (candidate.profile.music?.items?.slice(0, 3) || [])
@@ -152,6 +238,9 @@ export default function Swipe() {
       .slice(0, 6)
       .map(item => <span class="chip chip-primary" key={item}>{item}</span>)
   ) : null
+
+  // Check if this candidate was super liked (from feed API)
+  const isSuperLiked = candidate?.super_like === true
 
   const starters = [
     `What's your favorite ${candidate?.profile?.music?.items?.[0] || 'song'} lately?`,
@@ -176,8 +265,7 @@ export default function Swipe() {
               role="button"
               tabIndex={0}
               aria-label={`${candidate.user.first_name}, ${candidate.user.age}, ${Math.round(score)}% match`}
-              onMouseDown={(e) => handleDragStart(e.clientX)}
-              onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
+              draggable="false"
               style={{ width: '100%', maxWidth: '100%' }}
             >
               <div class="swipe-card-image" style={{
@@ -196,6 +284,19 @@ export default function Swipe() {
                   <div>
                     <h2 class="swipe-card-name" style={{ fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--color-text)', margin: 0 }}>
                       {candidate.user.first_name}
+                      {isSuperLiked && (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          marginLeft: 'var(--space-2)',
+                          color: '#F6A6C1',
+                          filter: 'drop-shadow(0 0 6px rgba(246,166,193,0.6))',
+                        }}>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                          </svg>
+                        </span>
+                      )}
                       <span class="swipe-card-age" style={{ fontSize: 'var(--text-xl)', fontWeight: 400, color: 'var(--color-text-muted)', marginLeft: 'var(--space-2)' }}>{candidate.user.age}</span>
                     </h2>
                     <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)', marginTop: '4px' }}>{candidate.user.city} · {candidate.user.gender}</div>

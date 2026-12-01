@@ -42,17 +42,16 @@
   mix-blend-mode: screen;
   filter: blur(60px);
   background:
-    radial-gradient(ellipse 520px 520px at var(--orb-x, 50%) var(--orb-y, 40%), rgba(240,112,95,0.6) 0%, transparent 70%),
-    radial-gradient(ellipse 400px 400px at var(--orb2-x, 65%) var(--orb2-y, 55%), rgba(124,107,255,0.55) 0%, transparent 65%);
-  transition: background 0.1s linear;
+    radial-gradient(ellipse 520px 520px at 50% 40%, rgba(246,166,193,0.65) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 400px at 65% 55%, rgba(185,167,255,0.6) 0%, transparent 65%);
   will-change: background;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-orb {
     background:
-      radial-gradient(ellipse 520px 520px at 50% 40%, rgba(240,112,95,0.6) 0%, transparent 70%),
-      radial-gradient(ellipse 400px 400px at 65% 55%, rgba(124,107,255,0.55) 0%, transparent 65%);
+      radial-gradient(ellipse 520px 520px at 50% 40%, rgba(246,166,193,0.65) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 65% 55%, rgba(185,167,255,0.6) 0%, transparent 65%);
   }
 }
 
@@ -89,9 +88,8 @@
 .btn:active { transform: scale(0.97); transition: transform 120ms ease-out; }
 .btn:focus:not(:active) { transform: none; }
 
-/* Onboarding */
-.onboarding-step { display: none; }
-.onboarding-step.active { display: block; animation: fadeInUp 0.3s ease-out; }
+/* Onboarding - transitions handled via inline styles in JSX */
+.onboarding-step { animation: fadeInUp 0.3s ease-out; }
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 .onboarding-progress {
@@ -182,19 +180,47 @@
 .hard-situation-row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .hard-situation-row .taste-input { flex: 1; }
 
-/* Match items */
+/* Match items - frosted glass with glowing compatibility ring */
 .match-item {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  background: var(--color-bg-elevated);
+  background: var(--color-bg-card);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   margin-bottom: var(--space-3);
-  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition: box-shadow var(--transition-normal), transform var(--transition-fast), border-color var(--transition-normal), background var(--transition-normal);
+  position: relative;
+}
+.match-item::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: calc(var(--radius-xl) + 2px);
+  background: conic-gradient(from 0deg, var(--color-accent), var(--color-lavender), var(--color-warm-gold), var(--color-accent));
+  opacity: 0;
+  filter: blur(8px);
+  z-index: -1;
+  transition: opacity var(--transition-gentle);
+}
+.match-item:hover {
+  background: var(--color-bg-card-hover);
+  box-shadow: var(--shadow-card-hover), var(--shadow-glow);
+  border-color: var(--color-border-strong);
+}
+.match-item:hover::before {
+  opacity: 0.3;
+  animation: ring-rotate 8s linear infinite;
 }
 .match-item:active { box-shadow: var(--shadow-md); transform: scale(0.99); }
+
+@keyframes ring-rotate {
+  to { transform: rotate(360deg); }
+}
+
 .match-item-avatar { position: relative; }
 .match-item-badge {
   position: absolute;

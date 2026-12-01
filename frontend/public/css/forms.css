@@ -21,6 +21,20 @@
 .input-with-error textarea,
 .input-with-error select { border-color: var(--color-error); }
 
+/* Frosted glass form fields */
+input, textarea, select {
+  background: var(--color-bg-card);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid var(--color-border);
+}
+
+input:focus, textarea:focus, select:focus {
+  background: var(--color-bg-card-hover);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+}
+
 /* Checkbox row - inline, clickable, 44px min height
    Must override .input-group's flex-direction: column */
 .input-group.checkbox-row,
@@ -84,4 +98,37 @@ select {
   padding-right: var(--space-10);
 }
 
-select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23E86C5E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F6A6C1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+
+/* Auth form cards */
+.auth-form .quick-result-card,
+.auth-form .input-group {
+  background: var(--color-bg-card);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.auth-form .quick-result-card {
+  margin-bottom: var(--space-4);
+}
+
+.auth-form .quick-result-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.auth-form .quick-result-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  word-break: break-all;
+  background: var(--color-bg-muted);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}

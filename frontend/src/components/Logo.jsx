@@ -13,7 +13,7 @@ export function Logo({ size = 44, className = '' }) {
       >
         <path
           d="M2 32 C10 20 18 20 22 28 C26 36 34 36 38 32 C42 28 50 28 54 32 C58 36 62 36 62 32"
-          stroke="#F0705F"
+          stroke="#F6A6C1"
           strokeWidth="5.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -22,7 +22,7 @@ export function Logo({ size = 44, className = '' }) {
         />
         <path
           d="M2 32 C10 44 18 44 22 36 C26 28 34 28 38 32 C42 36 50 36 54 32 C58 28 62 28 62 32"
-          stroke="#A99BFF"
+          stroke="#B9A7FF"
           strokeWidth="5.5"
           strokeLinecap="round"
           strokeLinejoin="round"

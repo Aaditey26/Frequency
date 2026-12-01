@@ -14,6 +14,7 @@ class SwipeDirection(str):
     """Swipe direction enum."""
     LEFT = "left"
     RIGHT = "right"
+    SUPER = "super"
 
 
 class Swipe(Base):

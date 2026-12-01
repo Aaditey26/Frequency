@@ -17,6 +17,8 @@ class FeedItem(BaseModel):
     is_provisional: bool = True
     # Reason for this profile appearing in feed
     match_reasons: List[str] = Field(default_factory=list)
+    # Whether current user super liked this profile (show star badge)
+    super_like: bool = False
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -32,7 +34,7 @@ class FeedResponse(BaseModel):
 class SwipeRequest(BaseModel):
     """Swipe action request."""
     swiped_user_id: str
-    direction: str = Field(..., pattern="^(left|right)$")
+    direction: str = Field(..., pattern="^(left|right|super)$")
     model_config = ConfigDict(from_attributes=True)
 
 

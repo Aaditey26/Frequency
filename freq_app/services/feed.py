@@ -204,7 +204,7 @@ class FeedService:
         # Ensure pair scores exist for this user with all eligible candidates
         await self._ensure_pair_scores(user_id)
 
-        # Get candidates with scores
+        # Get candidates with scores (now includes is_super_liked flag)
         candidates = await self.matching_service.get_candidates_for_feed(
             user_id, limit=limit * 3
         )
@@ -218,7 +218,7 @@ class FeedService:
 
         # Build feed items
         items = []
-        for user, profile, pair_score in sampled:
+        for user, profile, pair_score, is_super_liked in sampled:
             user_public = UserProfilePublic(
                 id=str(user.id),
                 display_name=user.display_name,
@@ -244,7 +244,7 @@ class FeedService:
                 updated_at=profile.updated_at,
             )
 
-            reasons = self._get_match_reasons(profile, profile, pair_score)  # Note: would need both profiles
+            reasons = self._get_match_reasons(profile, profile, pair_score)
 
             item = FeedItem(
                 user=user_public,
@@ -256,6 +256,8 @@ class FeedService:
                 is_provisional=pair_score.is_provisional,
                 match_reasons=reasons,
             )
+            # Add super_like flag to item for frontend
+            item.super_like = is_super_liked
             items.append(item)
 
         # Simple cursor pagination (using last item's user_id)

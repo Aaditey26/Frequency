@@ -1,6 +1,7 @@
 """Swipe service - handle swipe actions and mutual match detection."""
 from typing import Optional
 from uuid import UUID
+from datetime import date, datetime
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +42,11 @@ class SwipeService:
         if swiper_uid == swiped_uid:
             raise ValueError("Cannot swipe on yourself")
 
+        # Handle super like: check daily limit
+        if direction == SwipeDirection.SUPER:
+            if not await self._can_super_like(swiper):
+                raise ValueError("Super Like limit reached (1 per day)")
+
         # Check if already swiped (idempotent)
         existing_swipe = await self.session.execute(
             select(Swipe).where(
@@ -73,15 +79,15 @@ class SwipeService:
 
         await self.session.flush()
 
-        # Check for mutual match (only on right swipe)
-        if direction == SwipeDirection.RIGHT:
-            # Check if other user also swiped right
+        # Check for mutual match (on right or super swipe)
+        if direction in (SwipeDirection.RIGHT, SwipeDirection.SUPER):
+            # Check if other user also swiped right or super
             reverse_swipe = await self.session.execute(
                 select(Swipe).where(
                     and_(
                         Swipe.swiper_id == swiped_uid,
                         Swipe.swiped_id == swiper_uid,
-                        Swipe.direction == SwipeDirection.RIGHT,
+                        Swipe.direction.in_([SwipeDirection.RIGHT, SwipeDirection.SUPER]),
                     )
                 )
             )
@@ -94,6 +100,10 @@ class SwipeService:
                 match_id = str(match.id)
                 message = "It's a match!"
 
+        # Increment super like counter if super like was used
+        if direction == SwipeDirection.SUPER:
+            await self._increment_super_like(swiper)
+
         await self.session.commit()
 
         return SwipeResponse(
@@ -103,6 +113,23 @@ class SwipeService:
             match_id=match_id,
             message=message,
         )
+
+    async def _can_super_like(self, swiper: User) -> bool:
+        """Check if user can super like (1 per day)."""
+        today = date.today()
+        if swiper.last_super_like_date == today:
+            return swiper.super_like_count < 1
+        return True  # New day, reset
+
+    async def _increment_super_like(self, swiper: User) -> None:
+        """Increment super like counter for today."""
+        today = date.today()
+        if swiper.last_super_like_date == today:
+            swiper.super_like_count += 1
+        else:
+            swiper.super_like_count = 1
+            swiper.last_super_like_date = today
+        swiper.updated_at = datetime.now()
 
     async def _create_match(self, user1_id: str, user2_id: str) -> Match:
         """Create a mutual match with canonical ordering."""

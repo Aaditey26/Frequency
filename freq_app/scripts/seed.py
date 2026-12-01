@@ -296,7 +296,7 @@ async def create_demo_user(session: AsyncSession, index: int) -> User:
     return user
 
 
-async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50):
+async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: int = 50, like_user: bool = False):
     """Seed the database with demo users."""
     print(f"Seeding {count} demo users...")
 
@@ -323,6 +323,24 @@ async def seed_users(count: int = 50, shortlist_k: int = 10, simulation_runs: in
 
         await session.commit()
         print(f"Successfully created {len(users)} demo users!")
+
+        # If --like-user flag is set, create a mutual right swipe between first two users
+        if like_user and len(users) >= 2:
+            from freq_app.models.swipe import Swipe, SwipeDirection
+            from freq_app.models.match import Match
+            user1, user2 = users[0], users[1]
+
+            # Create mutual right swipes
+            swipe1 = Swipe(swiper_id=user1.id, swiped_id=user2.id, direction=SwipeDirection.RIGHT)
+            swipe2 = Swipe(swiper_id=user2.id, swiped_id=user1.id, direction=SwipeDirection.RIGHT)
+            session.add(swipe1)
+            session.add(swipe2)
+
+            # Create match
+            match = Match(user_a_id=user1.id, user_b_id=user2.id)
+            session.add(match)
+            await session.commit()
+            print(f"Created mutual match between {user1.display_name} and {user2.display_name}")
 
         # Precompute pair scores using shortlist (top K per user by taste score)
         print(f"Precomputing pair scores with shortlist K={shortlist_k}...")
@@ -385,7 +403,8 @@ if __name__ == "__main__":
     parser.add_argument("--users", type=int, default=50, help="Number of users to create (default: 50)")
     parser.add_argument("--shortlist-k", type=int, default=10, help="Shortlist K for worker (default: 10)")
     parser.add_argument("--simulation-runs", type=int, default=50, help="Simulation runs for Stage 2 (default: 50)")
+    parser.add_argument("--like-user", action="store_true", help="Create a mutual like between first two demo users for testing")
     args = parser.parse_args()
 
     asyncio.run(init_db())
-    asyncio.run(seed_users(args.users, args.shortlist_k, args.simulation_runs))
+    asyncio.run(seed_users(args.users, args.shortlist_k, args.simulation_runs, args.like_user))

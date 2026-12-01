@@ -1,16 +1,24 @@
 :root {
-  /* Dark-first colour palette (DEFAULT) */
-  --color-bg: #0B0B0F;
-  --color-bg-elevated: #15151B;
-  --color-bg-muted: #1D1D25;
-  --color-text: #FFFFFF;
-  --color-text-muted: rgba(255,255,255,0.6);
-  --color-text-subtle: rgba(255,255,255,0.35);
-  --color-border: rgba(255,255,255,0.08);
-  --color-border-strong: rgba(255,255,255,0.16);
-  --color-accent: #E86C5E;
-  --color-accent-hover: #F07A6C;
-  --color-accent-soft: rgba(232,108,94,0.12);
+  /* Dark-first colour palette - Mystical/Homey theme (DEFAULT) */
+  --color-bg: #0A080C;
+  --color-bg-elevated: #141218;
+  --color-bg-muted: #1D1A22;
+  --color-bg-card: rgba(20, 18, 24, 0.72);
+  --color-bg-card-hover: rgba(28, 26, 34, 0.84);
+  --color-text: #FFF8F0;
+  --color-text-muted: rgba(255,248,240,0.7);
+  --color-text-subtle: rgba(255,248,240,0.4);
+  --color-border: rgba(255,248,240,0.06);
+  --color-border-strong: rgba(255,248,240,0.12);
+  --color-accent: #F6A6C1;  /* baby pink */
+  --color-accent-hover: #F8B8CF;
+  --color-accent-soft: rgba(246,166,193,0.14);
+  --color-accent-glow: rgba(246,166,193,0.35);
+  --color-lavender: #B9A7FF;
+  --color-lavender-soft: rgba(185,167,255,0.14);
+  --color-lavender-glow: rgba(185,167,255,0.35);
+  --color-warm-gold: #F5D06A;
+  --color-warm-gold-soft: rgba(245,208,106,0.14);
   --color-success: #34D399;
   --color-success-bg: rgba(52,211,153,0.1);
   --color-success-soft: rgba(52,211,153,0.15);
@@ -25,14 +33,15 @@
   --color-info-soft: rgba(96,165,250,0.15);
 
   /* Shadows */
-  --shadow-xs: 0 1px 1px rgba(0,0,0,0.2);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.25);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
-  --shadow-lg: 0 12px 28px rgba(0,0,0,0.45);
-  --shadow-xl: 0 20px 40px rgba(0,0,0,0.55);
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.4);
-  --shadow-glow: 0 0 0 3px var(--color-accent-soft);
+  --shadow-xs: 0 1px 1px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+  --shadow-xl: 0 20px 48px rgba(0,0,0,0.6);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.35);
+  --shadow-card-hover: 0 8px 28px rgba(0,0,0,0.45);
+  --shadow-glow: 0 0 16px var(--color-accent-glow);
+  --shadow-glow-lg: 0 0 32px var(--color-lavender-glow);
 
   /* Radii */
   --radius-xs: 4px;
@@ -58,8 +67,9 @@
   --space-14: 56px;
   --space-16: 64px;
 
-  /* Typography - system stack */
+  /* Typography - serif headings, sans body */
   --font-sans: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
+  --font-serif: "Georgia", "Cambria", "Times New Roman", serif;
   --font-mono: "SF Mono", "Fira Code", monospace;
   --text-xs: 12px;
   --text-sm: 14px;
@@ -83,6 +93,7 @@
   --transition-normal: 180ms ease-out;
   --transition-slow: 280ms ease-out;
   --transition-bounce: 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-gentle: 400ms ease-out;
 
   /* Z-index */
   --z-dropdown: 100;
@@ -104,17 +115,25 @@
 
 /* Light theme ONLY via explicit data-theme="light" */
 :root[data-theme="light"] {
-  --color-bg: #FAFAFA;
+  --color-bg: #FDFBF8;
   --color-bg-elevated: #FFFFFF;
-  --color-bg-muted: #F4F4F5;
-  --color-text: #0B0B0F;
-  --color-text-muted: rgba(11,11,15,0.6);
-  --color-text-subtle: rgba(11,11,15,0.35);
-  --color-border: rgba(11,11,15,0.08);
-  --color-border-strong: rgba(11,11,15,0.16);
-  --color-accent: #D94A4E;
-  --color-accent-hover: #C43A3E;
-  --color-accent-soft: rgba(217,74,78,0.12);
+  --color-bg-muted: #F5F2ED;
+  --color-bg-card: rgba(255,255,255,0.72);
+  --color-bg-card-hover: rgba(255,255,255,0.84);
+  --color-text: #1A161C;
+  --color-text-muted: rgba(26,22,28,0.7);
+  --color-text-subtle: rgba(26,22,28,0.4);
+  --color-border: rgba(26,22,28,0.06);
+  --color-border-strong: rgba(26,22,28,0.12);
+  --color-accent: #D94A7A;
+  --color-accent-hover: #C43A6A;
+  --color-accent-soft: rgba(217,74,122,0.14);
+  --color-accent-glow: rgba(217,74,122,0.35);
+  --color-lavender: #8A75E8;
+  --color-lavender-soft: rgba(138,117,232,0.14);
+  --color-lavender-glow: rgba(138,117,232,0.35);
+  --color-warm-gold: #D4A843;
+  --color-warm-gold-soft: rgba(212,168,67,0.14);
   --color-success: #16A34A;
   --color-success-bg: rgba(22,163,74,0.1);
   --color-success-soft: rgba(22,163,74,0.15);
@@ -129,28 +148,37 @@
   --color-info-soft: rgba(37,99,235,0.15);
   --shadow-xs: 0 1px 1px rgba(0,0,0,0.02);
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
-  --shadow-lg: 0 12px 28px rgba(0,0,0,0.08);
-  --shadow-xl: 0 20px 40px rgba(0,0,0,0.1);
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.04);
-  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.08);
-  --shadow-glow: 0 0 0 3px var(--color-accent-soft);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.08);
+  --shadow-xl: 0 20px 48px rgba(0,0,0,0.1);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.04);
+  --shadow-card-hover: 0 8px 28px rgba(0,0,0,0.08);
+  --shadow-glow: 0 0 16px var(--color-accent-glow);
+  --shadow-glow-lg: 0 0 32px var(--color-lavender-glow);
   color-scheme: light;
 }
 
 /* Explicit dark theme override (wins over data-theme="light" if both set) */
 :root[data-theme="dark"] {
-  --color-bg: #0B0B0F;
-  --color-bg-elevated: #15151B;
-  --color-bg-muted: #1D1D25;
-  --color-text: #FFFFFF;
-  --color-text-muted: rgba(255,255,255,0.6);
-  --color-text-subtle: rgba(255,255,255,0.35);
-  --color-border: rgba(255,255,255,0.08);
-  --color-border-strong: rgba(255,255,255,0.16);
-  --color-accent: #E86C5E;
-  --color-accent-hover: #F07A6C;
-  --color-accent-soft: rgba(232,108,94,0.12);
+  --color-bg: #0A080C;
+  --color-bg-elevated: #141218;
+  --color-bg-muted: #1D1A22;
+  --color-bg-card: rgba(20, 18, 24, 0.72);
+  --color-bg-card-hover: rgba(28, 26, 34, 0.84);
+  --color-text: #FFF8F0;
+  --color-text-muted: rgba(255,248,240,0.7);
+  --color-text-subtle: rgba(255,248,240,0.4);
+  --color-border: rgba(255,248,240,0.06);
+  --color-border-strong: rgba(255,248,240,0.12);
+  --color-accent: #F6A6C1;
+  --color-accent-hover: #F8B8CF;
+  --color-accent-soft: rgba(246,166,193,0.14);
+  --color-accent-glow: rgba(246,166,193,0.35);
+  --color-lavender: #B9A7FF;
+  --color-lavender-soft: rgba(185,167,255,0.14);
+  --color-lavender-glow: rgba(185,167,255,0.35);
+  --color-warm-gold: #F5D06A;
+  --color-warm-gold-soft: rgba(245,208,106,0.14);
   --color-success: #34D399;
   --color-success-bg: rgba(52,211,153,0.1);
   --color-success-soft: rgba(52,211,153,0.15);
@@ -163,14 +191,15 @@
   --color-info: #60A5FA;
   --color-info-bg: rgba(96,165,250,0.1);
   --color-info-soft: rgba(96,165,250,0.15);
-  --shadow-xs: 0 1px 1px rgba(0,0,0,0.2);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.25);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
-  --shadow-lg: 0 12px 28px rgba(0,0,0,0.45);
-  --shadow-xl: 0 20px 40px rgba(0,0,0,0.55);
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.4);
-  --shadow-glow: 0 0 0 3px var(--color-accent-soft);
+  --shadow-xs: 0 1px 1px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+  --shadow-xl: 0 20px 48px rgba(0,0,0,0.6);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.35);
+  --shadow-card-hover: 0 8px 28px rgba(0,0,0,0.45);
+  --shadow-glow: 0 0 16px var(--color-accent-glow);
+  --shadow-glow-lg: 0 0 32px var(--color-lavender-glow);
   color-scheme: dark;
 }
 

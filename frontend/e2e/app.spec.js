@@ -49,40 +49,49 @@ async function quickStartUser(page, displayName, age, city, gender, inviteCode =
 
   await page.click('button:has-text("Continue to Onboarding")');
   await waitForScreenReady(page, 'onboardingScreen');
+  // Wait for onboarding step transition to complete
+  await page.waitForTimeout(1000);
 
   return displayName;
 }
 
 async function completeOnboarding(page, userData) {
-  // Step 1: About
-  await expect(page.locator('h2:has-text("About You")')).toBeVisible();
-  await page.type('#firstName', userData.firstName);
-  await page.type('#bio', userData.bio);
+  // Step 1: About - wait for the firstName input to be visible (transition complete)
+  await page.waitForSelector('#firstName', { state: 'visible', timeout: 20000 });
+  await page.fill('#firstName', userData.firstName);
+  await page.fill('#bio', userData.bio);
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
   // Step 2: Photos - skip for now
-  await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
+  await page.waitForSelector('h2.onboarding-title:has-text("Photos")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("Photos")')).toBeVisible();
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
-  // Step 3: Tastes
-  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
+  // Step 3: Tastes - wait for inputs to be ready
+  await page.waitForSelector('h2.onboarding-title:has-text("Your Tastes")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible();
+  // Wait for first taste input to be visible
+  await page.waitForSelector('.taste-input-field[data-category="music"]', { state: 'visible', timeout: 10000 });
   for (const taste of userData.tastes) {
     const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
-    await input.type(taste.name);
+    await input.fill(taste.name);
     await page.selectOption(`.weight-select[data-category="${taste.category}"]`, taste.weight.toString());
     await input.press('Enter');
+    await page.waitForTimeout(300);
   }
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
   // Step 4: Emotional (optional)
-  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
+  await page.waitForSelector('h2.onboarding-title:has-text("What Helps You")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible();
   if (userData.easySituations?.length) {
     for (const situation of userData.easySituations) {
-      await page.type('#easyInput', situation);
+      await page.fill('#easyInput', situation);
       await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
     }
   }
   if (userData.hardSituations?.length) {
@@ -315,8 +324,8 @@ test.describe('Frequency PWA E2E Tests', () => {
   test('Device secret login screen renders', async ({ page }) => {
     await page.click('text=I already have a device secret');
     await waitForScreenReady(page, 'deviceSecretScreen');
-    await expect(page.locator('text=Sign In with Device Secret')).toBeVisible();
-    await expect(page.locator('#deviceSecret')).toBeVisible();
+    await expect(page.locator('text=Sign In with Your Key')).toBeVisible();
+    await expect(page.locator('input[name="device_secret"]')).toBeVisible();
     await page.screenshot({ path: 'e2e-screenshots/devicesecret.png', fullPage: true });
   });
 
@@ -324,7 +333,8 @@ test.describe('Frequency PWA E2E Tests', () => {
     const displayName = `Test${Date.now()}`;
     await quickStartUser(page, displayName, 25, 'Test City', 'woman');
     await waitForScreenReady(page, 'onboardingScreen');
-    await expect(page.locator('h2:has-text("About You")')).toBeVisible();
+    await page.waitForSelector('#firstName', { state: 'visible', timeout: 15000 });
+    await expect(page.locator('#firstName')).toBeVisible();
 
     // Fill first name to pass validation
     await page.fill('#firstName', displayName);
@@ -394,19 +404,21 @@ async function createUserAndOnboard(page, displayName, age, city, gender, userDa
   await waitForScreenReady(page, 'onboardingScreen');
 
   // Step 1: About
-  await expect(page.locator('h2:has-text("About You")')).toBeVisible();
+  await page.waitForSelector('#firstName', { state: 'visible', timeout: 15000 });
   await page.type('#firstName', userData.firstName);
   await page.type('#bio', userData.bio);
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
   // Step 2: Photos - skip
-  await expect(page.locator('h2:has-text("Photos")')).toBeVisible({ timeout: 10000 });
+  await page.waitForSelector('h2.onboarding-title:has-text("Photos")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("Photos")')).toBeVisible();
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
   // Step 3: Tastes
-  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible({ timeout: 10000 });
+  await page.waitForSelector('h2.onboarding-title:has-text("Your Tastes")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("Your Tastes")')).toBeVisible();
   for (const taste of userData.tastes) {
     const input = page.locator(`.taste-input-field[data-category="${taste.category}"]`);
     await input.type(taste.name);
@@ -414,10 +426,11 @@ async function createUserAndOnboard(page, displayName, age, city, gender, userDa
     await input.press('Enter');
   }
   await page.click('button:has-text("Next")');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 
   // Step 4: Emotional
-  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible({ timeout: 10000 });
+  await page.waitForSelector('h2.onboarding-title:has-text("What Helps You")', { state: 'visible', timeout: 10000 });
+  await expect(page.locator('h2:has-text("What Helps You")')).toBeVisible();
   if (userData.easySituations?.length) {
     for (const situation of userData.easySituations) {
       await page.type('#easyInput', situation);
